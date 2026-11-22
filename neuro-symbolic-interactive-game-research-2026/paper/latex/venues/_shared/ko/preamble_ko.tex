@@ -31,13 +31,33 @@
       \setCJKsansfont{Noto Sans CJK KR}%
       \setCJKmonofont{Noto Sans CJK KR}%
     }{%
-      \setCJKmainfont[
-        Scale=0.92,
-        ItalicFont={Apple SD Gothic Neo},
-        SmallCapsFont={Apple SD Gothic Neo}
-      ]{Apple SD Gothic Neo}%
-      \setCJKsansfont[Scale=0.92]{Apple SD Gothic Neo}%
-      \setCJKmonofont[Scale=0.92]{Apple SD Gothic Neo}%
+      \IfFontExistsTF{NanumGothic}{%
+        \setCJKmainfont[
+          AutoFakeBold=1.5,
+          ItalicFont={NanumGothic},
+          SmallCapsFont={NanumGothic}
+        ]{NanumGothic}%
+        \setCJKsansfont[AutoFakeBold=1.5]{NanumGothic}%
+        \setCJKmonofont{NanumGothic}%
+      }{%
+        \IfFontExistsTF{UnDotum}{%
+          \setCJKmainfont[
+            AutoFakeBold=1.5,
+            ItalicFont={UnDotum},
+            SmallCapsFont={UnDotum}
+          ]{UnDotum}%
+          \setCJKsansfont[AutoFakeBold=1.5]{UnDotum}%
+          \setCJKmonofont{UnDotum}%
+        }{%
+          \setCJKmainfont[
+            Scale=0.92,
+            ItalicFont={Apple SD Gothic Neo},
+            SmallCapsFont={Apple SD Gothic Neo}
+          ]{Apple SD Gothic Neo}%
+          \setCJKsansfont[Scale=0.92]{Apple SD Gothic Neo}%
+          \setCJKmonofont[Scale=0.92]{Apple SD Gothic Neo}%
+        }%
+      }%
     }%
   }
   \xeCJKDeclareCharClass{Default}{"00B7}

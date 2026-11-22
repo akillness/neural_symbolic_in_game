@@ -1,0 +1,4 @@
+# Overleaf multi-venue root search paths (no TEXINPUTS override avoids kpathsea rescan overhead)
+$ENV{'BIBINPUTS'} = '.:./_shared:' . ($ENV{'BIBINPUTS'} // '');
+$ENV{'BSTINPUTS'} = '.:./aiide:' . ($ENV{'BSTINPUTS'} // '');
+$bibtex_use = 2;

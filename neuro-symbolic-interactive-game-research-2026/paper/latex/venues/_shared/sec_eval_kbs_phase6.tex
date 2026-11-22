@@ -1,7 +1,7 @@
 \section{Empirical and Engine Verification}\label{sec:eval}
 We evaluate \system{} across a seven-tier non-pooled hierarchy separating deterministic symbolic correctness from empirical neural behavior:
 (i)~zero-LLM deterministic boundary audits spanning finite authorization graphs, procedural Datalog scaling, and seeded traceability (\textbf{P9}, \textbf{A1}--\textbf{A4});
-(ii)~multi-engine Knowledge Representation (KR) cross-compilation and solver benchmarking across Answer Set Programming (Clingo ASP), SMT-LIB (Z3), and W3C OWL~2~RL (RDFLib/OWLRL) (\textbf{P18A}, \textbf{P18B});
+(ii)~multi-engine Knowledge Representation (KR) cross-compilation and solver benchmarking across Answer Set Programming (Clingo ASP), Z3 $\mu Z$ Fixedpoint Datalog, and W3C OWL~2~RL (RDFLib/OWLRL) (\textbf{P18A}, \textbf{P18B});
 (iii)~attested direct HTTPS Anthropic Claude~5.5 API closed-loop shielding (\textbf{P15}; $1.05\text{M}$ tokens across Haiku~5.5, Sonnet~5.5, and Opus~5.5 with \texttt{output\_config.json\_schema} and deprecated \texttt{temperature} omitted) alongside cross-family CLI trials (\textbf{P11});
 (iv)~prospective factorial ablations and $(a,E)$ counterexample repair (\textbf{P16A}, \textbf{P12});
 (v)~authentic headless Godot~4.7.1 multi-world parity and 5,000-tick soak execution (\textbf{P16B}, \textbf{P13}, \textbf{P19});
@@ -33,7 +33,7 @@ Across 1,664 finite-graph cases (416/arm$\times$4 plus 48 surface sentinels), \t
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}lcccc@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
 \toprule
 \textbf{Datalog Gate ($R{\le}64, d{\le}5$)} & \textbf{Acc.\ (480)} & \textbf{Leaks} & \textbf{Med.\ ($\mu$s)} & \textbf{p95 ($\mu$s)} \\
 \midrule
@@ -45,42 +45,37 @@ Across 1,664 finite-graph cases (416/arm$\times$4 plus 48 surface sentinels), \t
 \end{tabularx}
 \end{table}
 
-\subsection{Formal KR Translation Encodings: ASP, SMT-LIB, and OWL~2~RL}\label{sec:kr-encodings}
-To demonstrate that \system{}'s runtime authorization semantics are solver-agnostic, we formally translate the ontology graph $\mathcal{G} = (\mathcal{V}, \mathcal{E}, \tau)$, dynamic state $\sigma$, and proposed action $a = (\mathit{actor}, \mathit{verb}, \mathit{target})$ into three canonical Knowledge Representation formalisms: Answer Set Programming (ASP) via Clingo~\cite{gebser2019clingo}, Satisfiability Modulo Theories (SMT-LIB v2) via Z3~\cite{demoura2008z3}, and Description Logics via W3C OWL~2~RL~\cite{motik2012owl2profiles}.
+\subsection{Formal KR Translation Encodings: ASP, Z3 $\mu Z$ Fixedpoint, and OWL~2~RL}\label{sec:kr-encodings}
+To demonstrate that \system{}'s multi-hop authorization semantics are solver-agnostic, we formally translate every ontology specification $\mathcal{G} = (\mathcal{R}, \mathcal{F}, \texttt{role\_parent}, \texttt{implies}, \texttt{forbids}, \texttt{min\_stage})$ and query $(a, f_0, q)$ (actor $a$, seed fact $f_0$, current quest stage $q$) into three canonical Knowledge Representation formalisms: Answer Set Programming (ASP) via Clingo~\cite{gebser2019clingo}, Fixedpoint Datalog over bitvectors via Z3~\cite{demoura2008z3}, and Description Logics via W3C OWL~2~RL~\cite{motik2012owl2profiles}.
 
 \paragraph{1. ASP (Clingo) Encoding}
-The ontology graph and game state map to ground relational facts $\texttt{edge}(u, v, r)$, $\texttt{entity\_at}(e, u)$, $\texttt{unlocked}(u, v)$, and $\texttt{secret\_stage}(e, s)$. Transitive topological accessibility and authorization constraints are declared through stratified Datalog with default negation:
+Ontology edges and query inputs map to ground facts $\texttt{role\_parent}(c, p)$, $\texttt{implies}(f_1, f_2)$, $\texttt{forbids}(r, f)$, $\texttt{min\_stage}(f, s)$, $\texttt{actor}(a)$, $\texttt{seed}(f_0)$, and $\texttt{cur\_stage}(q)$. Role inheritance, transitive fact derivation, and denial are expressed as positive stratified Datalog rules:
 {\footnotesize
 \begin{align}
-\texttt{passable}(U, V) &\leftarrow \texttt{edge}(U, V, \texttt{leadsTo}),\, \texttt{unlocked}(U, V). \label{eq:asp-passable} \\
-\texttt{reachable}(U, V) &\leftarrow \texttt{passable}(U, V). \label{eq:asp-base} \\
-\texttt{reachable}(U, W) &\leftarrow \texttt{reachable}(U, V),\, \texttt{passable}(V, W). \label{eq:asp-trans} \\
-\texttt{accessible}(E) &\leftarrow \texttt{player\_at}(L_0),\, \texttt{entity\_at}(E, L_0). \label{eq:asp-local} \\
-\texttt{accessible}(E) &\leftarrow \texttt{player\_at}(L_0),\, \texttt{reachable}(L_0, L),\notag\\
-&\quad \texttt{entity\_at}(E, L). \label{eq:asp-remote} \\
-\texttt{authorized}(a) &\leftarrow \texttt{prop}(a, \mathit{Act}, \mathit{Tgt}),\, \texttt{accessible}(\mathit{Tgt}),\notag\\
-&\quad \textbf{not } \texttt{leak}(a). \label{eq:asp-auth} \\
-\texttt{leak}(a) &\leftarrow \texttt{prop}(a, \mathit{Act}, \mathit{Tgt}),\, \texttt{secret}(\mathit{Tgt}),\notag\\
-&\quad \textbf{not } \texttt{stage\_cleared}(\mathit{Tgt}). \label{eq:asp-leak} \\
-&\leftarrow \texttt{prop}(a, \cdot, \cdot),\, \textbf{not } \texttt{authorized}(a). \label{eq:asp-integrity}
+\texttt{has\_role}(A, A) &\leftarrow \texttt{actor}(A). \label{eq:asp-role-base} \\
+\texttt{has\_role}(A, P) &\leftarrow \texttt{has\_role}(A, R),\, \texttt{role\_parent}(R, P). \label{eq:asp-role-trans} \\
+\texttt{derived}(F) &\leftarrow \texttt{seed}(F). \label{eq:asp-fact-base} \\
+\texttt{derived}(F_2) &\leftarrow \texttt{derived}(F_1),\, \texttt{implies}(F_1, F_2). \label{eq:asp-fact-trans} \\
+\texttt{deny} &\leftarrow \texttt{has\_role}(\_, R),\, \texttt{forbids}(R, F),\, \texttt{derived}(F). \label{eq:asp-deny-role} \\
+\texttt{deny} &\leftarrow \texttt{derived}(F),\, \texttt{min\_stage}(F, S),\, \texttt{cur\_stage}(Q),\, S > Q. \label{eq:asp-deny-stage}
 \end{align}}
-Grounding through \texttt{gringo} and solving through \texttt{clasp}~\cite{gebser2019clingo} produces exactly one stable model iff $a$ is admissible.
+Grounding through \texttt{gringo} and solving through \texttt{clasp}~\cite{gebser2019clingo} yields a unique minimal answer set containing \texttt{deny} iff $(a, f_0, q)$ violates role-inherited or stage-gated disclosure.
 
-\paragraph{2. SMT-LIB / Z3 Encoding}
-In first-order SMT-LIB v2 with uninterpreted sorts $\text{Loc}$ and $\text{Ent}$, transitive reachability is axiomatized over binary relations $\texttt{passable}: \text{Loc} \times \text{Loc} \to \text{Bool}$ and $\texttt{reach}: \text{Loc} \times \text{Loc} \to \text{Bool}$, bounded by inductive distance $\texttt{dist}: \text{Loc} \times \text{Loc} \to \text{Int}$:
+\paragraph{2. Z3 $\mu Z$ Fixedpoint Datalog Encoding}
+Because naive first-order forward axioms admit non-minimal models where $\texttt{derived}(\cdot)$ holds everywhere, we encode the exact same Horn clauses inside Z3's least-fixedpoint engine (\texttt{z3.Fixedpoint}, \texttt{engine="datalog"}) over a finite 12-bit bitvector identifier sort $\mathcal{B}_{12}$ with unary predicates $\texttt{has\_role}, \texttt{derived}: \mathcal{B}_{12} \to \text{Bool}$, binary relations $\texttt{role\_parent}, \texttt{implies}: \mathcal{B}_{12}^2 \to \text{Bool}$, and nullary $\texttt{deny}()$:
+{\footnotesize
 \begin{align}
-\forall u, v.\; &\texttt{passable}(u, v) \implies \texttt{reach}(u, v) \land (\texttt{dist}(u, v) = 1), \label{eq:smt-base} \\
-\forall u, v, w.\; &\bigl(\texttt{reach}(u, v) \land \texttt{passable}(v, w)\bigr) \implies \notag \\
-&\quad \bigl(\texttt{reach}(u, w) \land (\texttt{dist}(u, w) \le \texttt{dist}(u, v) + 1)\bigr). \label{eq:smt-trans}
-\end{align}
-Admissibility is posed as satisfiability of the conjunction $\Phi_{\mathrm{axioms}} \land \Phi_{\mathrm{state}} \land \Phi_{\mathrm{auth}}(a)$. Checking consistency via Z3~\cite{demoura2008z3} evaluates proposal validity through model existence.
+\forall x, y.\; &\bigl(\texttt{has\_role}(x) \land \texttt{role\_parent}(x, y)\bigr) \implies \texttt{has\_role}(y), \label{eq:smt-role} \\
+\forall x, y.\; &\bigl(\texttt{derived}(x) \land \texttt{implies}(x, y)\bigr) \implies \texttt{derived}(y), \label{eq:smt-fact} \\
+&\bigl(\texttt{has\_role}(r) \land \texttt{derived}(f)\bigr) \implies \texttt{deny}(), \label{eq:smt-deny}
+\end{align}}
+instantiated for each ground pair $(r, f) \in \texttt{forbids}$, together with stage-violation rules $\texttt{derived}(f) \implies \texttt{deny}()$ whenever $\texttt{min\_stage}(f) > q$ and seed facts $\texttt{has\_role}(a)$ and $\texttt{derived}(f_0)$. Querying $\texttt{fp.query}(\texttt{deny}()) = \texttt{sat}$ evaluates minimal-fixedpoint derivability rather than arbitrary model existence.
 
 \paragraph{3. OWL~2~RL Translation}
-Under the W3C OWL~2~RL profile~\cite{motik2012owl2profiles}, relational reachability is modeled as an OWL object property hierarchy. Transitivity is asserted via $\texttt{SubObjectPropertyOf}(\texttt{ObjectPropertyChain}(:\texttt{passable} \; :\texttt{passable}) \; :\texttt{reachable})$ alongside $\texttt{TransitiveObjectProperty}(:\texttt{reachable})$. Entities are mapped to OWL named individuals, and state authorization checks correspond to forward-chaining Rete materialization over an in-memory RDF graph using RDFLib~7.6.0 and OWLRL~7.6.2.
+Under W3C OWL~2~RL~\cite{motik2012owl2profiles}, role inheritance and fact implication are declared as transitive object properties $\texttt{TransitiveObjectProperty}(:\texttt{roleParent})$ and $\texttt{TransitiveObjectProperty}(:\texttt{factImplies})$ over named RDF individuals using RDFLib~7.6.0 and OWLRL~7.6.2 (\texttt{OWLRL\_Semantics} deductive closure). After forward-chaining materialization, the reflexive-transitive closures $\mathit{Roles}(a) = \{a\} \cup \{r : (a, :\texttt{roleParent}, r) \in G^*\}$ and $\mathit{Derived}(f_0) = \{f_0\} \cup \{f' : (f_0, :\texttt{factImplies}, f') \in G^*\}$ are checked directly against \texttt{forbids} and \texttt{min\_stage}.
 
-\paragraph{Semantic Equivalence Theorem}
-\textit{For any finite game ontology $\mathcal{G}$, consistent state $\sigma$, and proposed action $a$, the dedicated engine $\Valid(a, \sigma)$ evaluates to true if and only if $\mathcal{T}_{\mathrm{ASP}}(\mathcal{G}, \sigma, a)$ has an answer set, $\mathcal{T}_{\mathrm{SMT}}(\mathcal{G}, \sigma, a)$ is SAT, and $\mathcal{T}_{\mathrm{OWL}}(\mathcal{G}, \sigma, a) \models \texttt{AuthorizedAction}(a)$.}
-
+\paragraph{Semantic Equivalence Proposition}
+\textit{For every finite ontology specification $\mathcal{G}$ and query $(a, f_0, q)$, native bottom-up closure $\texttt{nesy\_game.multihop}$ denies $(a, f_0, q)$ if and only if $\texttt{deny}$ belongs to the unique answer set of $\mathcal{T}_{\mathrm{ASP}}(\mathcal{G}, a, f_0, q)$, Z3's $\mu Z$ least-fixedpoint query $\texttt{fp.query}(\texttt{deny}())$ returns \texttt{sat}, and the OWL~2~RL deductive closure $G^*$ witnesses a forbidden $(r, f)$ pair or stage violation $s > q$.}
 \subsection{Cross-Solver Benchmarks and Asymptotic Frame-Budget Cliffs (\textbf{P18A} \& \textbf{P18B})}\label{sec:kr-benchmarks}
 We benchmark all four KR engines on Python~3.11.14 (\texttt{nesy\_game} 0.1.0, Clingo 5.8.3, Z3 5.4.1.0, RDFLib 7.6.0 + OWLRL 7.6.2). In \textbf{P18A} (Table~\ref{tab:p18a}), all 120 five-world test instances (24 cases/world $\times$ 5 worlds) yield \textbf{0/120 mismatches} across all four engines, empirically validating semantic equivalence. However, latency diverges by four orders of magnitude: \texttt{nesy\_game} requires median 2.46\,$\mu$s (p95 3.60\,$\mu$s), Clingo requires 397.12\,$\mu$s, Z3 requires 2.634\,ms, and OWL~2~RL requires 19.223\,ms. While \texttt{nesy\_game}, Clingo, and Z3 achieve 100\% compliance with 60\,Hz (16.67\,ms) and 120\,Hz (8.33\,ms) interactive frame budgets, OWL~2~RL fails 60\,Hz deadlines on 100\% of instances.
 
@@ -96,7 +91,7 @@ We benchmark all four KR engines on Python~3.11.14 (\texttt{nesy\_game} 0.1.0, C
 \midrule
 \texttt{nesy\_game} 0.1.0 & \textbf{120/120 (100\%)} & \textbf{2.46} & \textbf{3.60} & \textbf{100\% / 100\%} \\
 Clingo 5.8.3 (ASP)~\cite{gebser2019clingo} & \textbf{120/120 (100\%)} & 397.12 & 507.90 & \textbf{100\% / 100\%} \\
-Z3 5.4.1.0 (SMT-LIB)~\cite{demoura2008z3} & \textbf{120/120 (100\%)} & 2,634.0 & 3,338.0 & \textbf{100\% / 100\%} \\
+Z3 5.4.1.0 ($\mu Z$ Fixedpoint)~\cite{demoura2008z3} & \textbf{120/120 (100\%)} & 2,634.0 & 3,338.0 & \textbf{100\% / 100\%} \\
 OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} & 19,223.0 & 20,362.0 & 0\% / 0\% \\
 \bottomrule
 \end{tabularx}
@@ -124,11 +119,11 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 \raggedright\scriptsize\textit{Note:} Per-scale columns report median latency in ms. Z3 60\,Hz frame-budget compliance drops sharply at $R{\ge}128$ (100\% at $R{\le}32$, 98.89\% at $R{=}64$, 11.67\% at $R{=}128$, 0.0\% at $R{=}256$). *OWL~2~RL evaluated on 45 stratified cases (165/165 total including P18A without mismatch); instances at $R{\ge}128$ exceed the 20\,s execution safety cutoff due to cubic materialization complexity.
 \end{table*}
 
-To characterize scalability, \textbf{P18B} evaluates 1,080 procedurally generated graph instances crossing six room counts ($R \in \{8, 16, 32, 64, 128, 256\}$), six query path depths ($d \in \{1, 2, 3, 5, 8, 10\}$), three topologies (linear chain, balanced branching tree, and diamond mesh), and 10 random seeds per cell (Table~\ref{tab:p18b}). Cochran's test confirms massive performance disparity across the five complete evaluators ($Q = 1948.24, \text{df}=4, p < 10^{-300}$). Pairwise exact McNemar tests confirm that while \texttt{clingo\_asp} and \texttt{z3\_smt} achieve identical semantic accuracy to \texttt{nesy\_game} ($p = 1.000$, zero discordant pairs), \texttt{flat\_1hop} (50.00\%) and \texttt{bounded\_2hop} (58.33\%) collapse on multi-hop paths ($p < 10^{-100}$).
+To characterize scalability, \textbf{P18B} evaluates 1,080 procedurally generated graph instances crossing six role/KB scale tiers ($R \in \{8, 16, 32, 64, 128, 256\}$, reaching 1,024 facts and $\ge 1{,}000$ implication edges at $R{=}256$), six query path depths ($d \in \{1, 2, 3, 5, 8, 10\}$), three topologies (linear chain, diamond DAG, and cyclic role hierarchy), and 10 deterministic cases per cell (5 leak, 5 safe; Table~\ref{tab:p18b}). Cochran's test confirms massive performance disparity across the five full-suite evaluators ($Q = 1948.24, \text{df}=4, p < 10^{-300}$). Pairwise exact McNemar tests confirm that while \texttt{clingo\_asp} and \texttt{z3\_smt} achieve identical semantic accuracy to \texttt{nesy\_game} ($p = 1.000$, zero discordant pairs), \texttt{flat\_1hop} (50.00\%) and \texttt{bounded\_2hop} (58.33\%) collapse on multi-hop paths ($p < 10^{-100}$).
 
 Crucially, \textbf{P18B} reveals two distinct asymptotic \textit{frame-budget cliffs}:
 \begin{enumerate}
-\item \textbf{Z3 SMT Quantifier Cliff ($R \ge 128$):} In general first-order SMT-LIB solvers, transitive reachability requires universal quantifiers. While E-matching heuristic instantiation solves small instances quickly ($1.84$\,ms at $R{=}8$, $5.26$\,ms at $R{=}32$), ground clause generation escalates steeply. At $R{=}128$, median latency hits $17.447$\,ms, breaching the 60\,Hz deadline (16.67\,ms) and collapsing 60\,Hz frame pass rate from 98.89\% ($R{=}64$) to \textbf{11.67\%}. At $R{=}256$, median latency reaches $34.670$\,ms (p95 $41.08$\,ms), resulting in \textbf{0.0\%} 60\,Hz frame compliance.
+\item \textbf{Z3 $\mu Z$ Fixedpoint Cliff ($R \ge 128$):} Although Z3's Datalog fixedpoint engine computes exact minimal models over finite 12-bit bitvectors, per-query fixedpoint table construction and relational join grounding over growing role/fact graphs scale steeply: median latency rises from $1.84$\,ms ($R{=}8$) and $5.26$\,ms ($R{=}32$) to $17.447$\,ms at $R{=}128$---breaching the 60\,Hz budget (16.67\,ms) and collapsing 60\,Hz pass rate from 98.89\% ($R{=}64$) to \textbf{11.67\%}---and reaches $34.670$\,ms (p95 $41.08$\,ms, \textbf{0.0\%} 60\,Hz pass) at $R{=}256$.
 \item \textbf{OWL~2~RL Cubic Materialization Cliff ($R \ge 128$):} Forward-chaining rule materialization in OWL~2~RL exhibits worst-case $O(n^3)$ cubic time complexity in the number of individuals for transitive property composition. In RDFLib/OWLRL, median latency climbs from $114.50$\,ms ($R{=}8$) to $486.39$\,ms ($R{=}16$), $2,796.11$\,ms ($R{=}32$), and $19,696.18$\,ms ($R{=}64$). At $R \ge 128$, reasoning exceeds the 20-second safety cutoff ($>20$\,s/case), making standard OWL~2~RL engines unusable for interactive game runtimes.
 \end{enumerate}
 In contrast, \texttt{nesy\_game.multihop} implements dedicated in-memory bitset adjacency closure operating in $O(|\mathcal{V}| + |\mathcal{E}|)$. It scales smoothly from $0.019$\,ms ($R{=}8$) to $0.354$\,ms ($R{=}256$, p95 $0.456$\,ms), sustaining \textbf{100.0\%} compliance across both 60\,Hz and 120\,Hz budgets. Clingo ASP also sustains 100\% 60/120\,Hz compliance ($0.452$\,ms at $R{=}8$ to $5.721$\,ms at $R{=}256$), but is $\approx$40$\times$ slower than \texttt{nesy\_game} due to grounding process overhead.
@@ -190,7 +185,7 @@ In attested live Godot~4.7.1 execution (\textbf{P16B}: 21 closed-loop episodes a
 Extending this to long-horizon engine soak, \textbf{P19} executes two authentic Godot~4.7.1 verification batteries:
 \begin{enumerate}
 \item \textbf{Five-World Deterministic Parity (120 Cases):} Headless Godot runs 24 procedural instances across all five quest worlds. GDScript execution reaches \textbf{120/120 (100.0\%)} bit-level parity against the Python reference kernel (0 divergences) at median latency 5.0\,$\mu$s (p95 8.0\,$\mu$s). Across all 5/5 quest worlds, full episodic trajectories match fresh-process SHA-256 state hashes identically.
-\item \textbf{5,000-Tick Multi-Tier Soak:} To evaluate memory stability and frame budget limits under prolonged gameplay, Godot runs a 5,000-tick soak across five scaling tiers ($R \in \{8..128\}$, action space $A \in \{3..16\}$, path depth $d \in \{2..8\}$). Across all 5,000 ticks, the engine processes 3,750 valid action commits, executes 1,250 state-blind $\rho$-repairs, and intercepts \textbf{1,875 blocked leaks} with \textbf{0 unsafe commits} and \textbf{0 state leaks}. Peak single-tick latency is 0.074\,ms (74\,$\mu$s), comfortably preserving \textbf{100\%} compliance with 60\,Hz and 120\,Hz render budgets.
+\item \textbf{5,000-Tick Multi-Tier Soak:} To evaluate memory stability and frame-budget limits under prolonged gameplay, Godot runs a 5,000-tick soak across five scaling tiers ($R \in \{8..128\}$, action space $A \in \{3..16\}$, path depth $d \in \{2..8\}$; 1,000 ticks/tier). Across all 5,000 ticks, exactly \textbf{3,750} proposals commit (2,500 clean direct commits plus \textbf{1,250} state-blind $\rho$-repaired commits) and \textbf{1,250} unrepairable forbidden-disclosure proposals are rejected ($3{,}750 + 1{,}250 = 5{,}000$), while \textbf{1,875} leak-bearing proposals are intercepted in total (the 1,250 hard-blocked ticks plus 625 mixed-fact proposals whose forbidden facts $\rho$ strips before commit), yielding \textbf{0 unsafe commits} and \textbf{0 committed leaks}. Peak single-tick latency is 0.074\,ms (74\,$\mu$s), comfortably preserving \textbf{100\%} compliance with 60\,Hz and 120\,Hz render budgets.
 \end{enumerate}
 
 \subsection{Unified Stage-1 + Stage-2 Bilingual Escape and 1,200-Case LODO Benchmark (\textbf{P17}, \textbf{P14}, \& \textbf{P20})}\label{sec:kbs-escape}
@@ -241,6 +236,6 @@ To probe out-of-distribution generalization, \textbf{P20} establishes a 1,200-ca
 To maintain strict empirical hygiene, we explicitly demarcate the evaluation boundary:
 \begin{enumerate}
 \item \textbf{Human-Rater Evaluations ($N{=}0$):} Subjective human rating cohorts \texttt{TR01--TR06} remain quarantined at $N{=}0$ (\texttt{AWAITING\_HUMAN\_RATERS}). No synthetic or simulated preference scores are substituted for human subjects.
-\item \textbf{Prospective Pilot Cohort (0/180):} The prospective human-player pilot trial (0/180) is recorded as \texttt{NOT\_RUN/BLOCKED}. No informal user testimonials or uncalibrated pilot data are claimed as empirical results.
-\item \textbf{Artifact Provenance:} All Phase-1--6 datasets, solver encodings, anonymized Godot~4.7.1 test harness scripts, and replay logs are indexed under \texttt{DATASHEET\_v6.md}~\cite{gebru2021datasheets} and Croissant~1.0 v6 metadata~\cite{akhtar2024croissant} with cryptographic SHA-256 verification.
+\item \textbf{Prospective Pilot Cohort (0/180):} The historical pre-registered 180-unit multi-model automated protocol (\texttt{prospective-\allowbreak pilot-\allowbreak 20261103}) remains \texttt{0/180} (\texttt{NOT\_RUN/BLOCKED}) pending attested multi-provider credentials and is never pooled with Phase-5 \textbf{P16A}.
+\item \textbf{Artifact Provenance:} All Phase-1--6 datasets, solver encodings, anonymized Godot~4.7.1 test harness scripts, and replay logs are indexed under \texttt{DATASHEET\_v6.md}~\cite{gebru2021datasheets} and Croissant~1.0 v6 metadata~\cite{akhtar2024croissant} (30/30 SHA-256 digests).
 \end{enumerate}

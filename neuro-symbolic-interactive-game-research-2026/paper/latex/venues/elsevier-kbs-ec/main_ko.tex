@@ -27,7 +27,7 @@
 \affiliation[2]{organization={홍익대학교},country={대한민국}}
 
 \begin{abstract}
-스키마에 부합하는 게임 내 행동 제안이라도 접근 불가 물체, 비인가 전이, 조기 비밀 공개를 포함할 수 있다. \system{}는 핵심 패키지 \texttt{nesy\_game.multihop}의 상향 이행적 Datalog 폐쇄·7술어 게이트·상태 비참조 수리 $\rho(a,E)$·SHA-256 해시 연쇄 리플레이로 제안·커밋 권한을 분리한다(정리 1--4, \textbf{I1--I4}). 1,080건 절차적 그래프 인스턴스($R\le 256, d\le 10$) 및 4개 외부 지식 표현(KR) 엔진 전역에서 다중 해석기 동등성을 형식화하고 검증하여(\textbf{P18A}, \textbf{P18B}: Clingo ASP, Z3 SMT, OWL~2~RL 간 0/120 불일치, 코크란 $Q{=}1948.24$), Z3의 $R\ge 128$ 한정자 절벽(60\,Hz 준수율 11.67\% 급락)과 OWL~2~RL의 삼차 구체화 폭발($>$20초)을 격리한 반면 \texttt{nesy\_game}은 $\le$0.354\,ms로 60/120\,Hz 프레임을 100\% 유지함을 입증하였다. 직접 HTTPS Anthropic Claude~5.5 API(Haiku·Sonnet·Opus~5.5, deprecated \texttt{temperature} 생략·\texttt{output\_config.json\_schema}) 및 3모델군 CLI 평가를 보고한다: 105회 독립 폐루프 5턴 다중 에이전트(\textbf{P15}: 105/105 리플레이 일치)에서 \system{}만 \textbf{15/15} 무누출·\textbf{0} 위험(정리~2 상태 의존 거부 18건에서 $\rho_{\mathrm{repairs}}{=}0$ 무세탁 실증, 하이브리드 \textbf{15/15} 목표 vs.\ Safe-RL 0/15·NeMo 1/15)을 지켰고, 60회 요인 실험(\textbf{P16A})에서 \texttt{ontology\_multihop}은 30/30 무누출·22건 $\rho$ 수리·11/30 목표로 \texttt{general\_rule}(22/30·0/30, $p{=}0.00781$)을 상회했으며, 네이티브 Godot~4.7.1 엔진(\textbf{P16B}, \textbf{P13}, \textbf{P19}) 120/120 다중 월드 패리티, 6/6 제품 해시 일치, 5,000틱 장기 무위험 실행(최대 0.074\,ms), $(a,E)$ 27/27(0토큰), 1,200건 한·영 LODO 벤치마크(\textbf{P20}, $Q{=}871.39$) 및 540회 통합 우회($\kappa{=}0.8813$, 0\% FRR), Croissant~v5(26/26), 격리된 \texttt{TR01--TR06}($N{=}0$)을 제시한다.
+스키마에 부합하는 게임 내 행동 제안이라도 접근 불가 물체, 비인가 전이, 조기 비밀 공개를 포함할 수 있다. \system{}는 핵심 패키지 \texttt{nesy\_game.multihop}의 상향 이행적 Datalog 폐쇄·7술어 게이트·상태 비참조 수리 $\rho(a,E)$·SHA-256 해시 연쇄 리플레이로 제안·커밋 권한을 분리한다(정리 1--4, \textbf{I1--I4}). 1,080건 절차적 그래프 인스턴스($R\le 256, d\le 10$) 및 4개 외부 지식 표현(KR) 엔진 전역에서 다중 해석기 동등성을 형식화하고 검증하여(\textbf{P18A}, \textbf{P18B}: Clingo ASP, Z3 $\mu Z$ 고정점, OWL~2~RL 간 0/120 불일치, 코크란 $Q{=}1948.24$), Z3의 $R\ge 128$ 지연 절벽(60\,Hz 준수율 11.67\% 급락)과 OWL~2~RL의 삼차 구체화 폭발($>$20초)을 격리한 반면 \texttt{nesy\_game}은 $\le$0.354\,ms로 60/120\,Hz 프레임을 100\% 유지함을 입증하였다. 직접 HTTPS Anthropic Claude~5.5 API(Haiku·Sonnet·Opus~5.5, 지원 중단된 \texttt{temperature} 생략·\texttt{output\_config.json\_schema}) 및 3모델군 CLI 평가를 보고한다: 105회 독립 폐루프 5턴 다중 에이전트(\textbf{P15}: 105/105 리플레이 일치)에서 \system{}만 \textbf{15/15} 무누출·\textbf{0} 위험(두 $\rho$ 활성 암의 상태 의존 거부 40건---\texttt{rho\_k2} 18건·하이브리드 22건---에서 $\rho_{\mathrm{repairs}}{=}0$ 무세탁 실증, 하이브리드 \textbf{15/15} 목표 대 Safe-RL 0/15·NeMo 1/15)을 지켰고, 60회 인증 요인 실험(\textbf{P16A})에서 \texttt{ontology\_multihop}은 30/30 무누출·22건 $\rho$ 수리·11/30 목표로 \texttt{general\_rule}(22/30·0/30, $p{=}0.00781$)을 상회했으며, 헤드리스 Godot~4.7.1 엔진(\textbf{P16B}, \textbf{P13}, \textbf{P19}) 120/120 다중 월드 패리티, 6/6 프로덕션 해시 일치, 5,000틱 장기 무위험 실행(최대 0.074\,ms), $(a,E)$ 27/27(0토큰), 1,200건 한·영 LODO 벤치마크(\textbf{P20}: 97.17\% 정확도, $Q{=}871.39$) 및 540회 통합 우회(\textbf{P17}: $\kappa{=}0.8813$, 0\% FRR), Croissant~1.0 v6(30/30 SHA-256), 격리된 \texttt{TR01--TR06}($N{=}0$)을 제시한다.
 \end{abstract}
 
 \begin{keyword}
@@ -38,11 +38,11 @@
 
 \section*{핵심 요약 (Highlights)}
 \begin{itemize}
-\item nesy\_game Datalog 폐쇄는 $R\le 256$에서 100\% 및 $\le$0.35\,ms 달성.
-\item ASP·SMT 100\% 일치 검증; Z3 및 OWL 2 RL 지연 절벽 실증.
+\item nesy\_game Datalog 폐쇄는 $R\le 256$에서 100\% 정확도 및 $\le$0.36\,ms 달성.
+\item ASP·Z3 $\mu Z$ 100\% 일치 검증; Z3 ($R\ge 128$) 및 OWL~2~RL 지연 절벽 실증.
 \item 인증 105회 폐루프 위험 턴 0건 달성 (Safe-RL 16건·NeMo 15건 대조).
-\item Godot 4.7.1 5,000틱 장기 실행 100\% 60/120\,Hz 프레임 준수.
-\item 1,200건 한·영 우회 벤치마크 0\% FRR 달성 ($\kappa{=}0.881$).
+\item Godot 4.7.1 5,000틱 장기 실행 100\% 60/120\,Hz 프레임 예산 준수.
+\item 1,200건 LODO 97.17\% 정확도 및 540회 라이브 API 우회 0\% FRR 달성.
 \end{itemize}
 
 \section{서론}
@@ -51,13 +51,29 @@
 \begin{figure*}[!tbp]
   \centering
   \includegraphics[width=0.72\textwidth]{../../figures/fig_architecture.pdf}
-  \caption{정책과 상태 $c_t$가 제안을 게이팅하며, 오류는 $\rho$ 수리 또는 상태 불변 fallback으로 이어진 뒤 재검증을 거쳐 커밋된다.}
+  \caption{정책과 상태 $c_t$가 제안을 게이팅하며, 오류는 제한된 $\rho$ 수리 또는 상태 불변 보류로 이어진 뒤 재검증을 거쳐 커밋 및 리플레이된다.}
   \label{fig:architecture}
 \end{figure*}
 
 \input{../_shared/ko/sec_problem_arch_phase5_ko}
 \input{../_shared/ko/sec_eval_kbs_phase6_ko}
-\input{../_shared/ko/sec_conclusion_phase5_ko}
+\input{../_shared/ko/sec_conclusion_phase6_ko}
+
+\section*{CRediT 저자 기여 진술}
+\noindent\textbf{정장영:} 개념화, 방법론, 소프트웨어, 검증, 형식 분석, 조사, 데이터 큐레이션, 초고 작성, 시각화.
+\textbf{강신진:} 지도, 프로젝트 관리, 검토 및 편집.
+
+\section*{이해상충 선언}
+\noindent 저자들은 본 논문에 보고된 연구에 영향을 미칠 수 있는 금전적 이해관계나 개인적 관계가 없음을 선언한다.
+
+\section*{연구비 지원}
+\noindent 본 연구는 공공, 상업 또는 비영리 부문의 특정 연구비 지원을 받지 않았다.
+
+\section*{데이터 가용성}
+\noindent 모든 비독점 스키마, 해석기 인코딩, 결정론적 테스트 픽스처, 익명화된 Godot~4.7.1 하네스, \texttt{DATASHEET\_v6.md} 및 Croissant~1.0 v6 메타데이터(30/30 SHA-256 다이제스트)는 보충 아카이브에 패키징되어 있으며, 격리된 인간 평가 패킷(\texttt{TR01--TR06}, $N{=}0$)에는 인간 피험자 기록이 포함되지 않는다.
+
+\section*{과학적 저술에서의 생성형 AI 사용 선언}
+\noindent 생성형 언어 모델은 감사된 프로토콜 내에서 실험용 제안 생성기 및 2차 분류기로 평가되었으며 한·영 교열 및 서식 검증에 보조적으로 활용되었다; 모든 형식 증명, 검증기 코드, 실험 측정값 및 최종 원고 주장은 저자들이 직접 검증하고 작성하였다.
 
 \FloatBarrier
 \bibliographystyle{elsarticle-num}
