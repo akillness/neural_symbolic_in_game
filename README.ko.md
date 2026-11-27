@@ -363,3 +363,7 @@ License: to be announced.
 }
 ```
 
+
+### 원고 빌드 결과의 해석
+
+익명 PDF 빌드 성공은 조판 확인이지 연구 주장 검증이 아닙니다. [투고처별 원고](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/)는 실험 자료를 공유하므로 독립적인 반복 실험으로 볼 수 없습니다. NeurIPS Datasets and Benchmarks 원고에는 TR01–TR06에 대한 사람 평가자의 참조 라벨이 아직 없습니다.

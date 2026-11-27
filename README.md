@@ -362,3 +362,7 @@ License: to be announced.
   url   = {https://github.com/akillness/neural_symbolic_in_game}
 }
 ```
+
+### Interpreting the manuscript builds
+
+A successful anonymous PDF build checks typesetting, not the scientific claims. The [venue sources](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/) share experimental material; they are not independent replications. The NeurIPS Datasets and Benchmarks variant still lacks human gold labels for TR01–TR06.
