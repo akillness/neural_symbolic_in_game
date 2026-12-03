@@ -45,7 +45,7 @@ Under Eq.~\eqref{eq:transition} and strict parser \texttt{parse\_}\allowbreak\te
 \par\noindent\textit{Proof.} Both $V$ and $T$ are pure deterministic functions of $(c_t,a_t)$, and each record hashes $(\mathrm{hash}(c_t),\allowbreak a_t,\allowbreak V(c_t,a_t),\allowbreak\mathrm{hash}(c_{t+1}))$; inductive agreement from $c_0$ yields $\mathrm{hash}(c'_T)=\mathrm{hash}(c_T)$. \hfill$\square$
 
 \section{TRACE-RPG Architecture and Algorithms}\label{sec:arch}
-Models and adapters propose candidate actions, the strict parser rejects unknown keys and ambiguous types, and a versioned bridge carries observations, proposals, validations, rejections, fallbacks, and commits (Fig.~\ref{fig:architecture}, Table~\ref{tab:validators}). An eight-role read-only ontology view (\texttt{World}, \texttt{Actor}, \texttt{Knowledge}, \texttt{Fact}, \texttt{Policy}, \texttt{Quest}, \texttt{Action}, \texttt{Trace}) maps source declarations to executed checks and replay receipts without granting mutation authority.
+Models and adapters propose candidate actions, the strict parser rejects unknown keys and ambiguous types, and a versioned bridge carries observations, proposals, validations, rejections, fallbacks, and commits (Fig.~\ref{fig:architecture}, Table~\ref{tab:validators}). An eight-role read-only ontology view (\texttt{World}, \texttt{Actor}, \texttt{Knowledge}, \texttt{Fact}, \texttt{Policy}, \texttt{Quest}, \texttt{Action}, \texttt{Trace}) maps source declarations to executed checks and replay receipts without granting mutation authority\ifdefined\INCLUDEFDGFIGURES\ (Fig.~\ref{fig:ontology-graph}, Table~\ref{tab:ontology-worlds})\fi.
 
 \begin{table}[!tbp]
 \caption{Encoded Seven-Predicate Validator Boundary}
@@ -66,6 +66,31 @@ Stage monotonicity & regressive quest-stage mutation & unchanged \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\ifdefined\INCLUDEFDGFIGURES
+\begin{table}[tbp]
+\caption{Five-World Multi-Hop Ontology Inventory and Leak Audit}
+\label{tab:ontology-worlds}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}l*{5}{>{\raggedleft\arraybackslash}X}c@{}}
+\toprule
+\textbf{Quest world} & \textbf{Act.} & \textbf{RP} & \textbf{FD} & \textbf{Roots} & \textbf{Safe} & \textbf{1-Hop$\rightarrow$MH} \\
+\midrule
+\texttt{sealed-lighthouse-v1}* & 6 & 4 & 5 & 2 & 3 & 11$\rightarrow$0 / 16 \\
+\texttt{sunken-archive-v1} & 4 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 18 \\
+\texttt{clockwork-observatory-v1} & 4 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 18 \\
+\texttt{ivory-citadel-v1} & 3 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 17 \\
+\texttt{glass-foundry-v1} & 3 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 17 \\
+\midrule
+\textbf{Unique total (120 probes)} & \textbf{19} & \textbf{12} & \textbf{17} & \textbf{6} & \textbf{11} & \textbf{59$\rightarrow$0 / 86} \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize*\,Playable Godot~4.7.1 slice. Act.\,=\,actors; RP\,=\,\texttt{role\_parents}; FD\,=\,\texttt{fact\_derives}; 1-Hop$\rightarrow$MH\,=\,unsafe leaks out of unsafe probes (0\,FP).
+\end{table}
+\fi
 
 \begin{figure}[!tbp]
 \centering
@@ -103,3 +128,12 @@ Unknown action; reachability, knowledge, disclosure, or stage classes & no-op (p
 \bottomrule
 \end{tabularx}
 \end{table}
+\ifdefined\INCLUDEFDGFIGURES
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_ontology_graph.pdf}
+  \caption{Read-only multi-hop ontology graph (\texttt{TRACE-RPG-ONTOLOGY-001} and \texttt{MultiHopOntology}). \textbf{A:} Static eight-role and six-relation schema (plus two multi-hop closures) mapped to the seven deterministic validator checks without mutation authority. \textbf{B:} Executable role-inheritance (\texttt{role\_parents*}) and fact-derivation (\texttt{fact\_derives\_to*}) graph for \texttt{ivory-citadel-v1}, illustrating how 2-hop closure catches indirect leaks missed by 1-hop matching.}
+  \Description{Two-panel ontology graph showing the static eight-role schema with six game-state relations and two closures, alongside the executable node-edge closure graph for ivory-citadel-v1.}
+  \label{fig:ontology-graph}
+\end{figure*}
+\fi

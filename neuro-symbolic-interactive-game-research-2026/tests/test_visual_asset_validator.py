@@ -425,6 +425,31 @@ class PaperRetirementManifestTests(unittest.TestCase):
                     {record["path"] for record in asset["rendered"] + asset["editable_sources"]},
                     {f"paper/latex/figures/{stem}.{suffix}" for suffix in ("svg", "png", "pdf")},
                 )
+        expected_venue_figures = {
+            "ontology-graph": (
+                "fig_ontology_graph",
+                {
+                    "paper/latex/venues/_shared/sec_problem_arch.tex",
+                    "paper/latex/venues/_shared/ko/sec_problem_arch_ko.tex",
+                },
+            ),
+            "e1-boundary-design": (
+                "fig_e1_boundary_design",
+                {
+                    "paper/latex/venues/_shared/sec_eval_full.tex",
+                    "paper/latex/venues/_shared/ko/sec_eval_full_ko.tex",
+                },
+            ),
+        }
+        for asset_id, (stem, usage) in expected_venue_figures.items():
+            with self.subTest(venue_figure=stem):
+                asset = assets[asset_id]
+                self.assertEqual(asset["publication_role"], "current-figure")
+                self.assertEqual(set(asset["used_by"]), usage)
+                self.assertEqual(
+                    {record["path"] for record in asset["rendered"] + asset["editable_sources"]},
+                    {f"paper/latex/figures/{stem}.{suffix}" for suffix in ("svg", "png", "pdf")},
+                )
         self.assertTrue(
             {
                 "current-paper-hand-authored-tables",
@@ -496,7 +521,9 @@ class PaperRetirementManifestTests(unittest.TestCase):
                 self.assertEqual(record["sha256"], hashlib.sha256(payload).hexdigest())
         self.assertEqual(
             set(assets),
-            set(expected_figures) | {"kg-ontology-evaluation-matrix", "game-balance-archetypes"},
+            set(expected_figures)
+            | set(expected_venue_figures)
+            | {"kg-ontology-evaluation-matrix", "game-balance-archetypes"},
         )
 
     def test_active_asset_missing_and_same_size_digest_drift_remain_hard_errors(self):

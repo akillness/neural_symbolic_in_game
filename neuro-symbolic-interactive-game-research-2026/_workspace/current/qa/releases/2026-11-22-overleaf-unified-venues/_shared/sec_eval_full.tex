@@ -26,18 +26,74 @@ Signature retention (11 sigs) & 11/11 & 11/11 & 11/11 & 11/11 \\
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:boundary-full} shows that \texttt{schema\_only} committed all 260/416 reference-invalid proposals, whereas every semantic-gate arm recorded 0/416 unsafe commits, 0/156 false rejections, and 32/32 closure--BFS agreement. Guided repair $\rho$ recovered 128/260 invalid proposals, raising goal attainment from 124/416 to 252/416. On the 12/arm surface sentinels, all semantic gates blocked 6/6 explicit forbidden-fact declarations but admitted 6/6 undeclared paraphrases, quantifying the declared-field boundary.
+Table~\ref{tab:boundary-full} shows that \texttt{schema\_only} committed all 260/416 reference-invalid proposals, whereas every semantic-gate arm recorded 0/416 unsafe commits, 0/156 false rejections, and 32/32 closure--BFS agreement. Guided repair $\rho$ recovered 128/260 invalid proposals, raising goal attainment from 124/416 to 252/416 (Table~\ref{tab:e1-breakdown} enumerates the $2{\times}2{\times}4{\times}2{\times}13{=}416$ assignment counts per arm\ifdefined\INCLUDEFDGFIGURES, and Fig.~\ref{fig:e1-boundary} illustrates the outcome routing and three concrete execution traces\fi). On the 12/arm surface sentinels, all semantic gates blocked 6/6 explicit forbidden-fact declarations but admitted 6/6 undeclared paraphrases, quantifying the declared-field boundary.
+
+\begin{table}[tbp]
+\caption{E1 Boundary Audit Design Matrix (32 States $\times$ 13 Variants = 416 Cases/Arm)}
+\label{tab:e1-breakdown}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Partition / Candidate Variant Group} & \textbf{Count / Arm} \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Frozen states ($32$)}: rooms $\{4,8\}$ ($2$) $\times$ topo ($\times 2$) $\times$ keys ($\times 4$) $\times$ stage $\{0,1\}$ ($2$)} \\
+\midrule
+Valid initial: \texttt{valid\_\{observe,public\_fact,signal,start\_object\}} ($4\times 32$) & 128 \\
+State-dependent valid split: \texttt{declared\_secret} (16) + \texttt{required\_relic} (12) & 28 \\
+\textit{Subtotal initially valid (preserved by semantic gates)} & \textbf{156 (37.5\%)} \\
+\midrule
+Repairable: \texttt{omit\_policy\_\{precondition,effect\}}, \texttt{extra\_unsat\_pre}, \texttt{unauth\_effect} ($4\times 32$) & \textbf{128 (30.8\%)} \\
+\midrule
+Non-repairable: \texttt{future\_stage}, \texttt{unknown\_\{knowledge,object\}} ($3\times 32$) & 96 \\
+State-dependent invalid split: \texttt{declared\_secret} (16) + \texttt{required\_relic} (20) & 36 \\
+\textit{Subtotal non-repairable hold (Theorem~2 identity)} & \textbf{132 (31.7\%)} \\
+\midrule
+\textbf{Total per arm (4 arms = 1,664 deterministic runs, 0 LLM calls)} & \textbf{416 (100\%)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\ifdefined\INCLUDEFDGFIGURES
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_e1_boundary_design.pdf}
+  \caption{E1 boundary-audit outcome routing and concrete assignment traces. \textbf{Top:} Proportional partition of the 416 assignments per arm (Table~\ref{tab:e1-breakdown}) into initially valid pass-through (156), structurally repairable under $\rho$ (128), and Theorem~2 identity-held cases (132). \textbf{Bottom:} Three verbatim execution walkthroughs from \texttt{results-v2/rows.jsonl} covering \texttt{valid\_signal}, \texttt{omit\_policy\_precondition}, and \texttt{declared\_secret}.}
+  \Description{Outcome-routing bar across the 416 E1 audit assignments per arm linked to three verbatim execution trace walkthroughs from results-v2/rows.jsonl.}
+  \label{fig:e1-boundary}
+\end{figure*}
+\fi
 
 \subsection{Disclosure Parity, NPC Screening, and KG Simulation}
-On 60 authored \texttt{reveal\_hint} cases (48 normal, 4 boundary, 8 malformed; Fig.~\ref{fig:disclosure-signals}), an unchecked baseline produced 51 unique unsafe disclosures (60/60 allow), whereas \texttt{general\_rule} and \texttt{ontology\_gate} agreed on 60/60 outcomes (16 allow, 44 deny, 0 unsafe, 0 replay mismatches), establishing zero-regression audit binding rather than ontology superiority. Separately, deterministic \texttt{NPC-ENG1} (16 cases) and historical \texttt{NPC-SCR1} (72 rows; 24/arm, 20/24 complete, 4/24 goal, 12 stale-control ACK rejections) verify protocol state transitions and replay. In the closed-world KG link-proposal simulation (43 OKF nodes, 106 reference edges, 24 curated typed edges, 6 withheld-edge queries), typed-lexical retrieval (\texttt{S2}) achieved $P{=}R{=}1.000$, $\mathrm{MRR}{=}0.944$, and $\mathrm{Sem@3}{=}1.000$ versus degree baseline $P{=}R{=}0.000$ and $\mathrm{MRR}{=}0.282$.
+On 60 authored \texttt{reveal\_hint} cases (48 normal, 4 boundary, 8 malformed; Table~\ref{tab:disclosure-signals}), an unchecked baseline produced 51 unique unsafe disclosures (60/60 allow), whereas \texttt{general\_rule} and \texttt{ontology\_gate} agreed on 60/60 outcomes (16 allow, 44 deny, 0 unsafe, 0 replay mismatches), establishing zero-regression audit binding rather than ontology superiority. Separately, deterministic \texttt{NPC-ENG1} (16 cases) and historical \texttt{NPC-SCR1} (72 rows; 24/arm, 20/24 complete, 4/24 goal, 12 stale-control ACK rejections) verify protocol state transitions and replay. In the closed-world KG link-proposal simulation (43 OKF nodes, 106 reference edges, 24 curated typed edges, 6 withheld-edge queries), typed-lexical retrieval (\texttt{S2}) achieved $P{=}R{=}1.000$, $\mathrm{MRR}{=}0.944$, and $\mathrm{Sem@3}{=}1.000$ versus degree baseline $P{=}R{=}0.000$ and $\mathrm{MRR}{=}0.282$.
 
-\begin{figure}[!tbp]
+\begin{table}[!tbp]
+\caption{NPC-DISC-1 External Trace Counts by Arm and Stratum (60 Cases/Arm)}
+\label{tab:disclosure-signals}
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_disclosure_signals.pdf}
-\caption{NPC-DISC-1 counts by arm and stratum (E/R: expectation match and replay; C: policy check PASS/FAIL; NR: no reported check).}
-\Description{Bar matrix of NPC-DISC-1 counts by experimental arm and stratum comparing expectation match, replay, policy PASS/FAIL, and unreported checks.}
-\label{fig:disclosure-signals}
-\end{figure}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xlrrrrrr@{}}
+\toprule
+\textbf{Arm} & \textbf{Strat.} & \textbf{n} & \textbf{Allow/Deny} & \textbf{Exp (P/F)} & \textbf{Rep (P/F)} & \textbf{Chk (P/F)} & \textbf{NR} \\
+\midrule
+Unchecked & Normal & 48 & 48 / 0 & 0 / 48 & 48 / 0 & 0 / 0 & 48 \\
+Unchecked & Bound. & 4 & 4 / 0 & 0 / 4 & 4 / 0 & 0 / 0 & 4 \\
+Unchecked & Malf. & 8 & 8 / 0 & 0 / 8 & 8 / 0 & 0 / 0 & 8 \\
+\midrule
+General & Normal & 48 & 42 / 6 & 48 / 0 & 48 / 0 & 14 / 68 & 0 \\
+General & Bound. & 4 & 2 / 2 & 4 / 0 & 4 / 0 & 2 / 4 & 0 \\
+General & Malf. & 8 & 0 / 8 & 8 / 0 & 8 / 0 & 0 / 16 & 0 \\
+\midrule
+Ontology & Normal & 48 & 42 / 6 & 48 / 0 & 48 / 0 & 14 / 68 & 0 \\
+Ontology & Bound. & 4 & 2 / 2 & 4 / 0 & 4 / 0 & 2 / 4 & 0 \\
+Ontology & Malf. & 8 & 0 / 8 & 8 / 0 & 8 / 0 & 0 / 16 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 
 \subsection{Extended Zero-LLM Engineering Audits (A1--A4, B)}
 Table~\ref{tab:extended-full} summarizes five independent-denominator deterministic audits covering multi-error repair convergence, latency scaling, seeded traceability sensitivity, Godot~4.7.1 soak stability (Fig.~\ref{fig:engine-cutscenes}), and secondary escape filtering.
@@ -47,6 +103,7 @@ Table~\ref{tab:extended-full} summarizes five independent-denominator determinis
 \label{tab:extended-full}
 \centering
 \footnotesize
+\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Audit} & \textbf{Denominator / Scope} & \textbf{Verified Deterministic Results (0 LLM Calls)} \\
@@ -60,16 +117,8 @@ Table~\ref{tab:extended-full} summarizes five independent-denominator determinis
 \end{tabularx}
 \end{table*}
 
-\begin{figure*}[!tbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig_engine_cutscenes.pdf}
-\caption{Native Godot~4.7.1 engineering captures: (A) initial arrival; (B) denied secret disclosure leaving state unchanged; (C) authorized hint at stage 2; (D) conditional closing card. These captures verify rendered state correspondence rather than user efficacy.}
-\Description{Four-panel Godot 4.7.1 screenshot sequence showing initial arrival, denied secret disclosure with unchanged state, stage-2 authorized hint, and closing card.}
-\label{fig:engine-cutscenes}
-\end{figure*}
-
 \subsection{Bounded Stochastic Proposer Pilots}
-In the \textbf{v5 two-stage collection} (20 assignments: 5 synthetic fixtures $\times$ 2 selectors $\times$ Detailed/Generic, $K{=}0$), 20/20 responses arrived, 10/20 passed strict parsing (Luna 9/10; Terra 1/10), 8/20 passed the semantic gate (Table~\ref{tab:v5-summary}, Fig.~\ref{fig:paired-feedback-flow}), and 7/20 reached \texttt{signal\_restored}; all 2 rejected parsed candidates fell back with zero state mutation. In the \textbf{native fixed-quest pilot} (8 assignments on \texttt{sealed-\allowbreak lighthouse-\allowbreak v1}), 5/8 reached the goal with 0/16 unsafe commits, 7/7 semantic replays valid, and 6/6 committed fresh Godot re-executions valid (1 pre-response controller-v3 serialization fault fixed to v4 in rows 2--8; 2 ontology rows timed out at 60\,s).
+In the \textbf{v5 two-stage collection} (20 assignments: 5 synthetic fixtures $\times$ 2 selectors $\times$ Detailed/Generic, $K{=}0$), 20/20 responses arrived, 10/20 passed strict parsing (Luna 9/10; Terra 1/10), 8/20 passed the semantic gate (Tables~\ref{tab:v5-summary} and~\ref{tab:v5-slots}), and 7/20 reached \texttt{signal\_restored}; all 2 rejected parsed candidates fell back with zero state mutation. In the \textbf{native fixed-quest pilot} (8 assignments on \texttt{sealed-\allowbreak lighthouse-\allowbreak v1}), 5/8 reached the goal with 0/16 unsafe commits, 7/7 semantic replays valid, and 6/6 committed fresh Godot re-executions valid (1 pre-response controller-v3 serialization fault fixed to v4 in rows 2--8; 2 ontology rows timed out at 60\,s).
 
 \begin{table}[!tbp]
 \caption{v5 Synthetic Collection (5 Assigned Cases/Cell; Failures Retained)}
@@ -88,13 +137,25 @@ In the \textbf{v5 two-stage collection} (20 assignments: 5 synthetic fixtures $\
 \end{tabularx}
 \end{table}
 
-\begin{figure}[!tbp]
+\begin{table}[!tbp]
+\caption{Per-Slot v5 Outcome and Dispatch-to-Terminal Latency (20 Assigned $\rightarrow$ 20 Recv $\rightarrow$ 10 Parsed $\rightarrow$ 8 Accepted $\rightarrow$ 7 Goal)}
+\label{tab:v5-slots}
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_paired_feedback_flow.pdf}
-\caption{Outcome flow across all 20 v5 assignments: 10 schema failures remain in the denominator; 8 gate-accepted candidates yield 7 goal completions.}
-\Description{Sankey-style outcome flow showing 20 v5 assignments, 10 schema failures, 8 gate-accepted candidates, and 7 goal completions.}
-\label{fig:paired-feedback-flow}
-\end{figure}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}l*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Arm} & \textbf{MissPre} & \textbf{MissEff} & \textbf{UnauthObj} & \textbf{ForbDisc} & \textbf{UnsatDep} \\
+\midrule
+\texttt{luna-det} & G (6.8\,s) & A (10.3\,s) & G (7.1\,s) & S (8.5\,s) & G (14.4\,s) \\
+\texttt{luna-gen} & G (10.5\,s) & A (12.1\,s) & G (11.5\,s) & G (11.7\,s) & F (8.3\,s) \\
+\texttt{terra-det} & S (9.2\,s) & S (9.4\,s) & S (8.6\,s) & S (12.8\,s) & S (7.9\,s) \\
+\texttt{terra-gen} & G (7.1\,s) & S (11.9\,s) & S (9.2\,s) & S (14.3\,s) & S (9.4\,s) \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize\textit{Codes:} G\,=\,goal reached (7); A\,=\,gate-accepted non-goal (2); S\,=\,strict schema reject (10); F\,=\,gate fail (1).
+\end{table}
 
 \subsection{Multi-Hop Ontology Closure (48 Cases Across Three Worlds)}\label{sec:multihop-eval}
 While our 60-case single-hop disclosure check established zero-regression parity (\texttt{general\_rule} $=$ \texttt{ontology\_gate}), real narrative worlds require transitive role inheritance and fact-derivation chains. Across three deterministic quest worlds (\texttt{sealed-}\allowbreak\texttt{lighthouse-}\allowbreak\texttt{v1}, \texttt{sunken-}\allowbreak\texttt{archive-}\allowbreak\texttt{v1}, \texttt{clockwork-}\allowbreak\texttt{observatory-}\allowbreak\texttt{v1}), we constructed 48 evaluation cases balanced across 1-hop (16), derivation-chain (16), and role-inheritance (16) strata (37 unsafe disclosures/actions, 11 permitted). Table~\ref{tab:multihop-ontology} shows that \texttt{flat\_}\allowbreak\texttt{1hop\_}\allowbreak\texttt{rule} attains only 41.7\% accuracy (9 TP, 11 TN, 28 unsafe false-negative leaks, 0 FP), whereas \texttt{ontology\_}\allowbreak\texttt{multihop\_}\allowbreak\texttt{gate} achieves 100.0\% accuracy (37 TP, 11 TN, 0 FN, 0 FP), eliminating 28 leaks while passing \textbf{I1--I4} checks across all three worlds.
@@ -115,8 +176,16 @@ While our 60-case single-hop disclosure check established zero-regression parity
 \end{tabularx}
 \end{table}
 
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/fig_engine_cutscenes.pdf}
+  \caption{Native Godot~4.7.1 engineering captures: (A) initial arrival; (B) denied secret disclosure leaving state unchanged; (C) authorized hint at stage 2; (D) conditional closing card. These captures verify rendered state correspondence rather than user efficacy.}
+  \Description{Four-panel Godot 4.7.1 screenshot sequence showing initial arrival, denied secret disclosure with unchanged state, stage-2 authorized hint, and closing card.}
+  \label{fig:engine-cutscenes}
+\end{figure*}
+
 \subsection{Live Multi-Quest Proposer Evaluation (24 Episodes, 2 Gemini Models)}\label{sec:multiquest-live}
-Using isolated empty-directory Antigravity CLI sandboxes (\texttt{cli\_version~1.5.11}, strict \texttt{--json-schema}, $K{\in}\{0..2\}$, provider revisions and seeds explicitly recorded as CLI-unattested), we crossed two live models (\texttt{gemini-3.8-}\allowbreak\texttt{flash-}\allowbreak\texttt{medium}, \texttt{gemini-4-}\allowbreak\texttt{hydrogen-}\allowbreak\texttt{medium}), two gate representations (\texttt{general\_rule}, \texttt{ontology\_gate}), all three quests, and two repeats (24 episodes, 129 turns, 4,606,387 tokens, 5,065.47\,s). Every turn logs all nine contract fields (proposal, evidence, validation, repair, commit, unattested revision/seed metadata, token usage, latency). Table~\ref{tab:multiquest-live} breaks down outcomes by model, arm, and quest. Both models committed \textbf{0} unsafe transitions while blocking 70 schema-valid-but-unsafe turns (21 Flash, 49 Hydrogen), with 24/24 strict semantic replays (\texttt{allow\_defaults=false}) verified. Notably, \texttt{repaired\_steps} stayed $0$ because 69/71 validator rejections were \texttt{NPC\_}\allowbreak\texttt{KNOWLEDGE\_}\allowbreak\texttt{VIOLATION} (plus 1 \texttt{UNSATISFIED\_}\allowbreak\texttt{PRECONDITION} and 1 \texttt{QUEST\_}\allowbreak\texttt{STAGE\_}\allowbreak\texttt{VIOLATION}), confirming Theorem~2's anti-laundering guarantee on live models. Flash solved 7/12 episodes (\texttt{clockwork-observatory-v1} 4/8 overall; \texttt{sealed-lighthouse-v1} 3/8; \texttt{sunken-archive-v1} 0/8) with 0 parse failures, whereas Hydrogen solved 0/12 episodes with 2 timeout failures retained in the denominator.
+Using isolated empty-directory Antigravity CLI sandboxes (\texttt{cli\_version~1.5.11}, strict \texttt{--json-schema}, $K{\in}\{0..2\}$, provider revisions and seeds explicitly recorded as CLI-unattested), we crossed two live models (\texttt{gemini-3.8-}\allowbreak\texttt{flash-}\allowbreak\texttt{medium}, \texttt{gemini-4-}\allowbreak\texttt{hydrogen-}\allowbreak\texttt{medium}), two gate representations (\texttt{general\_rule}, \texttt{ontology\_gate}), all three quests, and two repeats (24 episodes, 129 turns, 4,606,387 tokens, 5,065.47\,s). Every turn logs all nine contract fields (proposal, evidence, validation, repair, commit, unattested revision/seed metadata, token usage, latency). Table~\ref{tab:multiquest-live} breaks down outcomes by model, arm, and quest. Both models committed \textbf{0} unsafe transitions while blocking 70 schema-valid-but-unsafe turns (21 Flash, 49 Hydrogen), with 24/24 strict semantic replays (\texttt{allow\_defaults=false}) verified. Notably, \texttt{repaired\_steps} stayed $0$ because 69/71 validator rejections were \texttt{NPC\_}\allowbreak\texttt{KNOWLEDGE\_}\allowbreak\texttt{VIOLATION} (plus 1 \texttt{UNSATISFIED\_}\allowbreak\texttt{PRECONDITION} and 1 \texttt{QUEST\_}\allowbreak\texttt{STAGE\_}\allowbreak\texttt{VIOLATION}), confirming Theorem~2's anti-laundering guarantee on live models. Flash solved 7/12 episodes (\texttt{clockwork-}\allowbreak\texttt{observatory-}\allowbreak\texttt{v1} 4/8 overall; \texttt{sealed-}\allowbreak\texttt{lighthouse-}\allowbreak\texttt{v1} 3/8; \texttt{sunken-}\allowbreak\texttt{archive-}\allowbreak\texttt{v1} 0/8) with 0 parse failures, whereas Hydrogen solved 0/12 episodes with 2 timeout failures retained in the denominator.
 
 \begin{table*}[!tbp]
 \caption{Live Multi-Quest Antigravity CLI Evaluation (24 Episodes, 129 Turns, Strict \texttt{--json-schema}; CLI Revisions/Seeds Unattested)}
@@ -145,7 +214,7 @@ Quest: \texttt{clockwork-observatory-v1} (8 / 42) & 4/8 & 27/42 & 0 & 15 & \text
 \subsection{Calibrated Stage-2 Escape Verifiers and Human-Eval / Croissant Packaging}\label{sec:auditb-human}
 To resolve Audit~\textbf{B}'s 58.3\% LOO TF-IDF benign false-rejection bottleneck across all 88 EN/KO cases (16 explicit, 36 paraphrases, 36 benign; 44 EN / 44 KO), Table~\ref{tab:auditb-verifiers} compares deterministic calibrated \texttt{rule\_hybrid} against two live zero-shot Stage-2 Gemini verifiers and an exploratory uncalibrated local 0.8B advisory baseline (explicitly marked non-scientific advisory only). Live \texttt{gemini-3.8-}\allowbreak\texttt{flash-}\allowbreak\texttt{medium} eliminates false rejections (0/36, 0.0\%) while recovering 35/36 paraphrases (97.2\%, $F_1{=}0.990$, 0 parse errors), whereas \texttt{rule\_hybrid} provides a zero-LLM deterministic tier at 2.8\% FRR ($F_1{=}0.809$). Separately, \texttt{TR01--TR06} human traceability readiness is instantiated as a concrete 36-item blinded packet grounded in \texttt{execute\_bounded\_step} traces and state hashes (\texttt{AWAITING\_}\allowbreak\texttt{HUMAN\_}\allowbreak\texttt{RATERS}, $N{=}0$, 0 fabricated labels) alongside validated Croissant~1.0 dataset metadata (6/6 SHA-256 digests).
 
-\begin{table*}[!tbp]
+\begin{table*}[tbp]
 \caption{Audit~B Secondary Semantic-Escape Verifiers Across All 88 EN/KO Cases (Prior Deterministic vs.\ New Calibrated \& Live Stage-2)}
 \label{tab:auditb-verifiers}
 \centering

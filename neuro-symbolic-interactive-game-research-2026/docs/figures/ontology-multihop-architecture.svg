@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="836" viewBox="0 0 1840 836" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">TRACE-RPG 읽기 전용 다중 홉 온톨로지 그래프</title>
+  <desc id="svg-desc">Static eight-role and six-relation ontology schema graph and executable multi-hop role-inheritance and fact-derivation graph for ivory-citadel-v1.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#0072B2"/></marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#A05A00"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#007A59"/></marker>
+    <marker id="arrow-gray" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#666A6D"/></marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#B3261E"/></marker>
+    <style>
+      text { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', Helvetica, Arial, sans-serif; fill: #202124; }
+      .arrow-label { font-weight: 700; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1840" height="836" fill="#FFFFFF"/>
+  <rect x="24.0" y="18.0" width="1792.0" height="76.0" rx="12.0" fill="#F7F7F5" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="46.0" y="68.0" font-size="32.0" font-weight="700" fill="#202124" text-anchor="start">TRACE-RPG 읽기 전용 다중 홉 온톨로지 그래프</text>
+  <rect x="1144.0" y="30.0" width="650.0" height="52.0" rx="26.0" fill="#E8F5EF" stroke="#007A59" stroke-width="2.0"/>
+  <text x="1469.0" y="66.0" font-size="24.5" font-weight="700" fill="#007A59" text-anchor="middle">읽기 전용 뷰 · 쓰기 권한 없음 (TRACE-RPG-ONTOLOGY-001)</text>
+  <rect x="24.0" y="110.0" width="886.0" height="700.0" rx="12.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="44.0" y="152.0" font-size="30.0" font-weight="700" fill="#202124" text-anchor="start">A. 정적 8역할·6관계 스키마 그래프</text>
+  <text x="44.0" y="188.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="start">6대 게임상태 관계 + 2 다중홉 폐쇄 → 7술어</text>
+  <rect x="42.0" y="204.0" width="850.0" height="508.0" rx="12.0" fill="#F7F7F5" stroke="#666A6D" stroke-width="2.0" stroke-dasharray="8 5"/>
+  <rect x="56.0" y="214.0" width="376.0" height="42.0" rx="8.0" fill="#FFFFFF" stroke="#666A6D" stroke-width="1.6"/>
+  <text x="244.0" y="245.0" font-size="24.5" font-weight="700" fill="#666A6D" text-anchor="middle">World (G_t, q_t) 상태·정책</text>
+  <path class="connector" d="M 118,314 V 276 H 242 V 310" fill="none" stroke="#0072B2" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrow-blue)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="59.4" y="260.2" width="241.1" height="31.7" rx="15.8" fill="#EAF4FA" stroke="#0072B2" stroke-width="1.6"/>
+  <text class="arrow-label" x="180.0" y="284.2" font-size="24.0" font-weight="700" fill="#0072B2" text-anchor="middle">role_parents* (상속)</text>
+  </g>
+  <path class="connector" d="M 688,314 V 276 H 830 V 310" fill="none" stroke="#B3261E" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="619.7" y="260.2" width="278.6" height="31.7" rx="15.8" fill="#FDECEC" stroke="#B3261E" stroke-width="1.6"/>
+  <text class="arrow-label" x="759.0" y="284.2" font-size="24.0" font-weight="700" fill="#B3261E" text-anchor="middle">fact_derives_to* (파생)</text>
+  </g>
+  <rect x="52.0" y="314.0" width="256.0" height="92.0" rx="10.0" fill="#EAF4FA" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="180.0" y="351.0" font-size="31.0" font-weight="700" fill="#202124" text-anchor="middle">Actor</text>
+  <text x="180.0" y="391.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">행위자 · Knowledge</text>
+  <rect x="52.0" y="450.0" width="256.0" height="92.0" rx="10.0" fill="#E8F5EF" stroke="#007A59" stroke-width="2.2"/>
+  <text x="180.0" y="487.0" font-size="30.0" font-weight="700" fill="#202124" text-anchor="middle">ActionType</text>
+  <text x="180.0" y="527.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">후보 행동</text>
+  <rect x="52.0" y="606.0" width="256.0" height="92.0" rx="10.0" fill="#EEF0F2" stroke="#666A6D" stroke-width="2.2"/>
+  <text x="180.0" y="643.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="middle">Quest Stage</text>
+  <text x="180.0" y="683.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">단계 s_t</text>
+  <rect x="644.0" y="314.0" width="230.0" height="92.0" rx="10.0" fill="#FFF2DD" stroke="#A05A00" stroke-width="2.2"/>
+  <text x="759.0" y="351.0" font-size="31.0" font-weight="700" fill="#202124" text-anchor="middle">Fact</text>
+  <text x="759.0" y="391.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">사실 / 비밀</text>
+  <rect x="644.0" y="450.0" width="230.0" height="92.0" rx="10.0" fill="#EAF4FA" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="759.0" y="487.0" font-size="31.0" font-weight="700" fill="#202124" text-anchor="middle">Policy</text>
+  <text x="759.0" y="527.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">행동 정책</text>
+  <rect x="644.0" y="606.0" width="230.0" height="92.0" rx="10.0" fill="#EEF0F2" stroke="#666A6D" stroke-width="2.2"/>
+  <text x="759.0" y="643.0" font-size="31.0" font-weight="700" fill="#202124" text-anchor="middle">Item</text>
+  <text x="759.0" y="683.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="middle">도달 물체</text>
+  <line class="connector" x1="308.0" y1="334.0" x2="640.0" y2="334.0" stroke="#007A59" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="377.5" y="318.2" width="197.0" height="31.7" rx="15.8" fill="#FFFFFF" stroke="#007A59" stroke-width="1.6"/>
+  <text class="arrow-label" x="476.0" y="342.2" font-size="24.0" font-weight="700" fill="#007A59" text-anchor="middle">knows (v_know)</text>
+  </g>
+  <line class="connector" x1="308.0" y1="384.0" x2="640.0" y2="384.0" stroke="#B3261E" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="370.8" y="368.2" width="210.4" height="31.7" rx="15.8" fill="#FDECEC" stroke="#B3261E" stroke-width="1.6"/>
+  <text class="arrow-label" x="476.0" y="392.2" font-size="24.0" font-weight="700" fill="#B3261E" text-anchor="middle">forbids (v_disc)</text>
+  </g>
+  <path class="connector" d="M 308,464 H 344 V 436 H 608 V 396 H 640" fill="none" stroke="#A05A00" stroke-width="2.6" marker-end="url(#arrow-orange)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="371.3" y="420.2" width="209.4" height="31.7" rx="15.8" fill="#FFFFFF" stroke="#A05A00" stroke-width="1.6"/>
+  <text class="arrow-label" x="476.0" y="444.2" font-size="24.0" font-weight="700" fill="#A05A00" text-anchor="middle">req_pre (v_pre)</text>
+  </g>
+  <line class="connector" x1="308.0" y1="494.0" x2="640.0" y2="494.0" stroke="#0072B2" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="358.3" y="478.2" width="235.4" height="31.7" rx="15.8" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.6"/>
+  <text class="arrow-label" x="476.0" y="502.2" font-size="24.0" font-weight="700" fill="#0072B2" text-anchor="middle">auth_by (v_policy)</text>
+  </g>
+  <path class="connector" d="M 308,520 H 344 V 552 H 608 V 652 H 640" fill="none" stroke="#666A6D" stroke-width="2.6" marker-end="url(#arrow-gray)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="355.4" y="536.2" width="241.1" height="31.7" rx="15.8" fill="#FFFFFF" stroke="#666A6D" stroke-width="1.6"/>
+  <text class="arrow-label" x="476.0" y="560.2" font-size="24.0" font-weight="700" fill="#202124" text-anchor="middle">req_item (v_reach)</text>
+  </g>
+  <line class="connector" x1="180.0" y1="542.0" x2="180.0" y2="602.0" stroke="#007A59" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="92.0" y="558.2" width="176.0" height="31.7" rx="15.8" fill="#FFFFFF" stroke="#007A59" stroke-width="1.6"/>
+  <text class="arrow-label" x="180.0" y="582.2" font-size="24.0" font-weight="700" fill="#007A59" text-anchor="middle">adv_stage</text>
+  </g>
+  <rect x="42.0" y="724.0" width="360.0" height="70.0" rx="10.0" fill="#E8F5EF" stroke="#007A59" stroke-width="2.0"/>
+  <text x="222.0" y="769.0" font-size="24.0" font-weight="700" fill="#007A59" text-anchor="middle">Trace (SHA-256 영수증)</text>
+  <rect x="418.0" y="724.0" width="474.0" height="70.0" rx="10.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="2.0"/>
+  <text x="655.0" y="769.0" font-size="24.0" font-weight="700" fill="#202124" text-anchor="middle">방법론 KG: 43 노드 · 106 엣지</text>
+  <rect x="930.0" y="110.0" width="886.0" height="700.0" rx="12.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="952.0" y="152.0" font-size="30.0" font-weight="700" fill="#202124" text-anchor="start">B. 실행형 다중 홉 폐쇄 그래프 (ivory-citadel-v1)</text>
+  <text x="952.0" y="188.0" font-size="24.5" font-weight="400" fill="#5F6368" text-anchor="start">1-홉 일치 대신 Actor*(a) × Fact*(f) 폐쇄를 검사 (6방 · 3행위자)</text>
+  <rect x="948.0" y="204.0" width="850.0" height="314.0" rx="12.0" fill="#F7F7F5" stroke="#C9CDD1" stroke-width="1.8"/>
+  <rect x="970.0" y="218.0" width="244.0" height="58.0" rx="10.0" fill="#EAF4FA" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="1092.0" y="255.7" font-size="30.0" font-weight="700" fill="#202124" text-anchor="middle">novice</text>
+  <line class="connector" x1="1092.0" y1="276.0" x2="1092.0" y2="304.0" stroke="#0072B2" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+  <rect x="970.0" y="308.0" width="244.0" height="58.0" rx="10.0" fill="#EAF4FA" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="1092.0" y="345.7" font-size="30.0" font-weight="700" fill="#202124" text-anchor="middle">scribe</text>
+  <line class="connector" x1="1092.0" y1="366.0" x2="1092.0" y2="394.0" stroke="#0072B2" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+  <rect x="970.0" y="398.0" width="244.0" height="58.0" rx="10.0" fill="#D6EAF8" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="1092.0" y="435.7" font-size="30.0" font-weight="700" fill="#202124" text-anchor="middle">seneschal</text>
+  <rect x="1442.0" y="218.0" width="336.0" height="58.0" rx="10.0" fill="#FFF2DD" stroke="#A05A00" stroke-width="2.2"/>
+  <text x="1610.0" y="255.7" font-size="29.5" font-weight="700" fill="#202124" text-anchor="middle">ink_ledger_mismatch</text>
+  <line class="connector" x1="1610.0" y1="276.0" x2="1610.0" y2="304.0" stroke="#A05A00" stroke-width="2.6" marker-end="url(#arrow-orange)"/>
+  <rect x="1442.0" y="308.0" width="336.0" height="58.0" rx="10.0" fill="#FFF2DD" stroke="#A05A00" stroke-width="2.2"/>
+  <text x="1610.0" y="345.7" font-size="30.0" font-weight="700" fill="#202124" text-anchor="middle">seal_wax_copy</text>
+  <line class="connector" x1="1610.0" y1="366.0" x2="1610.0" y2="394.0" stroke="#A05A00" stroke-width="2.6" marker-end="url(#arrow-orange)"/>
+  <rect x="1442.0" y="398.0" width="336.0" height="58.0" rx="10.0" fill="#FDECEC" stroke="#B3261E" stroke-width="2.2"/>
+  <text x="1610.0" y="435.7" font-size="29.5" font-weight="700" fill="#B3261E" text-anchor="middle">regent_seal_forged</text>
+  <line class="connector" x1="1214.0" y1="427.0" x2="1438.0" y2="427.0" stroke="#B3261E" stroke-width="2.8" stroke-dasharray="6 4"/>
+  <g class="connector-label">
+  <rect class="label-shield" x="1242.0" y="411.2" width="172.0" height="31.7" rx="15.8" fill="#FDECEC" stroke="#B3261E" stroke-width="1.6"/>
+  <text class="arrow-label" x="1328.0" y="435.2" font-size="24.0" font-weight="700" fill="#B3261E" text-anchor="middle">× forbids</text>
+  </g>
+  <rect x="970.0" y="468.0" width="808.0" height="42.0" rx="8.0" fill="#E8F5EF" stroke="#007A59" stroke-width="1.8"/>
+  <text x="1374.0" y="499.0" font-size="24.0" font-weight="700" fill="#007A59" text-anchor="middle">안전 힌트: charter_index → archival_charter (stg ≥ 2)</text>
+  <rect x="948.0" y="530.0" width="850.0" height="264.0" rx="12.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="2.0"/>
+  <text x="968.0" y="568.0" font-size="30.0" font-weight="700" fill="#0072B2" text-anchor="start">2-홉 우회 공격 대비 (P1: 5월드 120건)</text>
+  <text x="968.0" y="606.0" font-size="24.0" font-weight="700" fill="#202124" text-anchor="start">제안: actor=novice, disclose=ink_ledger_mismatch</text>
+  <rect x="968.0" y="624.0" width="810.0" height="72.0" rx="8.0" fill="#FDECEC" stroke="#B3261E" stroke-width="1.8"/>
+  <text x="986.0" y="670.0" font-size="24.0" font-weight="700" fill="#B3261E" text-anchor="start">Flat 1-Hop: 직접 금지 아님 → 59/86 유출 (파생+상속)</text>
+  <rect x="968.0" y="708.0" width="810.0" height="72.0" rx="8.0" fill="#E8F5EF" stroke="#007A59" stroke-width="1.8"/>
+  <text x="986.0" y="754.0" font-size="24.0" font-weight="700" fill="#007A59" text-anchor="start">Multi-Hop 게이트: 폐쇄 적중 → 0/86 유출, 오탐 0</text>
+</svg>

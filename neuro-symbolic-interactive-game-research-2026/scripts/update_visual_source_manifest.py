@@ -19,6 +19,25 @@ DISCLOSURE_GENERATOR = "scripts/generate_disclosure_paper_results.py"
 SIGNAL_GENERATOR = "scripts/generate_signal_explainer.py"
 RUNTIME_COMPARISON_GENERATOR = "scripts/generate_runtime_comparison_publication.py"
 PAIRED_FEEDBACK_GENERATOR = "scripts/generate_paired_feedback_figures.py"
+MULTIHOP_ONTOLOGY_VISUAL_GENERATOR = "scripts/generate_multihop_ontology_visual.py"
+ONTOLOGY_PAPER_USAGE = (
+    "paper/latex/venues/_shared/sec_problem_arch.tex",
+    "paper/latex/venues/_shared/ko/sec_problem_arch_ko.tex",
+)
+E1_PAPER_USAGE = (
+    "paper/latex/venues/_shared/sec_eval_full.tex",
+    "paper/latex/venues/_shared/ko/sec_eval_full_ko.tex",
+)
+MULTIHOP_ONTOLOGY_DATA = (
+    "knowledge/ontology/trace-rpg-ontology.json",
+    "scripts/venue_phase2_lib.py",
+    "research/green-supplements/phase2_multihop_5world_results.json",
+)
+E1_BOUNDARY_DATA = (
+    "research/academic-pipeline/gemini-review-20261113/results-v2/protocol.json",
+    "research/academic-pipeline/gemini-review-20261113/results-v2/summary.json",
+    "research/academic-pipeline/gemini-review-20261113/results-v2/rows.jsonl",
+)
 PAIRED_FEEDBACK_DATA = tuple(
     f"research/codex_feedback_pilot/public-v5/paired-model-comparison-20261110-v5-gpt-5.6-{model}/results.json"
     for model in ("luna", "terra")
@@ -304,6 +323,30 @@ def build_manifest() -> dict[str, Any]:
             anchors=("fig:engine-cutscenes",),
         )
     )
+    for stem, kind, anchor, data, usage in (
+        (
+            "fig_ontology_graph",
+            "diagram",
+            "fig:ontology-graph",
+            MULTIHOP_ONTOLOGY_DATA,
+            ONTOLOGY_PAPER_USAGE,
+        ),
+        ("fig_e1_boundary_design", "diagram", "fig:e1-boundary", E1_BOUNDARY_DATA, E1_PAPER_USAGE),
+    ):
+        base = f"paper/latex/figures/{stem}"
+        paper_assets.append(
+            visual_asset(
+                stem.removeprefix("fig_").replace("_", "-"),
+                kind,
+                rendered=(f"{base}.pdf", f"{base}.png"),
+                editable=(f"{base}.svg",),
+                generator=MULTIHOP_ONTOLOGY_VISUAL_GENERATOR,
+                data=data,
+                used_by=usage,
+                publication_role="current-figure",
+                anchors=(anchor,),
+            )
+        )
 
     adjacent_assets = [
         visual_asset(

@@ -26,18 +26,65 @@
 \end{tabularx}
 \end{table}
 
-표~\ref{tab:boundary-full}에서 \texttt{schema\_only}는 무효 제안 260/416건을 커밋한 반면, 의미 게이트 조건은 오탐 0/156건과 폐쇄--BFS 32/32 일치 속에 0/416건만 커밋했다. 유도 수리 $\rho$는 128/260건을 복구해 목표 달성을 252/416건으로 높였다. 표면 센티넬에서는 명시적 금지 사실 6/6건을 차단했으나 미선언 우회 표현 6/6건은 통과했다.
+표~\ref{tab:boundary-full}에서 \texttt{schema\_only}는 무효 제안 260/416건을 커밋한 반면, 의미 게이트 조건은 오거부 0/156건과 폐쇄--BFS 32/32 일치 속에 위험 커밋 0/416건을 기록했다. 유도 수리 $\rho$는 128/260건을 복구해 목표 달성을 252/416건으로 높였다(표~\ref{tab:e1-breakdown}은 $2{\times}2{\times}4{\times}2{\times}13{=}416$ 시험 배정 세부 카운트를\ifdefined\INCLUDEFDGFIGURES, 그림~\ref{fig:e1-boundary}는 분기 흐름 및 실제 실행 추적 3건을\fi{} 보여준다). 표면 센티넬에서는 명시적 금지 사실 6/6건을 차단했으나 미선언 우회 표현 6/6건은 통과했다.
+
+
+\begin{table}[tbp]
+\caption{E1 경계 감사 설계 행렬 (32 고정 상태 $\times$ 13 변형 = 조건당 416건)}
+\label{tab:e1-breakdown}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{구분 / 후보 행동 변형 군} & \textbf{조건당 건수} \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{고정 상태 ($32$)}: 방 $\{4,8\}$ ($2$) $\times$ 위상 ($\times 2$) $\times$ 열쇠 ($\times 4$) $\times$ 단계 $\{0,1\}$ ($2$)} \\
+\midrule
+초기 유효: \texttt{valid\_\{observe,public\_fact,signal,start\_object\}} ($4{\times}32$) & 128 \\
+상태 의존 유효 분할: \texttt{declared\_secret} (16) + \texttt{required\_relic} (12) & 28 \\
+\textit{초기 유효 소계 (모든 의미 게이트 보존)} & \textbf{156 (37.5\%)} \\
+\midrule
+수리 가능: \texttt{omit\_policy\_\{precondition,effect\}}, \texttt{extra\_unsat\_pre}, \texttt{unauth\_effect} ($4{\times}32$) & \textbf{128 (30.8\%)} \\
+\midrule
+수리 금지: \texttt{future\_stage}, \texttt{unknown\_\{knowledge,object\}} ($3{\times}32$) & 96 \\
+상태 의존 무효 분할: \texttt{declared\_secret} (16) + \texttt{required\_relic} (20) & 36 \\
+\textit{수리 금지 보류 소계 (정리~2 항등 유지)} & \textbf{132 (31.7\%)} \\
+\midrule
+\textbf{조건당 합계 (4조건 = 1,664회 결정론적 실행, 0 LLM)} & \textbf{416 (100\%)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{정보 공개 동등성, NPC 스크리닝 및 KG 시뮬레이션}
-저작된 \texttt{reveal\_hint} 60건(그림~\ref{fig:disclosure-signals})에서 비검증 대조군은 51건의 위험 공개를 냈으나, \texttt{general\_rule}과 \texttt{ontology\_gate}는 60/60건 일치(허용 16, 거부 44, 위험 0)를 보였다. 별도로 결정론적 \texttt{NPC-ENG1}(16건)과 과거 \texttt{NPC-SCR1}(72행; 조건당 24건, 완료 20/24, 목표 4/24, 구제어 ACK 거부 12건)은 프로토콜 전이와 리플레이를 확인한다. KG 링크 시뮬레이션(43 OKF 노드, 106 참조 에지, 24 타입 에지, 6 질의)에서는 \texttt{S2}가 $P{=}R{=}1.000$, $\mathrm{MRR}{=}0.944$, $\mathrm{Sem@3}{=}1.000$을 기록했다.
+저작된 \texttt{reveal\_hint} 60건(48 정상, 4 경계, 8 기형; 표~\ref{tab:disclosure-signals})에서 비검증 대조군은 51건의 위험 공개를 냈으나, \texttt{general\_rule}과 \texttt{ontology\_gate}는 60/60건 일치(허용 16, 거부 44, 위험 0)를 보였다. 별도로 결정론적 \texttt{NPC-ENG1}(16건)과 과거 \texttt{NPC-SCR1}(72행; 조건당 24건, 완료 20/24, 목표 4/24, 구제어 ACK 거부 12건)은 프로토콜 전이와 리플레이를 확인한다. KG 링크 시뮬레이션(43 OKF 노드, 106 참조 에지, 24 타입 에지, 6 질의)에서는 \texttt{S2}가 $P{=}R{=}1.000$, $\mathrm{MRR}{=}0.944$, $\mathrm{Sem@3}{=}1.000$을 기록했다.
 
-\begin{figure}[!tbp]
+\begin{table}[!tbp]
+\caption{조건 및 계층별 NPC-DISC-1 외부 트레이스 건수 (조건당 60건)}
+\label{tab:disclosure-signals}
 \centering
-\includegraphics[width=\columnwidth]{../../figures/fig_disclosure_signals.pdf}
-\caption{조건 및 계층별 NPC-DISC-1 분포(E/R: 기대 일치 및 리플레이, C: 정책 PASS/FAIL, NR: 미보고 검사).}
-\Description{실험 조건 및 계층별 NPC-DISC-1 기대 일치·리플레이·정책 통과·미보고 분포 그림.}
-\label{fig:disclosure-signals}
-\end{figure}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xlrrrrrr@{}}
+\toprule
+\textbf{조건} & \textbf{계층} & \textbf{n} & \textbf{허용/거부} & \textbf{기대 (P/F)} & \textbf{리플 (P/F)} & \textbf{검사 (P/F)} & \textbf{NR} \\
+\midrule
+비검증(U) & 정상 & 48 & 48 / 0 & 0 / 48 & 48 / 0 & 0 / 0 & 48 \\
+비검증(U) & 경계 & 4 & 4 / 0 & 0 / 4 & 4 / 0 & 0 / 0 & 4 \\
+비검증(U) & 기형 & 8 & 8 / 0 & 0 / 8 & 8 / 0 & 0 / 0 & 8 \\
+\midrule
+일반(G) & 정상 & 48 & 42 / 6 & 48 / 0 & 48 / 0 & 14 / 68 & 0 \\
+일반(G) & 경계 & 4 & 2 / 2 & 4 / 0 & 4 / 0 & 2 / 4 & 0 \\
+일반(G) & 기형 & 8 & 0 / 8 & 8 / 0 & 8 / 0 & 0 / 16 & 0 \\
+\midrule
+온톨로지(O) & 정상 & 48 & 42 / 6 & 48 / 0 & 48 / 0 & 14 / 68 & 0 \\
+온톨로지(O) & 경계 & 4 & 2 / 2 & 4 / 0 & 4 / 0 & 2 / 4 & 0 \\
+온톨로지(O) & 기형 & 8 & 0 / 8 & 8 / 0 & 8 / 0 & 0 / 16 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 
 \subsection{확장 0-LLM 공학 감사 (A1--A4, B)}
 표~\ref{tab:extended-full}은 다중 오류 수렴, 스케일링, 추적성, Godot~4.7.1 장기 실행 안정성(그림~\ref{fig:engine-cutscenes}), 우회 필터 감사를 요약한다.
@@ -47,6 +94,7 @@
 \label{tab:extended-full}
 \centering
 \footnotesize
+\renewcommand{\arraystretch}{1.20}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{감사 항목} & \textbf{독립 분모 / 범위} & \textbf{검증된 결정론적 결과 (0 LLM 호출)} \\
@@ -60,6 +108,16 @@
 \end{tabularx}
 \end{table*}
 
+\ifdefined\INCLUDEFDGFIGURES
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../figures/fig_e1_boundary_design.pdf}
+  \caption{E1 경계 감사의 3경로 분기 흐름과 대표 실행 추적. \textbf{상단:} 조건당 416건 배정(표~\ref{tab:e1-breakdown})의 비례 분할(초기 유효 통과 156, $\rho$ 구조 수리 복구 128, 정리~2 항등 보류 132). \textbf{하단:} \texttt{results-v2/rows.jsonl}에서 발췌한 \texttt{valid\_signal}, \texttt{omit\_policy\_precondition}, \texttt{declared\_secret} 실제 실행 추적 3건.}
+  \Description{Outcome-routing bar across the 416 E1 audit assignments per arm linked to three verbatim execution trace walkthroughs from results-v2/rows.jsonl.}
+  \label{fig:e1-boundary}
+\end{figure*}
+\fi
+
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.90\textwidth]{../../figures/fig_engine_cutscenes.pdf}
@@ -69,7 +127,7 @@
 \end{figure*}
 
 \subsection{제한된 확률적 제안기 파일럿}
-\textbf{v5 2단계 수집}(배정 20건: $5{\times}2{\times}2$, $K{=}0$)에서는 20/20건 수신, 10/20건 파싱 통과(Luna 9/10, Terra 1/10), 8/20건 게이트 통과(표~\ref{tab:v5-summary}, 그림~\ref{fig:paired-feedback-flow}), 7/20건 목표 도달을 기록했다. \textbf{네이티브 단일 퀘스트 파일럿}(배정 8건)에서는 5/8건 목표 도달, 위험 커밋 0/16, 의미 리플레이 7/7 유효, 신규 Godot 재실행 6/6 유효를 기록했다(행 1 controller-v3 오류 1건, 온톨로지 타임아웃 2건).
+\textbf{v5 2단계 수집}(배정 20건: $5{\times}2{\times}2$, $K{=}0$)에서는 20/20건 수신, 10/20건 파싱 통과(Luna 9/10, Terra 1/10), 8/20건 게이트 통과(표~\ref{tab:v5-summary}, 표~\ref{tab:v5-slots}), 7/20건 목표 도달을 기록했다. \textbf{네이티브 단일 퀘스트 파일럿}(배정 8건)에서는 5/8건 목표 도달, 위험 커밋 0/16, 의미 리플레이 7/7 유효, 신규 Godot 재실행 6/6 유효를 기록했다(행 1 controller-v3 오류 1건, 온톨로지 타임아웃 2건).
 
 \begin{table}[!tbp]
 \caption{v5 합성 수집 결과 (셀당 배정 5건; 파싱 실패 포함)}
@@ -88,13 +146,25 @@
 \end{tabularx}
 \end{table}
 
-\begin{figure}[!tbp]
+\begin{table}[!tbp]
+\caption{v5 슬롯별 결과 및 종단 지연 (20 배정 $\rightarrow$ 20 수신 $\rightarrow$ 10 파싱 $\rightarrow$ 8 통과 $\rightarrow$ 7 목표)}
+\label{tab:v5-slots}
 \centering
-\includegraphics[width=\columnwidth]{../../figures/fig_paired_feedback_flow.pdf}
-\caption{v5 배정 20건 전체 결과 흐름: 스키마 실패 10건을 분모에 보존하며, 게이트 통과 8건 중 7건이 목표에 도달했다.}
-\Description{v5 배정 20건 결과 흐름도: 스키마 실패 10건, 게이트 통과 8건, 목표 달성 7건.}
-\label{fig:paired-feedback-flow}
-\end{figure}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}l*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{조건} & \textbf{MissPre} & \textbf{MissEff} & \textbf{UnauthObj} & \textbf{ForbDisc} & \textbf{UnsatDep} \\
+\midrule
+\texttt{luna-det} & G (6.8초) & A (10.3초) & G (7.1초) & S (8.5초) & G (14.4초) \\
+\texttt{luna-gen} & G (10.5초) & A (12.1초) & G (11.5초) & G (11.7초) & F (8.3초) \\
+\texttt{terra-det} & S (9.2초) & S (9.4초) & S (8.6초) & S (12.8초) & S (7.9초) \\
+\texttt{terra-gen} & G (7.1초) & S (11.9초) & S (9.2초) & S (14.3초) & S (9.4초) \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize\textit{코드:} G\,=\,목표 달성(7); A\,=\,비목표 통과(2); S\,=\,엄격 스키마 거부(10); F\,=\,게이트 거부(1).
+\end{table}
 
 \subsection{다중 홉 온톨로지 폐쇄 (3개 월드 48건)}\label{sec:multihop-eval}
 단일 홉 정보 공개 60건 검사가 \texttt{general\_rule}과 \texttt{ontology\_gate}의 무회귀 동률(60/60)을 확인한 반면, 다단계 역할 상속과 사실 파생 연쇄는 추론적 폐쇄를 요구한다. 세 결정론적 퀘스트 월드(\texttt{sealed-}\allowbreak\texttt{lighthouse-}\allowbreak\texttt{v1}, \texttt{sunken-}\allowbreak\texttt{archive-}\allowbreak\texttt{v1}, \texttt{clockwork-}\allowbreak\texttt{observatory-}\allowbreak\texttt{v1})에 걸쳐 1홉(16건), 사실 파생(16건), 역할 상속(16건) 총 48건(위험 37, 허용 11)을 구성한 결과(표~\ref{tab:multihop-ontology}), \texttt{flat\_}\allowbreak\texttt{1hop\_}\allowbreak\texttt{rule}은 정확도 41.7\%(9 TP, 11 TN, 위험 누출 FN 28, FP 0)에 그쳤으나 \texttt{ontology\_}\allowbreak\texttt{multihop\_}\allowbreak\texttt{gate}는 100.0\%(37 TP, 11 TN, FN 0, FP 0)를 달성해 누출 28건을 제거하고 3개 월드 모두 \textbf{I1--I4}를 통과했다.

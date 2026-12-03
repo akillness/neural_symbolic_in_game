@@ -45,7 +45,7 @@ c_t, & \text{otherwise.}
 \par\noindent\textit{증명.} $V,T$는 $(c_t,a_t)$의 순수 결정론적 함수이고 각 기록은 $(\mathrm{hash}(c_t),\allowbreak a_t,\allowbreak V(c_t,a_t),\allowbreak\mathrm{hash}(c_{t+1}))$을 해싱하므로 귀납적으로 $\mathrm{hash}(c'_T)=\mathrm{hash}(c_T)$가 일치한다. \hfill$\square$
 
 \section{TRACE-RPG 아키텍처와 알고리즘}\label{sec:arch}
-모델과 어댑터가 후보 행동을 제안하면 엄격 파서가 미등록 키와 모호한 타입을 거부하고, 버전 관리 브리지가 관측·제안·검증·거부·대체(fallback)·커밋을 전달한다(그림~\ref{fig:architecture}, 표~\ref{tab:validators}). 여덟 역할 읽기 전용 온톨로지 뷰(\texttt{World}, \texttt{Actor}, \texttt{Knowledge}, \texttt{Fact}, \texttt{Policy}, \texttt{Quest}, \texttt{Action}, \texttt{Trace})는 쓰기 권한 없이 출처 선언을 실행 검사 및 리플레이 영수증에 연결한다.
+모델과 어댑터가 후보 행동을 제안하면 엄격 파서가 미등록 키와 모호한 타입을 거부하고, 버전 관리 브리지가 관측·제안·검증·거부·대체(fallback)·커밋을 전달한다(그림~\ref{fig:architecture}, 표~\ref{tab:validators}). 여덟 역할 읽기 전용 온톨로지 뷰(\texttt{World}, \texttt{Actor}, \texttt{Knowledge}, \texttt{Fact}, \texttt{Policy}, \texttt{Quest}, \texttt{Action}, \texttt{Trace})는 쓰기 권한 없이 출처 선언을 실행 검사 및 리플레이 영수증에 연결한다\ifdefined\INCLUDEFDGFIGURES\ (그림~\ref{fig:ontology-graph}, 표~\ref{tab:ontology-worlds})\fi.
 
 \begin{table}[!tbp]
 \caption{인코딩된 7술어 검증기 경계}
@@ -66,6 +66,31 @@ NPC 지식 & 행위자 지식에 없는 사실 사용·공개 & 상태 불변 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\ifdefined\INCLUDEFDGFIGURES
+\begin{table}[tbp]
+\caption{5개 월드 다중 홉 온톨로지 구성 및 간접 유출 감사}
+\label{tab:ontology-worlds}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}l*{5}{>{\raggedleft\arraybackslash}X}c@{}}
+\toprule
+\textbf{퀘스트 월드} & \textbf{행위} & \textbf{RP} & \textbf{FD} & \textbf{루트} & \textbf{안전} & \textbf{1-Hop$\rightarrow$MH} \\
+\midrule
+\texttt{sealed-lighthouse-v1}* & 6 & 4 & 5 & 2 & 3 & 11$\rightarrow$0 / 16 \\
+\texttt{sunken-archive-v1} & 4 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 18 \\
+\texttt{clockwork-observatory-v1} & 4 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 18 \\
+\texttt{ivory-citadel-v1} & 3 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 17 \\
+\texttt{glass-foundry-v1} & 3 & 2 & 3 & 1 & 2 & 12$\rightarrow$0 / 17 \\
+\midrule
+\textbf{고유 합계 (120 프로브)} & \textbf{19} & \textbf{12} & \textbf{17} & \textbf{6} & \textbf{11} & \textbf{59$\rightarrow$0 / 86} \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize*\,플레이 가능 Godot~4.7.1 슬라이스. 행위\,=\,행위자; RP\,=\,\texttt{role\_parents}; FD\,=\,\texttt{fact\_derives}; 1-Hop$\rightarrow$MH\,=\,위험 프로브 중 유출 수 (오탐 0).
+\end{table}
+\fi
 
 \begin{figure}[!tbp]
 \centering
@@ -103,3 +128,12 @@ NPC 지식 & 행위자 지식에 없는 사실 사용·공개 & 상태 불변 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\ifdefined\INCLUDEFDGFIGURES
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../figures/fig_ontology_graph.pdf}
+  \caption{읽기 전용 다중 홉 온톨로지 그래프(\texttt{TRACE-RPG-ONTOLOGY-001} 및 \texttt{MultiHopOntology}). \textbf{A:} 쓰기 권한 없이 7개 결정론적 검증 술어로 연결되는 정적 8역할·6관계(및 2종 다중 홉 폐쇄) 스키마 그래프. \textbf{B:} \texttt{ivory-citadel-v1}의 역할 상속(\texttt{role\_parents*}) 및 사실 파생(\texttt{fact\_derives\_to*}) 실행 그래프로, 2-홉 폐쇄가 1-홉 규칙이 놓치는 간접 유출을 차단하는 경로를 보여준다.}
+  \Description{Two-panel ontology graph showing the static eight-role schema with six game-state relations and two closures, alongside the executable node-edge closure graph for ivory-citadel-v1.}
+  \label{fig:ontology-graph}
+\end{figure*}
+\fi

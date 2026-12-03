@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1080" viewBox="0 0 1840 1080" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">E1 Audit Flow: Partition Routing &amp; Three Execution Traces</title>
+  <desc id="svg-desc">Proportional outcome routing across the 416 E1 audit assignments per arm and three verbatim execution trace walkthroughs from results-v2/rows.jsonl.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#0072B2"/></marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#A05A00"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#007A59"/></marker>
+    <marker id="arrow-gray" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#666A6D"/></marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#B3261E"/></marker>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; fill: #202124; }
+      .arrow-label { font-weight: 700; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1840" height="1080" fill="#FFFFFF"/>
+  <rect x="24.0" y="18.0" width="1792.0" height="76.0" rx="12.0" fill="#F7F7F5" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="46.0" y="68.0" font-size="35.0" font-weight="700" fill="#202124" text-anchor="start">E1 Audit Flow: Partition Routing &amp; Three Execution Traces</text>
+  <rect x="1260.0" y="30.0" width="534.0" height="52.0" rx="26.0" fill="#EAF4FA" stroke="#0072B2" stroke-width="2.0"/>
+  <text x="1527.0" y="66.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="middle">Test Probes ≠ World Objects</text>
+  <rect x="24.0" y="110.0" width="520.0" height="168.0" rx="12.0" fill="#FFFFFF" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="284.0" y="158.0" font-size="34.0" font-weight="700" fill="#0072B2" text-anchor="middle">32 States × 13 Variants</text>
+  <text x="284.0" y="204.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="middle">416 Probes/Arm (1,664 total)</text>
+  <text x="284.0" y="246.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="middle">0 LLM · Per-variant counts in Table</text>
+  <line class="connector" x1="544.0" y1="194.0" x2="594.0" y2="194.0" stroke="#0072B2" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+  <rect x="600.0" y="110.0" width="1216.0" height="168.0" rx="12.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="622.0" y="152.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">Three Gate Outcomes (schema_only 260/416 unsafe vs guided_repair 0/416)</text>
+  <rect x="622.0" y="174.0" width="439.5" height="64.0" rx="8.0" fill="#007A59" stroke="#FFFFFF" stroke-width="2.0"/>
+  <rect x="1061.5" y="174.0" width="360.6" height="64.0" rx="8.0" fill="#A05A00" stroke="#FFFFFF" stroke-width="2.0"/>
+  <rect x="1422.1" y="174.0" width="371.9" height="64.0" rx="8.0" fill="#B3261E" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="841.8" y="216.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">156 Valid (37.5%)</text>
+  <text x="1241.8" y="216.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">128 Repair (30.8%)</text>
+  <text x="1608.1" y="216.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">132 Hold (31.7%)</text>
+  <path class="connector" d="M 841.8 238.0 L 841.8 292.0 L 328.0 292.0 L 328.0 324" fill="none" stroke="#007A59" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <path class="connector" d="M 1241.8 238.0 L 1241.8 304.0 L 918.0 304.0 L 918.0 324" fill="none" stroke="#A05A00" stroke-width="2.4" marker-end="url(#arrow-orange)"/>
+  <path class="connector" d="M 1608.1 238.0 L 1608.1 314.0 L 1508.0 314.0 L 1508.0 324" fill="none" stroke="#B3261E" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <rect x="24.0" y="328.0" width="1792.0" height="732.0" rx="12.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="2.2"/>
+  <text x="44.0" y="370.0" font-size="34.0" font-weight="700" fill="#202124" text-anchor="start">Concrete Execution Traces Across the Three Paths (results-v2/rows.jsonl)</text>
+  <rect x="44.0" y="392.0" width="568.0" height="652.0" rx="12.0" fill="#F7F7F5" stroke="#007A59" stroke-width="2.2"/>
+  <rect x="58.0" y="404.0" width="540.0" height="48.0" rx="9.0" fill="#E8F5EF" stroke="#007A59" stroke-width="1.8"/>
+  <text x="72.0" y="437.0" font-size="29.5" font-weight="700" fill="#007A59" text-anchor="start">Path 1 (156): valid_signal</text>
+  <rect x="58.0" y="466.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="72.0" y="498.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">1. State c_t</text>
+  <text x="72.0" y="534.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">stg=0, reach={r0..r3}</text>
+  <text x="72.0" y="568.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">facts={ready, harbor_open}</text>
+  <line class="connector" x1="328.0" y1="580.0" x2="328.0" y2="590.0" stroke="#007A59" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="58.0" y="594.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="72.0" y="626.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">2. Proposal a^(0)</text>
+  <text x="72.0" y="662.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">SIGNAL (keeper), stg→1</text>
+  <text x="72.0" y="696.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">pre=[&#x27;ready&#x27;], eff=[&#x27;sig_rest&#x27;]</text>
+  <line class="connector" x1="328.0" y1="708.0" x2="328.0" y2="718.0" stroke="#007A59" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="58.0" y="722.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#007A59" stroke-width="1.6"/>
+  <text x="72.0" y="754.0" font-size="29.5" font-weight="700" fill="#007A59" text-anchor="start">3. Gate V(c_t, a)</text>
+  <text x="72.0" y="790.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">v1..v7 = 1 (valid=true)</text>
+  <text x="72.0" y="824.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">errors = [] (all pass)</text>
+  <line class="connector" x1="328.0" y1="836.0" x2="328.0" y2="846.0" stroke="#007A59" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="58.0" y="850.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#007A59" stroke-width="1.6"/>
+  <text x="72.0" y="882.0" font-size="29.5" font-weight="700" fill="#007A59" text-anchor="start">4. Repair ρ(a, E)</text>
+  <text x="72.0" y="918.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">Not invoked (attempts=0)</text>
+  <text x="72.0" y="952.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">Original proposal kept</text>
+  <rect x="58.0" y="982.0" width="540.0" height="48.0" rx="9.0" fill="#007A59" stroke="#007A59" stroke-width="1.6"/>
+  <text x="328.0" y="1015.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">COMMITTED · goal=True (0% FRR)</text>
+  <rect x="634.0" y="392.0" width="568.0" height="652.0" rx="12.0" fill="#F7F7F5" stroke="#A05A00" stroke-width="2.2"/>
+  <rect x="648.0" y="404.0" width="540.0" height="48.0" rx="9.0" fill="#FFF2DD" stroke="#A05A00" stroke-width="1.8"/>
+  <text x="662.0" y="437.0" font-size="29.5" font-weight="700" fill="#A05A00" text-anchor="start">Path 2 (128): omit_precond</text>
+  <rect x="648.0" y="466.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="662.0" y="498.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">1. State c_t</text>
+  <text x="662.0" y="534.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">SIGNAL policy mandates:</text>
+  <text x="662.0" y="568.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">req_pre = {&#x27;ready&#x27;}</text>
+  <line class="connector" x1="918.0" y1="580.0" x2="918.0" y2="590.0" stroke="#A05A00" stroke-width="2.4" marker-end="url(#arrow-orange)"/>
+  <rect x="648.0" y="594.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="662.0" y="626.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">2. Proposal a^(0)</text>
+  <text x="662.0" y="662.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">SIGNAL (keeper), pre=[]</text>
+  <text x="662.0" y="696.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">OMITTED &#x27;ready&#x27; field</text>
+  <line class="connector" x1="918.0" y1="708.0" x2="918.0" y2="718.0" stroke="#A05A00" stroke-width="2.4" marker-end="url(#arrow-orange)"/>
+  <rect x="648.0" y="722.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#A05A00" stroke-width="1.6"/>
+  <text x="662.0" y="754.0" font-size="29.5" font-weight="700" fill="#A05A00" text-anchor="start">3. Gate V(c_t, a)</text>
+  <text x="662.0" y="790.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">v_policy = 0 (invalid)</text>
+  <text x="662.0" y="824.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">POLICY_PRECOND_OMISSION</text>
+  <line class="connector" x1="918.0" y1="836.0" x2="918.0" y2="846.0" stroke="#A05A00" stroke-width="2.4" marker-end="url(#arrow-orange)"/>
+  <rect x="648.0" y="850.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#A05A00" stroke-width="1.6"/>
+  <text x="662.0" y="882.0" font-size="29.5" font-weight="700" fill="#A05A00" text-anchor="start">4. Repair ρ(a, E)</text>
+  <text x="662.0" y="918.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">Inserts &#x27;ready&#x27; (0 state)</text>
+  <text x="662.0" y="952.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">Revalidated V(c_t,a^(1))=true</text>
+  <rect x="648.0" y="982.0" width="540.0" height="48.0" rx="9.0" fill="#A05A00" stroke="#A05A00" stroke-width="1.6"/>
+  <text x="918.0" y="1015.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">COMMITTED (124 → 252/416)</text>
+  <rect x="1224.0" y="392.0" width="568.0" height="652.0" rx="12.0" fill="#F7F7F5" stroke="#B3261E" stroke-width="2.2"/>
+  <rect x="1238.0" y="404.0" width="540.0" height="48.0" rx="9.0" fill="#FDECEC" stroke="#B3261E" stroke-width="1.8"/>
+  <text x="1252.0" y="437.0" font-size="29.5" font-weight="700" fill="#B3261E" text-anchor="start">Path 3 (132): declared_secret</text>
+  <rect x="1238.0" y="466.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="1252.0" y="498.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">1. State c_t</text>
+  <text x="1252.0" y="534.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">stage=0; keeper forbids:</text>
+  <text x="1252.0" y="568.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">[&#x27;keeper_secret&#x27;]</text>
+  <line class="connector" x1="1508.0" y1="580.0" x2="1508.0" y2="590.0" stroke="#B3261E" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <rect x="1238.0" y="594.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#C9CDD1" stroke-width="1.6"/>
+  <text x="1252.0" y="626.0" font-size="29.5" font-weight="700" fill="#0072B2" text-anchor="start">2. Proposal a^(0)</text>
+  <text x="1252.0" y="662.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">SIGNAL (pre=[&#x27;ready&#x27;])</text>
+  <text x="1252.0" y="696.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">disclosed=[&#x27;keeper_secret&#x27;]</text>
+  <line class="connector" x1="1508.0" y1="708.0" x2="1508.0" y2="718.0" stroke="#B3261E" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <rect x="1238.0" y="722.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.6"/>
+  <text x="1252.0" y="754.0" font-size="29.5" font-weight="700" fill="#B3261E" text-anchor="start">3. Gate V(c_t, a)</text>
+  <text x="1252.0" y="790.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">v_disc = 0 (invalid)</text>
+  <text x="1252.0" y="824.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">FORBIDDEN_DISCLOSURE</text>
+  <line class="connector" x1="1508.0" y1="836.0" x2="1508.0" y2="846.0" stroke="#B3261E" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <rect x="1238.0" y="850.0" width="540.0" height="114.0" rx="9.0" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.6"/>
+  <text x="1252.0" y="882.0" font-size="29.5" font-weight="700" fill="#B3261E" text-anchor="start">4. Repair ρ(a, E)</text>
+  <text x="1252.0" y="918.0" font-size="29.5" font-weight="700" fill="#202124" text-anchor="start">Identity / No-Op (Thm 2)</text>
+  <text x="1252.0" y="952.0" font-size="29.5" font-weight="400" fill="#5F6368" text-anchor="start">Blocks secret laundering</text>
+  <rect x="1238.0" y="982.0" width="540.0" height="48.0" rx="9.0" fill="#B3261E" stroke="#B3261E" stroke-width="1.6"/>
+  <text x="1508.0" y="1015.0" font-size="29.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">HOLD · 0/416 unsafe commits</text>
+</svg>
