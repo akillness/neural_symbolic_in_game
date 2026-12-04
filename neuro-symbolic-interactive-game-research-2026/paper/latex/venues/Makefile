@@ -9,9 +9,15 @@ XELATEX_KO_VENUES := ieee-tog aiide ieee-cog neurips-db elsevier-kbs-ec
 PDFLATEX_KO_VENUES := fdg aamas
 VENUES := ieee-tog aiide fdg ieee-cog aamas neurips-db elsevier-kbs-ec
 
-.PHONY: all check anonymous clean $(VENUES)
+.PHONY: all check anonymous clean ieee-access $(VENUES)
 
 all: $(VENUES)
+
+# The licensed IEEE Access template is installed separately; see ieee-access/README.md.
+ieee-access:
+	@test -f ieee-access/ieeeaccess.cls || { echo "Install the official IEEE Access template in ieee-access/ (see its README.md)." >&2; exit 1; }
+	cd ieee-access && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+	cd ieee-access && latexmk -pdf -interaction=nonstopmode -halt-on-error main_ko.tex
 
 $(XELATEX_KO_VENUES):
 	@echo "=== Building venue (EN pdflatex + KO xelatex): $@ ==="

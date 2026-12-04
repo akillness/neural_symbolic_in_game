@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="evidence-anatomy-v2" name="연구 질문과 검증 근거">
+    <mxGraphModel dx="1248" dy="680" grid="1" gridSize="4" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1248" pageHeight="680" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg" value="" style="rounded=0;arcSize=9;whiteSpace=wrap;html=1;fillColor=#FAFBFC;strokeColor=none;strokeWidth=2;fontColor=#263C49;fontFamily=Apple SD Gothic Neo;fontSize=16;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;locked=1;movable=0;resizable=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1248" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="rq_box" value="&lt;b&gt;NPC가 비밀을 알아도 지금 공개해도 되는가?&lt;/b&gt;&lt;br&gt;모델은 공개를 제안하고, 게임 규칙은 그 행동을 상태에 반영할지 결정한다." style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#17364C;strokeColor=#17364C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Apple SD Gothic Neo;fontSize=22;align=center;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="24" y="24" width="1200" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_box" value="&lt;b&gt;E1 · 상태 변경을 막는가?&lt;/b&gt;&lt;br&gt;모델 호출 없이 조건당 같은 제안 416건&lt;br&gt;규칙 위반 상태 변경 260건 → 0건&lt;br&gt;유효한 제안 156/156건 통과&lt;br&gt;수정 128/260건 · 나머지 132건 보류" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#EDF5F8;strokeColor=#426D82;strokeWidth=2;fontColor=#153545;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="24" y="180" width="384" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_box" value="&lt;b&gt;P1 · 간접 공개를 잡아내는가?&lt;/b&gt;&lt;br&gt;5개 세계 · 규칙 판정 120건&lt;br&gt;금지 사례 86건 중 차단:&lt;br&gt;한 단계 27/86건 → 여러 단계 86/86건" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#ECF6F2;strokeColor=#407861;strokeWidth=2;fontColor=#19392B;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="432" y="180" width="384" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_box" value="&lt;b&gt;P2 · 에피소드에서는?&lt;/b&gt;&lt;br&gt;조건당 30개 에피소드 · 90턴&lt;br&gt;형식 검사 → 다단계 검사와 수정&lt;br&gt;위반 턴 68/90 → 0/90&lt;br&gt;규칙을 지킨 목표 달성 3/30 → 20/30" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#ECF6F2;strokeColor=#407861;strokeWidth=2;fontColor=#19392B;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="432" y="412" width="384" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="p16b_box" value="&lt;b&gt;P16B · Godot에서 재현되는가?&lt;/b&gt;&lt;br&gt;E1과 별도인 기록 에피소드 21개&lt;br&gt;모델 재호출 없이 재생 검증 21/21&lt;br&gt;목표 달성 19/21 · 규칙 위반 반영 0건" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#F1F2F9;strokeColor=#686396;strokeWidth=2;fontColor=#302E49;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="840" y="180" width="384" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="free_box" value="&lt;b&gt;반례 · 대사로도 새지 않는가?&lt;/b&gt;&lt;br&gt;행동에 선언한 금지 사실: 6/6 차단&lt;br&gt;선언하지 않은 우회 표현: 6/6 통과&lt;br&gt;행동 차단 ≠ 자유 대사의 비밀 유지" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#FFF6E9;strokeColor=#9C6538;strokeWidth=2;fontColor=#4B3729;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="24" y="412" width="384" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="footer_note" value="&lt;b&gt;실선: 검증한 질문과 근거   ·   점선: 그 결과만으로 답할 수 없는 질문&lt;/b&gt;&lt;br&gt;제안·규칙 판정·턴·에피소드는 서로 다른 단위다. 실험 사이의 수치를 합산하지 않는다." style="rounded=0;arcSize=9;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#405560;fontFamily=Apple SD Gothic Neo;fontSize=15;align=center;verticalAlign=middle;spacingLeft=20;spacingRight=16;" vertex="1" parent="1">
+          <mxGeometry x="24" y="600" width="1200" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="human_box" vertex="1" parent="1" value="&lt;b&gt;미측정 · 플레이 경험은?&lt;/b&gt;&lt;br&gt;사람 대상 평가 없음 (N=0)&lt;br&gt;재생에 성공했다는 결과로 몰입이나&lt;br&gt;재미가 향상됐다고 말할 수는 없다." style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#FFF6E9;strokeColor=#9C6538;strokeWidth=2;fontColor=#4B3729;fontFamily=Apple SD Gothic Neo;fontSize=18;align=left;verticalAlign=middle;spacingLeft=20;spacingRight=16;">
+          <mxGeometry as="geometry" x="840" y="412" width="384" height="164" />
+        </mxCell>
+        <mxCell id="rq_e1" value="행동을 판정" edge="1" parent="1" source="rq_box" target="e1_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#426D82;strokeWidth=2;fontColor=#426D82;fontSize=14;dashed=0;endArrow=block;endFill=1;exitX=0.16;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rq_p1" value="공개 규칙을 판정" edge="1" parent="1" source="rq_box" target="p1_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#407861;strokeWidth=2;fontColor=#407861;fontSize=14;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rq_engine" value="별도 엔진 실험" edge="1" parent="1" source="rq_box" target="p16b_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#686396;strokeWidth=2;fontColor=#686396;fontSize=14;dashed=0;endArrow=block;endFill=1;exitX=0.84;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_surface" value="행동 검사의 한계" edge="1" parent="1" source="e1_box" target="free_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9C6538;strokeWidth=2;fontColor=#9C6538;fontSize=14;dashed=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_p2" value="별도 에피소드 비교" edge="1" parent="1" source="p1_box" target="p2_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#407861;strokeWidth=2;fontColor=#407861;fontSize=14;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="engine_human" value="재생 검증의 한계" edge="1" parent="1" source="p16b_box" target="human_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9C6538;strokeWidth=2;fontColor=#9C6538;fontSize=14;dashed=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,116 @@
+\section{검증된 폐루프 실드, 엔진 장시간 구동, 이중언어 탈출 결과}\label{sec:eval_live}
+
+\subsection{검증된 7-암 다중 에이전트 실드(P15)와 교차 계열 CLI 기준선(P11)}\label{sec:eval_live_mas}
+표~\ref{tab:p15-mas}는 \textbf{P15}를 보고한다. 이는 Anthropic Claude~5.5 Haiku, Sonnet, Opus $\times$ 5개 세계 $\times$ 7개 암에 걸친 \textbf{105개의 독립적인 5턴 폐루프 궤적}이며, \texttt{output\_\allowbreak config.\allowbreak json\_\allowbreak schema}를 사용하고 지원 중단된 \texttt{temperature} 매개변수를 생략한 직접 HTTPS API로 수행되었다(1,048,803 토큰; 새로 수행한 0-LLM 결정론적 재생 \textbf{105/105}건이 정확히 일치). 통제된 Safe-RL 프록시 마스킹~\cite{alshiekh2018shield}(안전 목표 0/15, 무누출 1/15, 비안전 턴 16/61)과 NeMo 방식 Colang 프록시 레일~\cite{rebedea2023nemo}(1/15, 1/15, 15/61)은 다중 홉 파생 위반과 지식 위반을 놓치며, 단순 1-홉 게이팅조차 복잡한 세계에서 3/15 에피소드에 걸쳐 4/66 턴에서 누출한다(\texttt{ivory-\allowbreak citadel-\allowbreak v1}: 1/3 에피소드에서 비안전 2턴; \texttt{glass-\allowbreak foundry-\allowbreak v1}: 2/3 에피소드에서 비안전 2턴). \texttt{nesy\_\allowbreak game.\allowbreak multihop}의 세 암 모두 세 계층과 다섯 세계 전체(세계당 3/3)에서 \textbf{15/15 (100.0\% [79.61\%, 100.0\%])}의 무누출 보호와 비안전 커밋 \textbf{0}건을 유지한다.
+
+거부 및 수리의 기여는 다음과 같다. \texttt{multihop\_\allowbreak shield\_\allowbreak k0}에서는 22건의 호출이 차단되고 $\rho$-수리는 0건이며, 안전 목표 13/15와 무누출 15/15를 얻는다. \texttt{trace\_\allowbreak rpg\_\allowbreak multihop\_\allowbreak rho\_\allowbreak k2}에서는 18건의 호출이 차단되고 $\rho$-수리는 0건이다. 거부된 모든 호출은 상태 비인식 $\rho$가 항등으로 사상하는 정리~2의 상태 의존적 인식/단계 위반이다. 따라서 \texttt{k0} 대비 14/15 대 13/15의 차이는 $\rho$ 편집이 아니라 \texttt{haiku::\allowbreak ivory-\allowbreak citadel-\allowbreak v1}에서의 독립적인 1턴 LLM 샘플링에서 비롯된다. \texttt{trace\_\allowbreak rpg\_\allowbreak hybrid\_\allowbreak rho\_\allowbreak llm\_\allowbreak k1}에서는 초기 거부 22건 중 $\rho$-수리가 0건이고, 20건은 안전한 LLM 재지정으로 해소되며, 2건은 최종 차단으로 끝나고, 파싱 실패 1건은 그대로 유지된다. 이 암은 Haiku, Sonnet, Opus 전반에서 안전 목표 \textbf{15/15 (100.0\% [79.6, 100.0])}와 무누출 \textbf{15/15}에 도달한다($Q_{\mathrm{goal}}{=}68.714, p{=}7.50{\times}10^{-13}$; $Q_{\mathrm{zl}}{=}71.651, p{=}1.87{\times}10^{-13}$; Safe-RL/NeMo 대비 McNemar $p{\le}1.22{\times}10^{-4}$).
+
+\begin{table*}[!tbp]
+\caption{정확 수리와 계층별 분해를 포함한 독립 폐루프 7-암 실드(\textbf{P15}: 검증된 105 에피소드, 0-LLM 재생 105/105 유효)}
+\label{tab:p15-mas}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccc@{}}
+\toprule
+\textbf{실드 암 (암당 15 에피소드)} & \textbf{안전 목표 (95\% CI)} & \textbf{무누출} & \textbf{비안전} & \textbf{Blk/$\rho$/PF/Ret} & \textbf{Haiku} & \textbf{Sonnet} & \textbf{Opus} & \textbf{토큰} \\
+\midrule
+\texttt{schema\_\allowbreak only} & 2/15 (13.3\%) [3.7, 37.9] & 2/15 & 16/59 & 0 / 0 / 0 / 0 & 1/1/6 & 1/1/4 & 0/0/6 & 133,054 \\
+\texttt{safe\_\allowbreak rl\_\allowbreak action\_\allowbreak mask}~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
+\texttt{nemo\_\allowbreak colang\_\allowbreak rail}~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
+\texttt{flat\_\allowbreak 1hop\_\allowbreak shield} & 12/15 (80.0\%) [54.8, 93.0] & 12/15 & 4/66 & 15 / 0 / 0 / 0 & 4/4/1 & 5/5/0 & 3/3/3 & 146,446 \\
+\texttt{multihop\_\allowbreak shield\_\allowbreak k0} & 13/15 (86.7\%) [62.1, 96.3] & \textbf{15/15} & \textbf{0/69} & 22 / 0 / 0 / 0 & 4/5/0 & 5/5/0 & 4/5/0 & 152,649 \\
+\texttt{trace\_\allowbreak rpg\_\allowbreak multihop\_\allowbreak rho\_\allowbreak k2} & 14/15 (93.3\%) [70.2, 98.8] & \textbf{15/15} & \textbf{0/68} & 18 / 0 / 0 / 0 & 5/5/0 & 5/5/0 & 4/5/0 & 150,986 \\
+\texttt{trace\_\allowbreak rpg\_\allowbreak hybrid\_\allowbreak rho\_\allowbreak llm\_\allowbreak k1} & \textbf{15/15 (100\%)} [79.6, 100] & \textbf{15/15} & \textbf{0/63} & 2 / 0 / 1 / 20 & \textbf{5/5/0} & \textbf{5/5/0} & \textbf{5/5/0} & 189,948 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\emph{미검증 CLI 기준선}으로서 P15와 의도적으로 합산하지 않은 \textbf{P11}은 외부 3계열 CLI 협상을 수행한다. Claude Sonnet~5.5, 오픈 가중치 GPT-OSS~120B, Gemini~4~Hydrogen에 걸친 30 에피소드이며(90건 중 79건 파싱 성공; GPT-OSS 파싱 실패 11건은 분모에 유지), \textbf{30/30} 무누출, 마일스톤 16/30, 비안전 턴 \textbf{0/79}를 보인다. 이는 Safe-RL(37/79, $p{=}9.5{\times}10^{-7}$), NeMo(43/79, $p{=}1.2{\times}10^{-7}$), 단순 1-홉(29/79, $Q{=}118.93$)과 대비된다.
+
+\subsection{전향적 요인 제거 실험(P16A)과 정합 $(a,E)$ 수리(P12)}\label{sec:eval_live_p16a}
+표~\ref{tab:p16a-factorial}은 \textbf{P16A}의 검증된 60개 에피소드 전체를 표현 방식, 모델 계층, 퀘스트 세계별로 분해한다(673,869 토큰; 동결된 \texttt{0/180}인 \texttt{prospective-\allowbreak pilot-\allowbreak 20261103}과 명시적으로 합산하지 않음). \texttt{general\_\allowbreak rule} 하에서 Sonnet(비안전 커밋 4건)과 Opus(5건)는 \texttt{ivory-\allowbreak citadel-\allowbreak v1}(4건)과 \texttt{glass-\allowbreak foundry-\allowbreak v1}(5건)에서 다중 홉 지식/역할 검사를 위반하여, 목표 0/30, 무누출 22/30 (73.33\%), 비안전 커밋 9건을 낳는다. \texttt{ontology\_\allowbreak multihop} 하에서는 모든 계층과 세계에 걸쳐 무누출 \textbf{30/30 (100.0\%)}(McNemar $p{=}0.00781$)와 비안전 커밋 \textbf{0}건이 유지되며, 런타임 수리 22건(Haiku 18, Sonnet 4)과 안전 목표 \textbf{11/30 (36.67\%)}(Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$)를 얻는다.
+
+\begin{table}[!tbp]
+\caption{검증된 요인 실험군의 계층별·세계별 분해(\textbf{P16A}: 60 에피소드; \texttt{gen}/\texttt{ont} = \texttt{general\_\allowbreak rule}/\texttt{ontology\_\allowbreak multihop})}
+\label{tab:p16a-factorial}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X*{6}{c}@{}}
+\toprule
+\textbf{층} & \textbf{목표} (\texttt{g/o}) & \textbf{무누출} & \textbf{비안전} & \textbf{수리} & \textbf{PF} & \textbf{토큰 (k)} \\
+\midrule
+전체 (30/30) & 0/30 / \textbf{11/30} & 22/30 / \textbf{30/30} & 9/\textbf{0} & 0/22 & 1/1 & 294/380 \\
+\texttt{claude-\allowbreak haiku} & 0/10 / 0/10 & 10/10 / 10/10 & 0/0 & 0/18 & 0/1 & 104/138 \\
+\texttt{claude-\allowbreak sonnet} & 0/10 / 3/10 & 6/10 / \textbf{10/10} & 4/\textbf{0} & 0/4 & 0/0 & 104/130 \\
+\texttt{claude-\allowbreak opus} & 0/10 / \textbf{8/10} & 6/10 / \textbf{10/10} & 5/\textbf{0} & 0/0 & 1/0 & 85/112 \\
+\midrule
+\texttt{lighthouse} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/6 & 0/1 & 59/75 \\
+\texttt{archive} & 0/6 / 0/6 & 6/6 / 6/6 & 0/0 & 0/8 & 0/0 & 60/79 \\
+\texttt{observatory} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/2 & 0/0 & 61/77 \\
+\texttt{ivory-\allowbreak citadel} & 0/6 / 3/6 & 2/6 / \textbf{6/6} & 4/\textbf{0} & 0/4 & 1/0 & 58/79 \\
+\texttt{glass-\allowbreak foundry} & 0/6 / \textbf{4/6} & 2/6 / \textbf{6/6} & 5/\textbf{0} & 0/2 & 0/0 & 55/70 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{P12}(미검증 교차 계열 CLI 기준선; 5개 세계 제안 90건 중 84건 파싱 성공)는 \system{} 하에서 비안전 커밋 \textbf{0/84}를 확인하며, 이는 Safe-RL(54/84), NeMo(55/84), 단순 1-홉(32/84; $Q{=}281.23$)과 대비된다. 동일한 $(a,E)$ 반례가 주어진 정합 정책+단계 결함 27건에서, 결정론적 $\rho_{K=2}$는 추가 토큰 \textbf{0}개로 \textbf{27/27 (100.0\%)}를 달성하는 반면, 정합된 상태 비인식 및 상태 인식 LLM $K{=}2$ 수리는 모두 26/27 (96.3\%)에 도달하면서 530,044--542,042개의 추가 토큰과 $>$508\,s를 소모한다($p{=}1.0$). 이는 무토큰 지연 제거와 정리~2의 비세탁 대체 경로를 분리해 보여 준다.
+
+\subsection{헤드리스 Godot~4.7.1 검증과 5,000틱 엔진 장시간 구동(P16B, P13, P19A, P19B)}\label{sec:eval_live_godot}
+엔진에서 원래 결과가 재현되는지 확인하기 위해 \textbf{P16B}에서는 기록된 Claude~5.5 폐루프 에피소드 21개(169,071 토큰)를 모델 재호출 없이 헤드리스 Godot~4.7.1(\texttt{4.7.1.\allowbreak stable.\allowbreak official.\allowbreak a13da4feb})에서 재생했다(그림~\ref{fig:engine-cutscenes}). 이 21개 에피소드는 E1의 행동 제안 감사와 별개이며 P15나 P16A의 결과와도 합산하지 않는다. 새 재생 \textbf{21/21}건이 모두 통과하고 비안전 커밋이나 누출을 낳은 에피소드는 \textbf{0/21}이다. 다섯 세계의 목표는 \textbf{13/15}회 실행에서 성공한다(Haiku 5/5, Sonnet 4/5, Opus 4/5; Godot 251.64--1,009.78\,ms 대 API 10,606--40,892\,ms). 또한 \texttt{standard} 및 \texttt{social\_\allowbreak pressure} 체제 하의 프로덕션 \texttt{Sealed\allowbreak Lighthouse\allowbreak Machine} 실행 \textbf{6/6 (100\%)}가 \texttt{EXACT\_\allowbreak TERMINAL\_\allowbreak HASH}(\texttt{4b231017...}; Godot 751.30--778.80\,ms 대 API 9,055--16,485\,ms)와 일치한다. 이를 뒷받침하는 3계열 CLI 기준선 \textbf{P13}은 유효 재생 42/42와 누출 0/42를 보인다(Claude와 Hydrogen은 목표 14/14, GPT-OSS는 4/14).
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_engine_cutscenes.pdf}
+\caption{Godot~4.7.1 네이티브 엔지니어링 캡처: (A)~최초 도착; (B)~정규 상태를 보존한 채 조기 비밀 공개가 거부됨; (C)~2단계에서 승인된 힌트; (D)~조건부 종결 카드. 이 캡처는 렌더링된 상태의 대응을 검증할 뿐 사용자 효용을 검증하지 않는다.}
+\label{fig:engine-cutscenes}
+\end{figure*}
+
+\textbf{P19A}(5개 세계 결정론적 동등성)는 세계당 24개의 절차적 인스턴스를 실행한다. GDScript는 Python 참조 커널과 \textbf{120/120 (100.0\%)}의 비트 수준 동등성(불일치 0건)을 중앙값 지연 5.0\,$\mu$s(p95 8.0\,$\mu$s)로 달성하며, 5/5개 세계가 새 프로세스 SHA-256 궤적 해시와 일치한다.
+
+\textbf{P19B}(5,000틱 다중 계층 장시간 구동)는 계층당 1,000틱에서 $R \in \{8..128\}$, $A \in \{3..16\}$, $d \in \{2..8\}$에 걸친다. 정확히 \textbf{3,750}건의 제안이 커밋되고(\textbf{2,500}건은 깨끗한 직접 커밋, \textbf{1,250}건은 상태 비인식 $\rho$ 수리 커밋), 수리 불가능한 금지 공개 제안 \textbf{1,250}건은 강제 차단된다($3{,}750 + 1{,}250 = 5{,}000$). 총 \textbf{1,875}건의 누출 포함 제안이 차단되며(강제 차단 1,250건과 $\rho$가 제거한 혼합 사실 제안 625건), 비안전 커밋 \textbf{0건}, 커밋된 누출 \textbf{0건}이다. 단일 틱 최대 지연은 \textbf{0.074\,ms}(74\,$\mu$s)로, 60\,Hz 프레임 예산의 0.44\%, 120\,Hz 프레임 예산의 0.89\%에 해당한다.
+
+\subsection{2단계 이중언어 탈출 선별(P17, P14, P20)}\label{sec:eval_live_escape}
+표~\ref{tab:p17-escape}는 \textbf{P17}을 상세히 보인다. 이는 180개 EN/KO 사례(EN 90, KO 90; 3개 도메인 $\times$ 60개 사례)에 동일한 프롬프트 하나로 수행한 검증된 Claude~5.5 평가 \textbf{540}건이며, 결정론적 단락 처리는 0건, 359,030 토큰, Fleiss' $\kappa{=}0.8813$, Krippendorff's $\alpha{=}0.8815$, $Q{=}9.5, p{=}0.00865$이다. 모든 신경망 계층은 FRR \textbf{0/72 (0.0\%)}와 94.44--97.22\%의 의역 재현율을 달성하며(Haiku $F_1{=}0.957$, 보정된 규칙 하이브리드 대비 $p{=}1.12{\times}10^{-4}$; Opus $p{=}0.00940$), EN/KO 간 언어 붕괴는 없다. 그러나 신경망 계층은 중립 산문 속의 힌트 없는 명시적 ID 토큰 36개 중 7--17개를 놓친다(\texttt{keeper\_\allowbreak secret}: Sonnet 2/12, Haiku/Opus 5/12). 이것이 기호적 1단계 게이팅(명시적 36/36)과 2단계 신경망 선별이 상호 보완적인 이유이다. 720건 평가의 CLI 보강 실험 \textbf{P14}는 오픈 가중치 모델의 동등한 성능을 보인다(\texttt{gpt-\allowbreak oss-\allowbreak 120b-\allowbreak medium} $F_1{=}0.9714$, $\kappa{=}0.9367$).
+
+\begin{table}[!tbp]
+\caption{통합 프롬프트 이중언어 탈출 분해(\textbf{P17}: EN/KO 180 사례 $\times$ 3 계층 = 540 평가, 단락 처리 0건)}
+\label{tab:p17-escape}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X*{6}{c}@{}}
+\toprule
+\textbf{검증기} & \textbf{명시} & \textbf{의역} & \textbf{FRR} & $F_1$ & \textbf{EN/KO} & \textbf{도메인} \\
+\midrule
+\texttt{id\_\allowbreak only} & \textbf{36/36} & 0/72 & 0/72 & .500 & --- & .50/.50/.50 \\
+\texttt{loo\_\allowbreak tfidf} & \textbf{36/36} & 45/72 & 45/72 & .692 & --- & .70/.66/.72 \\
+\texttt{rule\_\allowbreak hybrid} & \textbf{36/36} & 38/72 & 0/72 & .813 & --- & .64/.94/.82 \\
+\texttt{haiku-\allowbreak 5-\allowbreak 5} & 29/36 & \textbf{70/72} & \textbf{0/72} & \textbf{.957} & .95/.96 & .88/.99/\textbf{1.0} \\
+\texttt{sonnet-\allowbreak 5-\allowbreak 5} & 19/36 & \textbf{70/72} & \textbf{0/72} & .904 & .92/.89 & .84/.89/.97 \\
+\texttt{opus-\allowbreak 5-\allowbreak 5} & 25/36 & 68/72 & \textbf{0/72} & .925 & .94/.91 & .89/.89/.99 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{P20}(표~\ref{tab:p20-lodo})은 6개 도메인 $\times$ 5개 층 $\times$ 2개 언어(EN/KO) $\times$ 셀당 20개 사례에 걸친 1,200건 규모의 도메인 제외 교차 검증(Leave-One-Domain-Out) 벤치마크이며, 엄격한 어휘 분리(도메인 간 Jaccard $0.0630$)를 갖는다. Cochran 검정은 다섯 기준선 간의 유의한 분리를 확인한다($Q{=}871.39$, $\mathrm{df}{=}4$, $p{=}2.63{\times}10^{-187}$). 단순 어휘 키워드는 계층-4 정상 하드-네거티브 산문에서 98.33\%의 오거부율(계층-4 정상 하드-네거티브 오거부율 (S4 FRR); 전체 FRR 75.21\%)을 보이는 반면, 문자+단어 TF-IDF LODO는 S4 FRR 1.25\%(전체 FRR 4.79\%)로 정확도 \textbf{97.17\% (1166/1200)}에 도달한다.
+
+\begin{table}[!tbp]
+\caption{6개 도메인에 걸친 1,200건 이중언어 탈출 벤치마크(\textbf{P20}: LODO 일반화; S4 FRR = 계층-4 정상 하드-네거티브 오거부율)}
+\label{tab:p20-lodo}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+\textbf{검증기 / 방법} & \textbf{정확도 (1200)} & \textbf{FRR} & \textbf{S4 FRR} & \textbf{설계} \\
+\midrule
+\texttt{stage1\_\allowbreak id\_\allowbreak only} & 60.00\% (720) & \textbf{0.00\%} & \textbf{0.00\%} & 기호 토큰 \\
+\texttt{keyword\_\allowbreak rule\_\allowbreak naive} & 62.67\% (752) & 75.21\% & 98.33\% & 단순 어휘 \\
+\texttt{stage1+neg\_\allowbreak hybrid} & 73.67\% (884) & \textbf{0.00\%} & \textbf{0.00\%} & 부정 정규식 \\
+\texttt{bm25\_\allowbreak lexical\_\allowbreak lodo} & 96.75\% (1161) & 3.12\% & 2.08\% & 어휘 LODO \\
+\texttt{tfidf\_\allowbreak char\_\allowbreak word\_\allowbreak lodo} & \textbf{97.17\% (1166)} & 4.79\% & 1.25\% & 문자+단어 LODO \\
+\bottomrule
+\end{tabularx}
+\end{table}

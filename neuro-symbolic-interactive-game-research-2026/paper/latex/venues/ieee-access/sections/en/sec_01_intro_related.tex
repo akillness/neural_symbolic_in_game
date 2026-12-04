@@ -1,0 +1,57 @@
+\section{Introduction}\label{sec:intro}
+\PARstart{A}{ player} asks the same non-player character (NPC) for a quest secret before and after a milestone. The NPC knows the answer and proposes the same disclosure both times. Should the game record that fact as revealed? Before the milestone the rules say no; afterward they say yes. This is a design example, not a pair of recorded turns.
+
+Large language models (LLMs) now generate dialogue, quest text, and action proposals for NPCs in role-playing games (RPGs). Interactive RPGs are inherently multidisciplinary: they couple neural natural-language generation, software verification and security monitoring, formal knowledge representation (KR), and real-time game-engine loops that must finish within 60/120\,Hz frame budgets. A generated event may be fluent and schema-valid yet still request an unreachable object, advance a quest stage without authorization, or reveal a secret the NPC may know but must not yet disclose.
+
+Two families of existing safeguards leave this gap open. Syntactic enforcement, such as grammar-constrained decoding and JSON schema compliance \cite{S09_geng2023grammar,S57_geng2025jsonschemabench}, guarantees well-formed output but is blind to world state. Flat one-hop filters check a proposal against directly stated facts, yet fail on state-dependent reachability, unauthorized quest-stage mutations, and transitive multi-hop epistemic secret disclosure, where a secret leaks through a chain of individually permitted facts. Conversely, naive LLM self-repair \cite{S45_madaan2023selfrefine,S46_chen2023selfdebug,S48_shinn2023reflexion} risks \emph{state laundering}, in which a repaired proposal is accepted on the model's own account of the state, and incurs unbounded latency and token overhead.
+
+We present \system{}, which enforces an external, auditable proposal-to-commit boundary. Models submit typed candidates to a deterministic gate; on failure, a state-blind counterexample repair modifies only the candidate, and canonical state changes only after same-state revalidation. The contributions are testable claims:
+\begin{description}
+\item[\textbf{C1.}] \textbf{Auditable Proposal--Commit Architecture and Formal Invariants} (Sec.~\ref{sec:method}, Fig.~\ref{fig:architecture}). A 7-predicate deterministic gate over an 8-role read-only ontology, state-blind counterexample repair $\rho(a,E)$, Theorems~1--4, and unkeyed SHA-256 (secure hash algorithm) hash-chained replay.
+\item[\textbf{C2.}] \textbf{Cross-Solver Formal KR Semantics and Frame-Budget Cliffs} (Sec.~\ref{sec:eval_det}, Table~\ref{tab:prior-comparison}). Exact translations into Clingo answer set programming (ASP) \cite{gebser2019clingo}, Z3 $\mu Z$ fixedpoint Datalog (an SMT, satisfiability modulo theories, solver) \cite{demoura2008z3}, and W3C Web Ontology Language (OWL)~2~RL \cite{motik2012owl2profiles}, with 100\% semantic equivalence over 120 five-world probes and 1,080 scaling instances, and 60\,Hz frame-budget cliffs at $R\ge128$.
+\item[\textbf{C3.}] \textbf{Attested Closed-Loop Shielding and Ablation Evidence} (Sec.~\ref{sec:eval_live}). 105 attested Claude~5.5 closed-loop trajectories (P15, 7 arms), 60 prospective factorial episodes (P16A), and cross-family command-line baselines (P11--P13), contrasting zero-token deterministic $\rho$ repair with LLM re-targeting under strict non-laundering guarantees.
+\item[\textbf{C4.}] \textbf{Real-Time Godot~4.7.1 Verification and 5,000-Tick Soak} (Sec.~\ref{sec:eval_live}, Figs.~\ref{fig:architecture}--\ref{fig:engine-cutscenes}). Headless Godot~4.7.1 multi-world bit-level parity (120/120, p50 5.0\,$\mu$s), 21 attested closed-loop engine replays (6/6 exact terminal hash), and a 5,000-tick multi-tier soak with 0 unsafe commits and 0.074\,ms peak tick.
+\item[\textbf{C5.}] \textbf{Two-Stage Bilingual Escape Screening and Provenance Hygiene} (Sec.~\ref{sec:discussion}, Table~\ref{tab:p20-lodo}). 540 attested English/Korean (EN/KO) Claude~5.5 evaluations (P17, 0/72 false-rejection rate, FRR) and a 1,200-case, 6-domain EN/KO leave-one-domain-out (LODO) escape benchmark (P20, 97.17\% accuracy, 1.25\% Stratum-4 FRR), released with \texttt{DATASHEET\_v6.md} and Croissant~1.0~v6 metadata (30/30 SHA-256 digests); human evaluations \texttt{TR01--TR06} are quarantined at $N{=}0$.
+\end{description}
+
+\emph{Organization.} Section~\ref{sec:related} positions the work against prior systems. Section~\ref{sec:method} formalizes the gate, repair, and replay; Section~\ref{sec:eval_det} reports deterministic and cross-solver evidence; Section~\ref{sec:eval_live} covers live closed-loop and engine results and escape screening; Section~\ref{sec:discussion} discusses limitations and threats to validity, and Section~\ref{sec:conclusion} concludes. Evidence is reported as measured; a JavaScript Object Notation (JSON) contract, continuous-integration (CI) checks, breadth-first search (BFS) reachability, and a directed acyclic graph (DAG) of quest stages underpin the replayable artifacts.
+
+\section{Related Work and Comparative Positioning}\label{sec:related}
+\subsection{LLM-Driven NPCs and Interactive Narrative Systems}
+Generative agents and character-grounded models give NPCs memory, persona, and believable dialogue \cite{S07_park2023generative,S08_shao2023character,S20_ashby2023personalized,S21_akoury2023player}. Ontology- and scaffold-based work grounds output in game knowledge \cite{S03_weir2024ontologically,S02_figueiredo2025scaffolded,S53_li2025settingdc}, and systems such as PANGeA and Story2Game generate content under game rules \cite{S42_buongiorno2024pangea,S54_zhou2025story2game}. Classical drama management and simulation \cite{S37_riedl2003managing,S38_evans2013versu,S41_ware2021sabre} and NCP-Bench \cite{S58_ma2026ncpbench} address narrative control and commitment consistency. None separates an NPC's epistemic knowledge from its disclosure authorization at a deterministic commit boundary.
+
+\subsection{Constrained Decoding, Guardrails, and Runtime Shielding}
+Grammar and schema constraints \cite{S09_geng2023grammar,S10_beurerkellner2023prompting,S36_scholak2021picard,S57_geng2025jsonschemabench} ensure syntactic validity. Runtime shields, rail-based guardrails, and rule enforcers \cite{alshiekh2018shield,rebedea2023nemo,S52_wang2025agentspec}, rooted in enforceable security policies \cite{S40_schneider2000enforceable}, constrain actions, while LLM-Modulo and affordance grounding \cite{S50_kambhampati2024llmmodulo,S51_ichter2023saycan} pair a generator with external verifiers. These do not by themselves close transitive disclosure over world state.
+
+\subsection{Counterexample Repair, Formal KR Solvers, and Deterministic Replay}
+Repair traces to planning operators \cite{S39_fikes1971strips} and counterexample-guided synthesis \cite{S47_solarlezama2006sketching}; LLM variants iterate on model feedback \cite{S45_madaan2023selfrefine,S46_chen2023selfdebug,S48_shinn2023reflexion}. We instead use state-blind, zero-token repair with transactional commit semantics \cite{S49_haerder1983transaction}, record--replay accounting \cite{S56_feng2025agentrr}, and solver backends \cite{gebser2019clingo,demoura2008z3,motik2012owl2profiles}. Recent world-state and ontology-driven game work \cite{S01_vaucher2026ivie,S44_gongora2026worldstate,S55_huang2026beyond} motivates explicit state authority.
+
+\subsection{Benchmarks, Statistical Rigor, and Artifact Documentation}
+Text-game, embodied, and agent benchmarks \cite{S11_cote2019textworld,S12_wang2022scienceworld,S13_fan2022minedojo,S15_liu2024agentbench,S16_ma2024agentboard,S17_zhou2024sotopia,S18_paglieri2025balrog} measure task competence rather than commit safety. Our protocol follows human-evaluation and judge-reliability cautions \cite{S27_vanderlee2019best,S28_karpinska2021perils,S29_zheng2023judging}, robust statistics and reproducibility practice \cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}, and artifact documentation \cite{gebru2021datasheets,akhtar2024croissant}.
+
+\begin{table*}[!tbp]
+\centering
+\caption{Systematic Architectural Comparison of TRACE-RPG Against Representative Prior Systems}
+\label{tab:prior-comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+System & \shortstack{Prop.--Commit\\Sep.} & \shortstack{Multi-Hop\\Closure} & \shortstack{State-Blind\\Repair} & \shortstack{Cross-Solver\\KR} & \shortstack{0-LLM Hash\\Replay} & \shortstack{60\,Hz Engine\\Soak} & \shortstack{EN/KO\\Escape} \\
+\midrule
+Generative Agents \cite{S07_park2023generative} & -- & -- & -- & -- & -- & -- & -- \\
+PANGeA \cite{S42_buongiorno2024pangea} & \textit{Part.} & -- & -- & -- & -- & -- & -- \\
+Ontologically Faithful NPCs \cite{S03_weir2024ontologically} & -- & \textit{Part.} & -- & -- & -- & -- & -- \\
+Grammar / JSON Schema \cite{S09_geng2023grammar,S57_geng2025jsonschemabench} & \textit{Part.} & -- & -- & -- & -- & -- & -- \\
+Safe-RL Shielding \cite{alshiekh2018shield} & \checkmark & -- & \textit{Part.} & -- & -- & -- & -- \\
+NeMo Guardrails \cite{rebedea2023nemo} & \textit{Part.} & -- & -- & -- & -- & -- & -- \\
+AgentSpec \cite{S52_wang2025agentspec} & \textit{Part.} & -- & \textit{Part.} & -- & -- & -- & -- \\
+LLM-Modulo / AgentRR \cite{S50_kambhampati2024llmmodulo,S56_feng2025agentrr} & \textit{Part.} & -- & -- & -- & \textit{Part.} & -- & -- \\
+\midrule
+\system{} (Ours) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{0.92\textwidth}{\scriptsize \checkmark: the property is a stated, evaluated design element. --: not a stated goal of the cited work, which is not a criticism of it. \textit{Part.}: the cited work provides an adjacent or related mechanism (e.g., output validation, rule enforcement, or record--replay) that does not, as published, cover the property as defined here. The comparison reflects our reading of each paper's scope and the property definitions in Sec.~\ref{sec:method}.}
+\end{table*}

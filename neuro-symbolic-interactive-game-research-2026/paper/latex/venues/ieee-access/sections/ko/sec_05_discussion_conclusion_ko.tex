@@ -1,0 +1,35 @@
+\section{논의, 타당성 위협 및 재현성}\label{sec:discussion}
+
+\subsection{게임 스튜디오 배포를 위한 엔지니어링 지침}
+Phase~1--6의 증거로부터 네 가지 시사점을 도출한다.
+\begin{enumerate}
+\item \emph{LLM의 연성(soft) 서사 생성과 경성(hard) 커밋 권한을 분리한다.} 결정론적 7-술어 커널은 엔진 루프 내부에 두고($R{=}256$에서도 $<0.4$\,ms), LLM 출력, 메모리 검색, 정서 추정치~\cite{S24_yannakakis2011experiencedriven,S25_melhart2020engagement,S26_wang2026engagement}는 권위 없는 제안으로 취급한다. 검증을 통과한 커밋만이 정규 상태를 변경한다.
+\item \emph{토큰 비용이 없는 구조적 수리 $\rho$와 제한된 LLM 재지정을 결합한다.} $\rho$는 정책/단계 구문 누락을 추가 토큰 없이 제거한다(\textbf{P12}에서 27/27, \textbf{P19B}에서 1,250/5,000 틱). 반면 상태 의존적 인식론적 막다른 상태에는 정리~2의 항등 폴백과 최대 $K{=}1$회의 안전한 LLM 재지정이 필요하다(\textbf{P15}에서 안전한 목표 15/15).
+\item \emph{프레임 예산 구간에 따라 KR 백엔드를 선택한다.} 실시간 60/120\,Hz 루프에서는 \texttt{nesy\_game.\allowbreak multihop}을 사용하거나, 오프라인 정책 저작 및 감사에는 Clingo ASP를 사용한다. $R \ge 64$에서는 프레임 내 Z3 $\mu Z$를 피하고(예산 초과는 $R \ge 128$에서 측정됨), 프레임 내 OWL~2~RL 구체화(materialization)는 전면적으로 피한다.
+\item \emph{1단계 기호적 토큰 검사와 2단계 통계적/LLM 이탈 선별을 함께 사용한다.} 어느 한 단계만으로는 명시적 ID 토큰 누출과 어휘적 패러프레이즈 누출을 모두 차단할 수 없다.
+\end{enumerate}
+
+\subsection{타당성 위협 및 명시적 범위 한정 비주장}
+\textbf{내적 타당성.} 증명(attested)된 직접 API 코호트(\textbf{P15}--\textbf{P17})와 증명되지 않은 CLI 기준선(\textbf{P11}--\textbf{P14})은 결코 합산하지 않는다. \textbf{P15}에서 \texttt{rho\_k2}(14/15)와 \texttt{k0}(13/15)의 차이는 $\rho$ 편집이 아니라 1턴째 LLM 샘플링에 기인한다. \textbf{P4}는 $K{=}2$ 대 $K{=}1$의 수리 예산 비대칭을 사용하였으며, 예산을 맞춘 \textbf{P12}가 이를 해소한다.
+
+\textbf{외적 타당성.} 증명된 API 스위트 \textbf{P15}--\textbf{P17}은 단일 벤더 계열(Anthropic Claude~5.5 Haiku/Sonnet/Opus)만을 다룬다. 계열 간 결과(GPT-OSS~120B, Gemini~4~Hydrogen)는 여전히 증명되지 않은 CLI 실행이다. 검증된 상태 모델은 이산 유한 그래프 RPG를 다루며, 연속 3D 물리나 실시간 전투 운동학은 다루지 않는다.
+
+\textbf{구성 타당성.} 기호적 안전성, 무누출 준수, 결정론적 재현 충실도는 지각된 서사 품질, 즐거움, 스트레스, 각성, 몰입을 측정하는 것이 \emph{아니다}~\cite{S25_melhart2020engagement,S26_wang2026engagement}. 이탈 선별(\textbf{P17}, \textbf{P20})은 선별된 이중언어 패러프레이즈 및 하드 네거티브 층위를 사용하며, 적응형 적대적 레드팀이나 은닉 스테가노그래피 채널은 다루지 않는다.
+
+\textbf{결론 타당성 및 격리.} 우리는 다섯 가지 명시적 비주장을 한다.
+(1)~인간 평가자 코호트 \texttt{TR01--TR06}은 $N{=}0$(\texttt{AWAITING\_\allowbreak HUMAN\_\allowbreak RATERS})으로 유지되며, 합성 LLM 평정은 인간 판단을 대체하지 않는다~\cite{S28_karpinska2021perils,S29_zheng2023judging,S30_chen2024judgement}.
+(2)~동결된 사전 등록 파일럿 \texttt{prospective-\allowbreak pilot-\allowbreak 20261103}은 \texttt{0/180}(\texttt{NOT\_\allowbreak RUN})으로 유지되며 \textbf{P16A}와 결코 합산하지 않는다.
+(3)~비키(unkeyed) SHA-256 변조 증거 해시 체인을 넘어서는 암호학적 증명 주장은 하지 않는다.
+(4)~2단계 확률적 포괄 범위 밖의, 선언되지 않은 자유 텍스트 패러프레이즈에 대한 자연어 무누출 보장은 제공하지 않는다.
+(5)~실시간 다중 플레이어 동시성 또는 연속 물리 안전성에 관한 주장은 하지 않는다.
+
+\subsection{재현성 및 아티팩트 문서화}
+모든 아티팩트는 \texttt{DATASHEET\_\allowbreak v6.md}~\cite{gebru2021datasheets}와 Croissant~1.0~v6 레코드~\cite{akhtar2024croissant}와 함께 배포되며, 이 레코드는 Phase~1--6의 모든 트레이스, 픽스처, 벤치마크 행렬을 포괄하는 30/30개의 SHA-256 아티팩트 체크섬을 담고 있다. LLM을 사용하지 않는 결정론적 재현 영수증은 105/105(\textbf{P15}), 21/21(\textbf{P16B}), 120/120(\textbf{P19A})으로 통과한다. Godot~4.7.1 결정론적 검증 하네스는 엔진 측 결과를 재현한다. 보고는 재현성 및 비용 공개 관행~\cite{S33_pineau2021reproducibility,S34_henderson2020energy}을 따른다.
+
+\section{결론}\label{sec:conclusion}
+\system{}은 7-술어 검증기, 반순진(semi-naive) Datalog 폐포(\texttt{nesy\_game.\allowbreak multihop}), 상태 무관 수리 $\rho(a,E)$, SHA-256 해시 체인 재현을 통해 신경망 제안과 정규 엔진 커밋을 분리한다. Phase~1--6 전반에서 \texttt{nesy\_game.\allowbreak multihop}은 Clingo 및 Z3와 정확히 일치하였고(1,080건 중 불일치 0건), $R{\le}256$에서 $\le$0.354\,ms로 동작하였다. 증명된 \textbf{P15} 105개 에피소드에서 모든 군(arm)이 안전하지 않은 커밋 0건과 무누출 15/15를 유지하였다. Godot~4.7.1 검증은 120/120 세계 동등성과 안전하지 않은 커밋 0건의 5,000틱 소크 테스트를 재현하였다. 이 결과는 기호적 커밋 안전성과 재현 가능성을 확립하지만, 서사 품질이나 플레이어 경험을 확립하지는 않는다.
+
+세 가지 과제가 남아 있다.
+(i)~격리된 \texttt{TR01--TR06} 패킷에 대한 IRB 승인 인간 평가자 평가;
+(ii)~오픈 웨이트 모델과 비Anthropic 프런티어 모델을 아우르는 증명된 다중 벤더 직접 API 재현으로, 이는 180단위 다중 제공자 프로토콜의 동결을 해제할 것이다;
+(iii)~결정론적 제안--커밋 가드를 연속 공간 물리 제약으로 확장하고, 적대적 레드팀 이탈 벤치마크를 함께 구축하는 것.

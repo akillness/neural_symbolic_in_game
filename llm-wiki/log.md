@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-04 | IEEE Access manuscript and evidence release
+- [[wiki/reports/2026-12-04-ieee-access-evidence-release]]: Linked the full manuscripts and venue copies, editable evidence map, source packages, and SHA-256 manifest.
+
 ## 2026-11-22 | Final Publication-Acceptance Venue Review & Unified Overleaf Sync (6 GREEN Uploaded, `neurips-db` YELLOW Held)
 - [[wiki/reports/2026-11-22-final-venue-review-and-overleaf-sync]]: Completed final publication-acceptance audit and bilingual revision pass across all 6 GREEN venues (`aiide`, `ieee-cog`, `fdg`, `aamas`, `elsevier-kbs-ec`, `ieee-tog`) under `paper/latex/venues/` while preserving `neurips-db` at `YELLOW_TECHNICAL_READY_HUMAN_GOLD_OPEN` (held out of Overleaf upload):
   - **Factual/Bilingual Fixes**: Fixed `aiide`/`ieee-cog` `0/129` abstract wording, `70` turns vs `71` violation codes (`69/71` `NPC_KNOWLEDGE_VIOLATION`), AAAI `\small` caption-below vs IEEE `\footnotesize` caption-above formatting, Audit B `88` split (`16+36+36`); fixed `fdg` P4 McNemar attribution (`p=0.000488` vs `0/12`, `p=0.00195` vs `2/12`), `10` Hydrogen + `2` Flash breakdown, `702,293` tok / `1,147.9 s` across `25` blocked proposals, $K=2$ vs $K=1$ disclosure, city `TBA`; fixed `aamas` P15 `40` state-dependent rejections (`18` `rho_k2` + `22` `hybrid`, `0` $\rho$-repairs), `P15--P17` Anthropic caveat, `60 attested factorial episodes`, Table 3 6-col spec; fixed KBS/ToG Z3 $\mu Z$ Fixedpoint & RDFLib `owlrl` formalizations, P19B `5,000`-tick accounting (`3,750` commits [`2,500` clean + `1,250` $\rho$] + `1,250` blocked, `1,875` leak-bearing intercepted), KBS Highlights `<=67/85` chars & blinded backmatter, ToG OWL 2 RL `165/165` pre-timeout dagger note, and dedicated `_shared/sec_conclusion_phase6*.tex`.

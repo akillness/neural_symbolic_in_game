@@ -1,0 +1,93 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage{bm}
+
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+\graphicspath{{./}{./figures/}{../../figures/}}
+\newcommand{\system}{TRACE-RPG}
+\setlength{\extrarowheight}{0.8pt}
+\emergencystretch=1.8em
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.0000000}
+
+\title{TRACE-RPG: Verifiable Proposal-to-Commit Boundaries, Multi-Hop Epistemic Closure, and Deterministic Engine Verification for Neuro-Symbolic Interactive Games}
+
+\author{\uppercase{Jangyoung Jeong}\authorrefmark{1}, \uppercase{Beom-Joo Seo}\authorrefmark{1}, \uppercase{Jongin Choi}\authorrefmark{2}, and \uppercase{Shinjin Kang}\authorrefmark{1}}
+\address[1]{School of Games, Hongik University, Sejong 30016, Republic of Korea}
+\address[2]{Department of Digital Media, Seoul Women's University, Seoul 01797, Republic of Korea}
+\tfootnote{This work received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.}
+
+\markboth
+{Jeong et al.: TRACE-RPG: Verifiable Proposal-to-Commit Boundaries for Neuro-Symbolic Interactive Games}
+{Jeong et al.: TRACE-RPG: Verifiable Proposal-to-Commit Boundaries for Neuro-Symbolic Interactive Games}
+
+\corresp{Corresponding author: Shinjin Kang (e-mail: directx@hongik.ac.kr).}
+
+\begin{abstract}
+Consider a player who asks a non-player character about the same secret before and after a quest milestone. The character knows the answer both times, but the game permits disclosure only after the milestone. Checking the format of the proposed action cannot distinguish these cases. We present TRACE-RPG, a neuro-symbolic runtime for role-playing games that separates action proposals from the authority to change game state. A large language model proposes actions such as revealing a fact or using an item. A deterministic verifier checks each proposal against the current state and game rules. For disclosures, it follows chains of role inheritance and fact derivation to identify restrictions that a direct lookup would miss. We compared validation strategies on the same 416 action proposals in a deterministic test. Schema validation alone allowed 260 rule-violating actions to change the game state. With the verifier, none did, and every valid proposal still passed. This result concerns declared actions: a character can still reveal a secret in dialogue without declaring it in the proposed action. In a separate experiment, we replayed recorded turns in Godot without querying the model again to check whether the engine reproduced the original outcomes.
+\end{abstract}
+
+\begin{keywords}
+Answer set programming, deterministic replay, epistemic disclosure, formal verification, game artificial intelligence, interactive narrative, large language models, neuro-symbolic systems.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\input{sections/en/sec_01_intro_related}
+\input{sections/en/sec_02_method_formal}
+\input{sections/en/sec_03_eval_det_kr}
+\input{sections/en/sec_04_eval_live_engine_escape}
+\input{sections/en/sec_05_discussion_conclusion}
+
+\section*{Acknowledgment}
+The authors thank the maintainers of the open-source Godot Engine, Clingo, Z3, RDFLib, and OWLRL projects whose deterministic verification tooling enabled cross-solver and engine-level validation. \textbf{Disclosure of Artificial Intelligence Usage:} Large language models (specifically Anthropic Claude~5.5 Haiku, Sonnet, and Opus via direct HTTPS API, and cross-family CLI baselines GPT-OSS~120B and Gemini~4~Hydrogen/3.8~Flash) were evaluated strictly as untrusted experimental action proposers and Stage-2 text screeners under the verification protocols documented in Sections~\ref{sec:method}--\ref{sec:eval_live}. Automated language-editing and LaTeX formatting assistance was used during manuscript preparation; all formal definitions, proofs, experimental protocols, verification scripts, and scientific claims were authored, verified against raw trace hashes, and approved by the human authors. \textbf{Competing Interests:} The authors declare no competing financial or non-financial interests. \textbf{Data and Code Availability:} All deterministic verification harnesses, five-world ontology fixtures, Godot~4.7.1 soak scripts, anonymized trace schemas, \texttt{DATASHEET\_v6.md}, and the Croissant~1.0~v6 metadata manifest (30/30 SHA-256 checksums) are packaged in the companion research artifact repository; human-rater evaluation packets (\texttt{TR01--TR06}) remain quarantined at $N{=}0$ pending institutional review and human participant collection.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../../references,../_shared/venue_extra}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo_jeong.jpg}}]{Jangyoung Jeong}
+received the B.S. and M.S. degrees in game engineering from Hongik University, Republic of Korea, in 2014 and 2016, respectively, and is currently pursuing the Ph.D. degree with the School of Games, Hongik University, Sejong, Republic of Korea (e-mail: akillness38@gmail.com; ORCID: \mbox{0009-0005-8700-282X}). From 2016 to 2018, he was with Com2uS, and from 2018 to 2024, he was with NCSOFT, working on game artificial intelligence, automated difficulty evaluation, procedural content generation, and digital human pipelines. In 2025, he was an AI Manager in SmartHome Tech at SK Intelix, working on smart-home AI governance and vision/speech/LLM pipelines, and from 2025 to 2026, he was an AI Product Developer at Supercent, building enterprise RAG platforms and agentic AI workflows for game development. His research interests include neuro-symbolic game artificial intelligence, formal runtime verification for interactive narratives, ontology-grounded non-player character systems, and deterministic game-engine testing. He is the lead architect of the TRACE-RPG verification framework and its Godot~4.7.1 deterministic replay harness.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo_seo.jpg}}]{Beom-Joo Seo}
+received the B.S. and M.S. degrees in computer engineering from Seoul National University, Seoul, Republic of Korea, in 1994 and 1996, respectively, and the Ph.D. degree in computer science from the University of Southern California, Los Angeles, CA, USA, in 2008. He was formerly a Senior Research Fellow with the School of Computing, National University of Singapore, Singapore. He is currently a Professor with the School of Games, Hongik University, Sejong, Republic of Korea (e-mail: bseo@hongik.ac.kr; ORCID: \mbox{0000-0003-1398-8516}), where he directs the Mobile and Media Research Laboratory (mmlab). His major field is computer engineering, and his research interests include computer programming, modern programming methodologies, multimedia systems, and mobile/wearable game middleware.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo_choi.jpg}}]{Jongin Choi}
+received the B.S. and M.S. degrees and the Ph.D. degree in computer science from Korea University, Seoul, Republic of Korea, in 2016. He previously worked as a Lead Client Programmer at Nexon Korea and as a Lead Animation Programmer on a AAA online game project at NCSOFT, Republic of Korea, and served as a Professor in Game Contents at Youngsan University. He is currently an Associate Professor with the Department of Digital Media, Seoul Women's University, Seoul, Republic of Korea (e-mail: funtech@swu.ac.kr; ORCID: \mbox{0000-0001-5273-6421}). His research interests include the metaverse, game technology, computer graphics, virtual reality, and digital therapeutics.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo_kang.jpg}}]{Shinjin Kang}
+received the B.S. degree in life sciences and the M.S. and Ph.D. degrees in computer science from Korea University, Seoul, Republic of Korea, in 2001, 2003, and 2011, respectively. From 2003 to 2006, he was with Sony Computer Entertainment Korea, and from 2006 to 2008, he was with NCSoft. He was a Visiting Professor with Michigan State University from 2017 to 2018. Since 2008, he has been a Professor with the School of Games, Hongik University, Sejong, Republic of Korea (e-mail: directx@hongik.ac.kr; ORCID: \mbox{0000-0002-3839-5947}), where he directs the Evolutionary Game Lab (EGLAB) and has served as Chair of the Game Software Major (2013--2017) and Head of the School of Games (2020--2022). His major fields are computer graphics and artificial intelligence, and his research interests include affective computing, machine learning, procedural content generation, and indie game development. He serves as the corresponding author for this work.
+\end{IEEEbiography}
+
+\EOD
+
+\end{document}

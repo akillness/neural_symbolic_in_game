@@ -66,6 +66,15 @@ Study: `prospective-pilot-20261103`. Status: **NOT_RUN/BLOCKED**; conclusion: `N
 [![2026-11-11 리뷰·개정 PDF에서 렌더한 한국어 원고 17쪽 전체 contact sheet](neuro-symbolic-interactive-game-research-2026/docs/readme/review-20261111/paper-ko-pages.png)](neuro-symbolic-interactive-game-research-2026/paper/latex/ko/main.pdf)
 
 이 contact sheet는 2026-11-11 리뷰 당시의 과거 스냅샷이며 현재 원고의 미리보기가 아니다. 이미지를 누르면 현재 한국어 PDF가 열린다.
+### IEEE Access 투고용 저자 원고 및 배포본
+
+이 문서는 IEEE Access 형식에 맞춰 정리한 **저자 원고(author manuscript)**이며, IEEE 게재 승인이나 출판을 뜻하지 않는다. 별도의 전체 작업 초안(`paper/latex/{en,ko}/main.tex`)과 구분해 유지한다.
+
+- **IEEE Access 투고용 원고 소스 및 컴파일 PDF:** [EN `main.tex`](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/ieee-access/main.tex) · [EN `main.pdf`](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/ieee-access/main.pdf) · [KO `main_ko.tex`](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/ieee-access/main_ko.tex) · [KO `main_ko.pdf`](neuro-symbolic-interactive-game-research-2026/paper/latex/venues/ieee-access/main_ko.pdf)
+- **별도 전체 작업 초안 원고:** [EN `main.tex`](neuro-symbolic-interactive-game-research-2026/paper/latex/en/main.tex) ([EN `main.pdf`](neuro-symbolic-interactive-game-research-2026/paper/latex/en/main.pdf)) · [KO `main.tex`](neuro-symbolic-interactive-game-research-2026/paper/latex/ko/main.tex) ([KO `main.pdf`](neuro-symbolic-interactive-game-research-2026/paper/latex/ko/main.pdf))
+- **근거 다이어그램 및 리뷰:** [편집용 다이어그램 (`.drawio`)](neuro-symbolic-interactive-game-research-2026/docs/figures/evidence-tables-anatomy.drawio) · [미리보기 (`.svg`)](neuro-symbolic-interactive-game-research-2026/docs/figures/evidence-tables-anatomy.svg) · [근거 리뷰 (KO)](neuro-symbolic-interactive-game-research-2026/docs/reviews/ieee-access-research-direction-and-evidence.ko.md)
+- **1차 근거:** [E1 집계](neuro-symbolic-interactive-game-research-2026/research/academic-pipeline/gemini-review-20261113/results-v2/summary.json) · [P1](neuro-symbolic-interactive-game-research-2026/research/green-supplements/phase2_multihop_5world_results.json) · [P2](neuro-symbolic-interactive-game-research-2026/research/green-supplements/phase2_multiagent_epistemic_results.json) · [P16B](neuro-symbolic-interactive-game-research-2026/research/green-supplements/phase5_attested_claude_api_prospective_results.json) · [P20](neuro-symbolic-interactive-game-research-2026/research/green-supplements/phase6_large_bilingual_escape_results.json)
+- **영·한 PDF 및 저자 소스 ZIP:** [GitHub Release `ieee-access-evidence-2026-12-04`](https://github.com/akillness/neural_symbolic_in_game/releases/tag/ieee-access-evidence-2026-12-04) · [로컬 배포 디렉터리](neuro-symbolic-interactive-game-research-2026/_workspace/current/qa/releases/2026-12-03-ieee-access-overleaf/) (`TRACE-RPG-IEEE-Access-{EN,KO}.{pdf,zip}`, `SHA256SUMS`). PDF는 단독 열람 가능하며, 한영 **소스 ZIP**은 저자 TeX·절·참고문헌·그림·사진만 포함한다(IEEE Access 템플릿 및 서드파티 상용 폰트 프로그램 제외). 빈 프로젝트에서 단독 컴파일되지 않으므로 공식 IEEE Access LaTeX 템플릿 위에 압축 해제(또는 지원 파일 설치) 후 빌드해야 한다.
 
 ## 근거
 

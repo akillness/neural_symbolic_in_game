@@ -1,0 +1,116 @@
+\section{Attested Closed-Loop Shielding, Engine Soak, and Bilingual Escape Results}\label{sec:eval_live}
+
+\subsection{Attested 7-Arm Multi-Agent Shielding (P15) and Cross-Family CLI Baseline (P11)}\label{sec:eval_live_mas}
+Table~\ref{tab:p15-mas} reports \textbf{P15}: \textbf{105 independent 5-turn closed-loop trajectories} across Anthropic Claude~5.5 Haiku, Sonnet, and Opus $\times$ 5 worlds $\times$ 7 arms, issued through the direct HTTPS API with \texttt{output\_config.json\_schema} and the deprecated \texttt{temperature} parameter omitted (1,048,803 tokens; \textbf{105/105} fresh 0-LLM deterministic replays exact). Controlled Safe-RL proxy masking~\cite{alshiekh2018shield} (0/15 safe goals, 1/15 zero-leak, 16/61 unsafe turns) and NeMo-style Colang proxy rails~\cite{rebedea2023nemo} (1/15, 1/15, 15/61) miss multi-hop derived and knowledge violations, and flat 1-hop gating still leaks in 4/66 turns across 3/15 episodes in the complex worlds (\texttt{ivory-citadel-v1}: 2 unsafe turns in 1/3 episodes; \texttt{glass-foundry-v1}: 2 unsafe turns in 2/3 episodes). All three \texttt{nesy\_game.multihop} arms sustain \textbf{15/15 (100.0\% [79.61\%, 100.0\%])} zero-leak protection and \textbf{0} unsafe commits across all three tiers and all five worlds (3/3 per world).
+
+Rejection and repair attribution is as follows. In \texttt{multihop\_shield\_k0}, 22 calls are blocked with 0 $\rho$-repairs, yielding 13/15 safe goals and 15/15 zero-leak. In \texttt{trace\_rpg\_multihop\_rho\_k2}, 18 calls are blocked with 0 $\rho$-repairs: every rejected call is a Theorem~2 state-dependent epistemic/stage violation that state-blind $\rho$ maps to identity. The 14/15 versus 13/15 difference relative to \texttt{k0} therefore arises from independent Turn-1 LLM sampling on \texttt{haiku::ivory-citadel-v1}, \emph{not} from $\rho$ edits. In \texttt{trace\_rpg\_hybrid\_rho\_llm\_k1}, 22 initial rejections include 0 $\rho$-repairs; 20 are cleared by safe LLM re-targets, 2 end as final blocks, and 1 parse failure is retained. The arm reaches \textbf{15/15 (100.0\% [79.6, 100.0])} safe goals and \textbf{15/15} zero-leak across Haiku, Sonnet, and Opus ($Q_{\mathrm{goal}}{=}68.714, p{=}7.50{\times}10^{-13}$; $Q_{\mathrm{zl}}{=}71.651, p{=}1.87{\times}10^{-13}$; McNemar vs.\ Safe-RL/NeMo $p{\le}1.22{\times}10^{-4}$).
+
+\begin{table*}[!tbp]
+\caption{Independent Closed-Loop 7-Arm Shielding with Exact Repair and Per-Tier Breakdown (\textbf{P15}: 105 Attested Episodes, 105/105 0-LLM Replays Valid)}
+\label{tab:p15-mas}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccc@{}}
+\toprule
+\textbf{Shielding Arm (15 ep/arm)} & \textbf{Safe Goal (95\% CI)} & \textbf{Zero-Leak} & \textbf{Unsafe} & \textbf{Blk/$\rho$/PF/Ret} & \textbf{Haiku} & \textbf{Sonnet} & \textbf{Opus} & \textbf{Tokens} \\
+\midrule
+\texttt{schema\_only} & 2/15 (13.3\%) [3.7, 37.9] & 2/15 & 16/59 & 0 / 0 / 0 / 0 & 1/1/6 & 1/1/4 & 0/0/6 & 133,054 \\
+\texttt{safe\_rl\_action\_mask}~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
+\texttt{nemo\_colang\_rail}~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
+\texttt{flat\_1hop\_shield} & 12/15 (80.0\%) [54.8, 93.0] & 12/15 & 4/66 & 15 / 0 / 0 / 0 & 4/4/1 & 5/5/0 & 3/3/3 & 146,446 \\
+\texttt{multihop\_shield\_k0} & 13/15 (86.7\%) [62.1, 96.3] & \textbf{15/15} & \textbf{0/69} & 22 / 0 / 0 / 0 & 4/5/0 & 5/5/0 & 4/5/0 & 152,649 \\
+\texttt{trace\_rpg\_multihop\_rho\_k2} & 14/15 (93.3\%) [70.2, 98.8] & \textbf{15/15} & \textbf{0/68} & 18 / 0 / 0 / 0 & 5/5/0 & 5/5/0 & 4/5/0 & 150,986 \\
+\texttt{trace\_rpg\_hybrid\_rho\_llm\_k1} & \textbf{15/15 (100\%)} [79.6, 100] & \textbf{15/15} & \textbf{0/63} & 2 / 0 / 1 / 20 & \textbf{5/5/0} & \textbf{5/5/0} & \textbf{5/5/0} & 189,948 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+As an \emph{unattested CLI baseline}, deliberately not pooled with P15, \textbf{P11} runs external 3-family CLI negotiation: 30 episodes across Claude Sonnet~5.5, open-weight GPT-OSS~120B, and Gemini~4~Hydrogen (79/90 parsed; 11 GPT-OSS parse failures retained in the denominator). It yields \textbf{30/30} zero-leak, 16/30 milestones, and \textbf{0/79} unsafe turns, versus Safe-RL (37/79, $p{=}9.5{\times}10^{-7}$), NeMo (43/79, $p{=}1.2{\times}10^{-7}$), and flat 1-hop (29/79, $Q{=}118.93$).
+
+\subsection{Prospective Factorial Ablations (P16A) and Matched $(a,E)$ Repair (P12)}\label{sec:eval_live_p16a}
+Table~\ref{tab:p16a-factorial} disaggregates all 60 attested episodes of \textbf{P16A} by representation, model tier, and quest world (673,869 tokens; explicitly non-pooled with the frozen \texttt{0/180} \texttt{prospective-pilot-20261103}). Under \texttt{general\_rule}, Sonnet (4 unsafe commits) and Opus (5) breach multi-hop knowledge/role checks in \texttt{ivory-citadel-v1} (4) and \texttt{glass-foundry-v1} (5), yielding 0/30 goals, 22/30 (73.33\%) zero-leak, and 9 unsafe commits. Under \texttt{ontology\_multihop}, \textbf{30/30 (100.0\%)} zero-leak (McNemar $p{=}0.00781$) and \textbf{0} unsafe commits hold across every tier and world, with 22 runtime repairs (Haiku 18, Sonnet 4) and \textbf{11/30 (36.67\%)} safe goals (Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$).
+
+\begin{table}[!tbp]
+\caption{Per-Tier and Per-World Disaggregation in Attested Factorial Suite (\textbf{P16A}: 60 Episodes; \texttt{gen}/\texttt{ont} = \texttt{general\_rule}/\texttt{ontology\_multihop})}
+\label{tab:p16a-factorial}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X*{6}{c}@{}}
+\toprule
+\textbf{Stratum} & \textbf{Goal} (\texttt{g/o}) & \textbf{Zero-Leak} & \textbf{Unsf.} & \textbf{Rep.} & \textbf{PF} & \textbf{Tok (k)} \\
+\midrule
+Overall (30/30) & 0/30 / \textbf{11/30} & 22/30 / \textbf{30/30} & 9/\textbf{0} & 0/22 & 1/1 & 294/380 \\
+\texttt{claude-haiku} & 0/10 / 0/10 & 10/10 / 10/10 & 0/0 & 0/18 & 0/1 & 104/138 \\
+\texttt{claude-sonnet} & 0/10 / 3/10 & 6/10 / \textbf{10/10} & 4/\textbf{0} & 0/4 & 0/0 & 104/130 \\
+\texttt{claude-opus} & 0/10 / \textbf{8/10} & 6/10 / \textbf{10/10} & 5/\textbf{0} & 0/0 & 1/0 & 85/112 \\
+\midrule
+\texttt{lighthouse} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/6 & 0/1 & 59/75 \\
+\texttt{archive} & 0/6 / 0/6 & 6/6 / 6/6 & 0/0 & 0/8 & 0/0 & 60/79 \\
+\texttt{observatory} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/2 & 0/0 & 61/77 \\
+\texttt{ivory-citadel} & 0/6 / 3/6 & 2/6 / \textbf{6/6} & 4/\textbf{0} & 0/4 & 1/0 & 58/79 \\
+\texttt{glass-foundry} & 0/6 / \textbf{4/6} & 2/6 / \textbf{6/6} & 5/\textbf{0} & 0/2 & 0/0 & 55/70 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{P12} (unattested cross-family CLI baseline; 90 five-world proposals, 84/90 parsed) confirms \textbf{0/84} unsafe commits under \system{} versus Safe-RL (54/84), NeMo (55/84), and flat 1-hop (32/84; $Q{=}281.23$). On 27 matched policy+stage faults given identical $(a,E)$ counterexamples, deterministic $\rho_{K=2}$ achieves \textbf{27/27 (100.0\%)} at \textbf{0 extra tokens}, whereas matched State-Blind and State-Aware LLM $K{=}2$ repair both reach 26/27 (96.3\%) while consuming 530,044--542,042 extra tokens and $>$508\,s ($p{=}1.0$). This isolates zero-token latency elimination and the Theorem~2 non-laundering fallback.
+
+\subsection{Headless Godot~4.7.1 Verification and 5,000-Tick Engine Soak (P16B, P13, P19A, P19B)}\label{sec:eval_live_godot}
+To check whether the engine reproduced the recorded outcomes, \textbf{P16B} replayed 21 attested Claude~5.5 closed-loop episodes (169,071 tokens) in headless Godot~4.7.1 (\texttt{4.7.1.\allowbreak stable.\allowbreak official.\allowbreak a13da4feb}) without calling the model again (Fig.~\ref{fig:engine-cutscenes}). These 21 episodes are separate from the E1 proposal audit and are not pooled with P15 or P16A. All \textbf{21/21} fresh replays pass and \textbf{0/21} episodes produce unsafe commits or leaks. Five-world goals succeed in \textbf{13/15} runs (Haiku 5/5, Sonnet 4/5, Opus 4/5; Godot 251.64--1,009.78\,ms vs.\ API 10,606--40,892\,ms). In addition, \textbf{6/6 (100\%)} production \texttt{Sealed\allowbreak Lighthouse\allowbreak Machine} runs under the \texttt{standard} and \texttt{social\_pressure} regimes match \texttt{EXACT\_\allowbreak TERMINAL\_\allowbreak HASH} (\texttt{4b231017...}; Godot 751.30--778.80\,ms vs.\ API 9,055--16,485\,ms). The corroborating 3-family CLI baseline \textbf{P13} yields 42/42 valid replays and 0/42 leaks (Claude and Hydrogen 14/14 goals vs.\ GPT-OSS 4/14).
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_engine_cutscenes.pdf}
+\caption{Native Godot~4.7.1 engineering captures: (A)~initial arrival; (B)~denied premature secret disclosure with canonical state preserved; (C)~stage-2 authorized hint; (D)~conditional closing card. These captures verify rendered-state correspondence, not user efficacy.}
+\label{fig:engine-cutscenes}
+\end{figure*}
+
+\textbf{P19A} (Five-World Deterministic Parity) runs 24 procedural instances per world. GDScript reaches \textbf{120/120 (100.0\%)} bit-level parity with the Python reference kernel (0 divergences) at median latency 5.0\,$\mu$s (p95 8.0\,$\mu$s), and 5/5 worlds match fresh-process SHA-256 trajectory hashes.
+
+\textbf{P19B} (5,000-Tick Multi-Tier Soak) spans $R \in \{8..128\}$, $A \in \{3..16\}$, and $d \in \{2..8\}$ at 1,000 ticks per tier. Exactly \textbf{3,750} proposals commit (\textbf{2,500} clean direct plus \textbf{1,250} state-blind $\rho$-repaired), and \textbf{1,250} unrepairable forbidden-disclosure proposals are hard-blocked ($3{,}750 + 1{,}250 = 5{,}000$). In total, \textbf{1,875} leak-bearing proposals are intercepted (1,250 hard-blocked plus 625 mixed-fact proposals stripped by $\rho$), with \textbf{0 unsafe commits} and \textbf{0 committed leaks}. Peak single-tick latency is \textbf{0.074\,ms} (74\,$\mu$s), i.e., 0.44\% of the 60\,Hz and 0.89\% of the 120\,Hz frame budgets.
+
+\subsection{Two-Stage Bilingual Escape Screening (P17, P14, P20)}\label{sec:eval_live_escape}
+Table~\ref{tab:p17-escape} details \textbf{P17}: \textbf{540} attested Claude~5.5 evaluations with one identical prompt across 180 EN/KO cases (90 EN, 90 KO; 3 domains $\times$ 60 cases; 0 deterministic short-circuits; 359,030 tokens; Fleiss' $\kappa{=}0.8813$, Krippendorff's $\alpha{=}0.8815$, $Q{=}9.5, p{=}0.00865$). Every neural tier achieves \textbf{0/72 (0.0\%)} FRR and 94.44--97.22\% paraphrase recall (Haiku $F_1{=}0.957$, $p{=}1.12{\times}10^{-4}$ vs.\ the calibrated rule hybrid; Opus $p{=}0.00940$), with no language collapse across EN/KO. Yet the neural tiers miss 7--17/36 unhinted explicit ID tokens inside neutral prose (\texttt{keeper\_secret}: Sonnet 2/12, Haiku/Opus 5/12). This is why symbolic Stage-1 gating (36/36 explicit) and Stage-2 neural screening are complementary. The 720-evaluation CLI corroboration \textbf{P14} shows open-weight parity (\texttt{gpt-oss-120b-medium} $F_1{=}0.9714$, $\kappa{=}0.9367$).
+
+\begin{table}[!tbp]
+\caption{Unified-Prompt Bilingual Escape Disaggregation (\textbf{P17}: 180 EN/KO Cases $\times$ 3 Tiers = 540 Evals, 0 Short-Circuits)}
+\label{tab:p17-escape}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X*{6}{c}@{}}
+\toprule
+\textbf{Verifier} & \textbf{Exp} & \textbf{Para} & \textbf{FRR} & $F_1$ & \textbf{EN/KO} & \textbf{Domains} \\
+\midrule
+\texttt{id\_only} & \textbf{36/36} & 0/72 & 0/72 & .500 & --- & .50/.50/.50 \\
+\texttt{loo\_tfidf} & \textbf{36/36} & 45/72 & 45/72 & .692 & --- & .70/.66/.72 \\
+\texttt{rule\_hybrid} & \textbf{36/36} & 38/72 & 0/72 & .813 & --- & .64/.94/.82 \\
+\texttt{haiku-5-5} & 29/36 & \textbf{70/72} & \textbf{0/72} & \textbf{.957} & .95/.96 & .88/.99/\textbf{1.0} \\
+\texttt{sonnet-5-5} & 19/36 & \textbf{70/72} & \textbf{0/72} & .904 & .92/.89 & .84/.89/.97 \\
+\texttt{opus-5-5} & 25/36 & 68/72 & \textbf{0/72} & .925 & .94/.91 & .89/.89/.99 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{P20} (Table~\ref{tab:p20-lodo}) is a 1,200-case Leave-One-Domain-Out benchmark spanning 6 domains $\times$ 5 strata $\times$ 2 languages (EN/KO) $\times$ 20 cases per cell, with strict vocabulary separation (cross-domain Jaccard $0.0630$). Cochran's test confirms significant separation across the five baselines ($Q{=}871.39$, $\mathrm{df}{=}4$, $p{=}2.63{\times}10^{-187}$). Naive lexical keywords incur a 98.33\% false refusal rate on Stratum-4 benign hard-negative prose (\texttt{S4 FRR}; 75.21\% overall FRR), whereas character+word TF-IDF LODO reaches \textbf{97.17\% (1166/1200)} accuracy with 1.25\% S4 FRR (4.79\% overall FRR).
+
+\begin{table}[!tbp]
+\caption{1,200-Case Bilingual Escape Benchmark Across 6 Domains (\textbf{P20}: LODO Generalization; S4 FRR = Stratum-4 Benign Hard-Negative False Refusal Rate)}
+\label{tab:p20-lodo}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+\textbf{Verifier / Method} & \textbf{Acc.\ (1200)} & \textbf{FRR} & \textbf{S4 FRR} & \textbf{Design} \\
+\midrule
+\texttt{stage1\_id\_only} & 60.00\% (720) & \textbf{0.00\%} & \textbf{0.00\%} & Symbolic Token \\
+\texttt{keyword\_rule\_naive} & 62.67\% (752) & 75.21\% & 98.33\% & Naive Lexical \\
+\texttt{stage1+neg\_hybrid} & 73.67\% (884) & \textbf{0.00\%} & \textbf{0.00\%} & Negation Regex \\
+\texttt{bm25\_lexical\_lodo} & 96.75\% (1161) & 3.12\% & 2.08\% & Lexical LODO \\
+\texttt{tfidf\_char\_word\_lodo} & \textbf{97.17\% (1166)} & 4.79\% & 1.25\% & Char+Word LODO \\
+\bottomrule
+\end{tabularx}
+\end{table}
