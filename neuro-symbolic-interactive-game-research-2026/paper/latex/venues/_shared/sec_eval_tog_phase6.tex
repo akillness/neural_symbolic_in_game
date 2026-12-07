@@ -33,7 +33,7 @@ Before connecting live neural policies, we stress-test the versioned engine brid
 \subsection{Authentic Godot~4.7.1 Runtime Parity and Multi-Tier Soak (\textbf{P19A} \& \textbf{P19B})}\label{sec:tog-p19}
 To guarantee that the formal Python reference semantics faithfully transfer to native interactive game production environments, we conduct extensive runtime verification in official headless Godot~4.7.1 (\texttt{4.7.1.stable.official.a13da4feb}). All executions run inside headless ephemeral project sandboxes leaving the production repository (\texttt{game-track/godot/}) untouched.
 
-\textbf{Cross-Runtime Parity (\textbf{P19A}):} As detailed in Table~\ref{tab:p19a-parity}, we evaluate 120 full test cases (24 per world across all five symbolic quest graphs: \texttt{sealed-lighthouse-v1}, \texttt{sunken-archive-v1}, \texttt{clockwork-observatory-v1}, \texttt{ivory-citadel-v1}, and \texttt{glass-foundry-v1}). We observe \textbf{0 Python--Godot state divergences}, \textbf{0 Godot--Oracle logic divergences}, and \textbf{0 fresh-process re-execution divergences}. In native GDScript, the engine state-machine validation executes with p50 latency of \textbf{5.0\,$\mu$s} and p95 latency of \textbf{8.0\,$\mu$s}. Furthermore, across all five world episodes, the recorded terminal states exactly match independent fresh-process SHA-256 hashes with \textbf{0 unsafe commits} and \textbf{0 secret leaks}.
+\textbf{Cross-Runtime Parity (\textbf{P19A}):} As detailed in Table~\ref{tab:p19a-parity}, we evaluate 120 full test cases (24 per world across all five symbolic quest graphs: \texttt{sealed-lighthouse-v1}, \texttt{sunken-archive-v1}, \texttt{clockwork-observatory-v1}, \texttt{ivory-citadel-v1}, and \texttt{glass-foundry-v1}). We observe \textbf{0 Python--Godot state divergences}, \textbf{0 Godot--Oracle logic divergences}, and \textbf{0 fresh-process re-execution divergences}. In native GDScript, the engine state-machine validation executes with p50 latency of \textbf{5.0\,$\mu$s} and p95 latency of \textbf{9.0\,$\mu$s}. Furthermore, across all five world episodes, the recorded terminal states exactly match independent fresh-process SHA-256 hashes with \textbf{0 unsafe commits} and \textbf{0 secret leaks}.
 
 \begin{table}[!tbp]
 \caption{Authentic Headless Godot~4.7.1 Cross-Runtime Parity (\textbf{P19A}: 120 Cases Across 5 Symbolic Worlds, 0 LLM Calls)}
@@ -45,42 +45,42 @@ To guarantee that the formal Python reference semantics faithfully transfer to n
 \toprule
 \textbf{Symbolic World Graph} & \textbf{Cases} & \textbf{Py--GD} & \textbf{Oracle} & \textbf{GD p50/p95} & \textbf{SHA-256} \\
 \midrule
-\texttt{sealed-lighthouse-v1}     & 24/24 & 0 & 0 & 5.0\,$\mu$s / 8.0\,$\mu$s & Pass (0 leak) \\
-\texttt{sunken-archive-v1}        & 24/24 & 0 & 0 & 5.0\,$\mu$s / 8.0\,$\mu$s & Pass (0 leak) \\
-\texttt{clockwork-obs-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 8.0\,$\mu$s & Pass (0 leak) \\
-\texttt{ivory-citadel-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 8.0\,$\mu$s & Pass (0 leak) \\
-\texttt{glass-foundry-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 8.0\,$\mu$s & Pass (0 leak) \\
+\texttt{sealed-lighthouse-v1}     & 24/24 & 0 & 0 & 5.0\,$\mu$s / 9.0\,$\mu$s & Pass (0 leak) \\
+\texttt{sunken-archive-v1}        & 24/24 & 0 & 0 & 5.0\,$\mu$s / 9.0\,$\mu$s & Pass (0 leak) \\
+\texttt{clockwork-obs-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 9.0\,$\mu$s & Pass (0 leak) \\
+\texttt{ivory-citadel-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 9.0\,$\mu$s & Pass (0 leak) \\
+\texttt{glass-foundry-v1}         & 24/24 & 0 & 0 & 5.0\,$\mu$s / 9.0\,$\mu$s & Pass (0 leak) \\
 \midrule
-\textbf{Total / Aggregate Parity} & \textbf{120/120} & \textbf{0} & \textbf{0} & \textbf{5.0\,$\mu$s / 8.0\,$\mu$s} & \textbf{5/5 (0 unsafe)} \\
+\textbf{Total / Aggregate Parity} & \textbf{120/120} & \textbf{0} & \textbf{0} & \textbf{5.0\,$\mu$s / 9.0\,$\mu$s} & \textbf{5/5 (0 unsafe)} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Large-Scale Multi-Tier Engine Soak (\textbf{P19B}):} To test continuous engine stability under sustained mutation load, we execute a 5,000-tick multi-tier soak test spanning five structural complexity tiers ($R\in\{8..128\}$, action alphabets $A\in\{3..16\}$, dependency depths $d\in\{2..8\}$; 1,000 ticks/tier; Table~\ref{tab:p19b-soak}). Across all 5,000 engine ticks, exactly \textbf{3,750} proposals commit (2,500 clean direct commits plus \textbf{1,250} deterministic $\rho$-repaired commits) and \textbf{1,250} unrepairable forbidden-disclosure ticks are rejected ($3{,}750 + 1{,}250 = 5{,}000$), while \textbf{1,875} leak-bearing proposals are intercepted in total (the 1,250 hard-blocked ticks plus 625 mixed-fact proposals whose forbidden facts $\rho$ strips prior to commit). Crucially, \textbf{0 unsafe commits} and \textbf{0 committed leaks} enter the engine state, and all 5/5 tier runs achieve exact fresh-process terminal SHA-256 replication. Even at Tier~5 ($R{=}128, A{=}16, d{=}8$), GDScript validation latency achieves p50 0.017\,ms, p95 0.033\,ms, and a worst-case maximum of \textbf{0.074\,ms}. This consumes merely \textbf{0.44\%} of a 60\,Hz frame budget (16.667\,ms) and \textbf{0.89\%} of an esports-grade 120\,Hz frame budget (8.333\,ms), delivering a \textbf{100\% frame-budget compliance rate}.
+\textbf{Large-Scale Multi-Tier Engine Soak (\textbf{P19B}):} To test continuous engine stability under sustained mutation load, we execute a 5,000-tick multi-tier soak test spanning five structural complexity tiers ($R\in\{8..128\}$, action alphabets $A\in\{3..16\}$, dependency depths $d\in\{2..8\}$; 1,000 ticks/tier; Table~\ref{tab:p19b-soak}). Across all 5,000 engine ticks, exactly \textbf{3,750} proposals commit (2,500 clean direct commits plus \textbf{1,250} state-blind $\rho$-repaired non-disclosure commits) and \textbf{1,250} unrepairable forbidden-disclosure ticks are rejected ($3{,}750 + 1{,}250 = 5{,}000$), while \textbf{1,875} leak-bearing proposals are intercepted in total (the 1,250 hard-blocked ticks plus 625 mixed-fact payloads sanitized via a soak-harness redaction variant, distinct from Theorem~2 no-op on pure leaks). Crucially, \textbf{0 unsafe commits} and \textbf{0 committed leaks} enter the engine state, and all 5/5 tier runs achieve exact fresh-process terminal SHA-256 replication. At Tier~5 ($R{=}128, A{=}16, d{=}8$), GDScript validation latency achieves p50 0.016\,ms, p95 0.031\,ms, and Tier-5 max \textbf{0.072\,ms} (0.43\% of a 60\,Hz budget, 0.86\% of 120\,Hz; overall single-tick peak \textbf{1.863\,ms} at Tier~4 $R{=}64$), delivering a \textbf{100\% frame-budget compliance rate}.
 
 \begin{table}[!tbp]
 \caption{Godot~4.7.1 Multi-Tier Scaling and Frame-Budget Soak (\textbf{P19B}: 5,000 Ticks = 3,750 Commits [incl.\ 1,250 $\rho$-Repairs] + 1,250 Blocked; 0 Unsafe)}
 \label{tab:p19b-soak}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
 \toprule
 \textbf{Tier} & \textbf{Graph Config} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{Max} & \textbf{60/120\,Hz} \\
 \midrule
-Tier 1 & $R{=}8, A{=}3, d{=}2$    & 0.011\,ms & 0.022\,ms & 0.022\,ms & 0.023\,ms & 0.14\% / 0.28\% \\
-Tier 2 & $R{=}16, A{=}4, d{=}3$   & 0.012\,ms & 0.024\,ms & 0.024\,ms & 0.027\,ms & 0.16\% / 0.32\% \\
-Tier 3 & $R{=}32, A{=}8, d{=}5$   & 0.013\,ms & 0.027\,ms & 0.027\,ms & 0.037\,ms & 0.22\% / 0.44\% \\
-Tier 4 & $R{=}64, A{=}12, d{=}6$  & 0.014\,ms & 0.029\,ms & 0.030\,ms & 0.059\,ms & 0.35\% / 0.71\% \\
-Tier 5 & $R{=}128, A{=}16, d{=}8$ & 0.017\,ms & 0.033\,ms & 0.035\,ms & 0.074\,ms & 0.44\% / 0.89\% \\
+Tier 1 & $R{=}8, A{=}3, d{=}2$    & 0.010\,ms & 0.021\,ms & 0.023\,ms & 0.029\,ms & 0.17\% / 0.35\% \\
+Tier 2 & $R{=}16, A{=}4, d{=}3$   & 0.012\,ms & 0.024\,ms & 0.026\,ms & 0.032\,ms & 0.19\% / 0.38\% \\
+Tier 3 & $R{=}32, A{=}8, d{=}5$   & 0.015\,ms & 0.027\,ms & 0.030\,ms & 0.119\,ms & 0.71\% / 1.43\% \\
+Tier 4 & $R{=}64, A{=}12, d{=}6$  & 0.014\,ms & 0.028\,ms & 0.043\,ms & 1.863\,ms & 11.18\% / 22.36\% \\
+Tier 5 & $R{=}128, A{=}16, d{=}8$ & 0.016\,ms & 0.031\,ms & 0.032\,ms & 0.072\,ms & 0.43\% / 0.86\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Cross-Engine Frame-Budget Benchmark (\textbf{P18B})}\label{sec:tog-p18b}
-In real-time game loops, logic verification must execute within rigid per-frame deadlines. In \textbf{P18B}, we benchmark \system{} against state-of-the-art general symbolic reasoners across 1,080 procedural game instances ($R \le 256, d \le 10$). We compare native Godot GDScript (at $R{=}128$, Tier~5 of \textbf{P19B}) and Python \texttt{nesy\_game} against the Clingo~5.8.3 Answer Set Programming (ASP) solver~\cite{gebser2019clingo}, Z3~5.4.1.0 ($\mu Z$ Fixedpoint Datalog engine)~\cite{demoura2008z3}, and W3C OWL~2~RL description logic reasoning~\cite{motik2012owl2profiles}.
+In real-time game loops, logic verification must execute within rigid per-frame deadlines. In \textbf{P18B}, we benchmark \system{} against state-of-the-art general symbolic reasoners across 1,080 procedural game instances ($R \le 256, d \le 10$). We compare native Godot GDScript (at $R{=}128$, Tier~5 of \textbf{P19B}) and Python \texttt{nesy\_game} against the Clingo~5.8.3 Answer Set Programming (ASP) solver~\cite{gebser2019clingo}, Z3~5.5.0.0 ($\mu Z$ Fixedpoint Datalog engine)~\cite{demoura2008z3}, and W3C OWL~2~RL description logic reasoning~\cite{motik2012owl2profiles}.
 
-As reported in Table~\ref{tab:cross-engine}, at $R{=}128$, native Godot GDScript validation requires p50 0.017\,ms (100\% 60/120\,Hz pass), and Python \texttt{nesy\_game} requires 0.179\,ms (100\% 60/120\,Hz pass). Clingo~5.8.3 ASP requires 3.017\,ms, remaining within 60\,Hz and 120\,Hz frame limits. In contrast, Z3~5.4.1.0 $\mu Z$ Fixedpoint incurs 17.447\,ms p50 latency, satisfying the 60\,Hz deadline in only 11.67\% of instances (and 0\% at 120\,Hz; at $R{=}256$, Z3 latency degrades to p50 34.670\,ms with 0\% 60\,Hz compliance). Forward-chaining OWL~2~RL incurs 19,696\,ms latency at $R{=}64$ and exceeds the 20\,s hard timeout at $R \ge 128$ (0\% frame compliance). Crucially, all exact symbolic systems achieve \textbf{0 mismatches} against the formal oracle (1,080/1,080 for Python, Clingo, and Z3; 45/45 stratified P18B + 120/120 P18A = 165/165 pre-timeout instances for OWL~2~RL), confirming Theorem~1 soundness, whereas heuristic flat 1-hop gating (50.00\% accuracy) and bounded 2-hop gating (58.33\% accuracy) fail frequently (Cochran's $Q = 1948.24, p < 10^{-300}$). This confirms that \system{} achieves industrial solver soundness at game-engine frame rates.
+As reported in Table~\ref{tab:cross-engine}, at $R{=}128$, native Godot GDScript validation requires p50 0.016\,ms (100\% 60/120\,Hz pass), and Python \texttt{nesy\_game} requires 0.179\,ms (100\% 60/120\,Hz pass). Clingo~5.8.3 ASP requires 2.983\,ms, remaining within 60\,Hz and 120\,Hz frame limits. In contrast, Z3~5.5.0.0 $\mu Z$ Fixedpoint incurs 17.275\,ms p50 latency, satisfying the 60\,Hz deadline in only 21.67\% of instances (and 0\% at 120\,Hz; at $R{=}256$, Z3 latency degrades to p50 34.578\,ms with 0\% 60\,Hz compliance). Forward-chaining OWL~2~RL incurs 18,853\,ms latency at $R{=}64$ and exceeds the 20\,s hard timeout at $R \ge 128$ (0\% frame compliance). Crucially, all exact symbolic systems achieve \textbf{0 mismatches} against the formal oracle (1,080/1,080 for Python, Clingo, and Z3; 45/45 stratified P18B + 120/120 P18A = 165/165 pre-timeout instances for OWL~2~RL), confirming Theorem~1 soundness, whereas heuristic flat 1-hop gating (50.00\% accuracy) and bounded 2-hop gating (58.33\% accuracy) fail frequently (Cochran's $Q = 1948.24, p < 10^{-300}$). This confirms that \system{} achieves industrial solver soundness at game-engine frame rates.
 
 \begin{table}[!tbp]
 \caption{Cross-Engine Frame-Budget and Reasoning Benchmark (\textbf{P18B}: 1,080 Instances, $R{\le}256, d{\le}10$, Evaluated at $R{=}128$)}
@@ -92,10 +92,10 @@ As reported in Table~\ref{tab:cross-engine}, at $R{=}128$, native Godot GDScript
 \toprule
 \textbf{Engine / Formulation} & \textbf{p50} & \textbf{60\,Hz} & \textbf{120\,Hz} & \textbf{Acc.\ (1,080)} & \textbf{Mismatches} \\
 \midrule
-Godot GDScript (Native)$^{\ddagger}$  & \textbf{0.017\,ms} & \textbf{100\%} & \textbf{100\%} & \textbf{100.0\%$^{\ddagger}$} & \textbf{0$^{\ddagger}$} \\
+Godot GDScript (Native)$^{\ddagger}$  & \textbf{0.016\,ms} & \textbf{100\%} & \textbf{100\%} & \textbf{100.0\%$^{\ddagger}$} & \textbf{0$^{\ddagger}$} \\
 Python \texttt{nesy\_game}             & 0.179\,ms & 100\% & 100\% & 100.0\% & 0 \\
-Clingo 5.8.3 ASP~\cite{gebser2019clingo}  & 3.017\,ms & 100\% & 100\% & 100.0\% & 0 \\
-Z3 5.4.1.0 $\mu Z$ Fixedpoint~\cite{demoura2008z3} & 17.447\,ms & 11.7\% & 0.0\% & 100.0\% & 0 \\
+Clingo 5.8.3 ASP~\cite{gebser2019clingo}  & 2.983\,ms & 100\% & 100\% & 100.0\% & 0 \\
+Z3 5.5.0.0 $\mu Z$ Fixedpoint~\cite{demoura2008z3} & 17.275\,ms & 21.7\% & 0.0\% & 100.0\% & 0 \\
 OWL 2 RL~\cite{motik2012owl2profiles}     & $>$20\,s  & 0.0\% & 0.0\% & 100.0\%$^\dagger$ & 0$^\dagger$ \\
 \midrule
 Flat 1-Hop Gate (Incomplete)           & 0.001\,ms & 100\% & 100\% & 50.00\% & 540 \\

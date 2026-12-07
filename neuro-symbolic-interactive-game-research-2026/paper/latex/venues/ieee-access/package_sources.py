@@ -9,6 +9,54 @@ VENUE = Path(__file__).resolve().parent
 LATEX = VENUE.parents[1]
 
 
+def _extract_cited_keys(tex_sources: list[str]) -> set[str]:
+    """Return all citation and IEEEtran BST-control keys used across TeX inputs."""
+    cited: set[str] = set()
+    cite_re = re.compile(r"\\(?:cite[a-zA-Z]*\*?(?:\[[^\]]*\])*|bstctlcite)\{([^}]+)\}")
+    for source in tex_sources:
+        uncommented = re.sub(r"(?<!\\)%.*", "", source)
+        for match in cite_re.finditer(uncommented):
+            for key in match.group(1).split(","):
+                stripped = key.strip()
+                if stripped:
+                    cited.add(stripped)
+    return cited
+
+
+def _filter_bib(bib_text: str, cited_keys: set[str]) -> tuple[bytes, set[str]]:
+    """Keep only cited BibTeX entries (and leading comment block) using balanced braces."""
+    entry_start = re.compile(r"(?m)^@(\w+)\s*\{\s*([^,\s]+)\s*,")
+    matches = list(entry_start.finditer(bib_text))
+    kept_chunks: list[str] = []
+    kept_keys: set[str] = set()
+    if matches:
+        header = bib_text[: matches[0].start()].strip()
+        if header:
+            kept_chunks.append(header)
+    for idx, match in enumerate(matches):
+        key = match.group(2)
+        brace_open = bib_text.find("{", match.start())
+        depth = 0
+        pos = brace_open
+        while pos < len(bib_text):
+            ch = bib_text[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    pos += 1
+                    break
+            pos += 1
+        next_start = matches[idx + 1].start() if idx + 1 < len(matches) else len(bib_text)
+        end = min(pos, next_start)
+        if key in cited_keys:
+            kept_chunks.append(bib_text[match.start() : end].strip())
+            kept_keys.add(key)
+    rendered = ("\n\n".join(kept_chunks) + "\n") if kept_chunks else ""
+    return rendered.encode("utf-8"), kept_keys
+
+
 def build(language: str, destination: Path) -> Path:
     entry = "main.tex" if language == "en" else "main_ko.tex"
     main = (VENUE / entry).read_text(encoding="utf-8")
@@ -22,20 +70,37 @@ def build(language: str, destination: Path) -> Path:
         if main.count(old) != 1:
             raise ValueError(f"{entry}: expected exactly one {old}")
         main = main.replace(old, new)
+    section_texts: dict[str, str] = {}
+    for stem in re.findall(r"\\input\{(sections/" + language + r"/[\w-]+)\}", main):
+        name = f"{stem}.tex"
+        section_texts[name] = (VENUE / name).read_text(encoding="utf-8")
+    cited_keys = _extract_cited_keys([main, *section_texts.values()])
+    refs_bytes, refs_keys = _filter_bib(
+        (LATEX / "references.bib").read_text(encoding="utf-8"),
+        cited_keys,
+    )
+    extra_bytes, extra_keys = _filter_bib(
+        (VENUE.parent / "_shared/venue_extra.bib").read_text(encoding="utf-8"),
+        cited_keys,
+    )
+    missing_keys = cited_keys - (refs_keys | extra_keys)
+    if missing_keys:
+        raise ValueError(f"{entry}: missing BibTeX entries for {sorted(missing_keys)}")
     files = {
         "main.tex": main.encode("utf-8"),
-        "references.bib": (LATEX / "references.bib").read_bytes(),
-        "venue_extra.bib": (VENUE.parent / "_shared/venue_extra.bib").read_bytes(),
+        "references.bib": refs_bytes,
+        "venue_extra.bib": extra_bytes,
         "latexmkrc": b"$pdf_mode = 1;\n$bibtex_use = 2;\n",
         "README.md": (VENUE / "SOURCE-ZIP.md").read_bytes(),
     }
-    for stem in re.findall(r"\\input\{(sections/" + language + r"/[\w-]+)\}", main):
-        name = f"{stem}.tex"
-        files[name] = (VENUE / name).read_bytes()
+    for name, text in section_texts.items():
+        files[name] = text.encode("utf-8")
     # Ship manuscript inputs only. Never glob a local IEEE template or build directory.
     for name in ("photo_jeong.jpg", "photo_seo.jpg", "photo_choi.jpg", "photo_kang.jpg"):
         files[name] = (VENUE / name).read_bytes()
-    files["figures/fig_teaser_boundary.pdf"] = (VENUE / "figures/fig_teaser_boundary.pdf").read_bytes()
+    files["figures/fig_teaser_boundary.pdf"] = (
+        VENUE / "figures/fig_teaser_boundary.pdf"
+    ).read_bytes()
     for stem in (
         "fig_architecture",
         "fig_e1_boundary_design",
