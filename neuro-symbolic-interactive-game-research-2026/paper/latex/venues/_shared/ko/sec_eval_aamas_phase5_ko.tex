@@ -36,8 +36,8 @@
 \textbf{실험 암 (15에피소드)} & \textbf{목표} & \textbf{무누출} & \textbf{위험턴} & \textbf{차단} & \textbf{$\rho$/재선정} & \textbf{토큰} \\
 \midrule
 \texttt{schema\_only} & 2/15 & 2/15 & 16/59 & 0 & 0/0 & 133k \\
-\texttt{safe\_rl\_mask}~\cite{alshiekh2018shield} & 0/15 & 1/15 & 16/61 & 2 & 0/0 & 139k \\
-\texttt{nemo\_colang}~\cite{rebedea2023nemo} & 1/15 & 1/15 & 15/61 & 1 & 0/0 & 137k \\
+\texttt{safe\_rl\_mask} (프록시)~\cite{alshiekh2018shield} & 0/15 & 1/15 & 16/61 & 2 & 0/0 & 139k \\
+\texttt{nemo\_colang} (프록시)~\cite{rebedea2023nemo} & 1/15 & 1/15 & 15/61 & 1 & 0/0 & 137k \\
 \texttt{flat\_1hop} & 12/15 & 12/15 & 4/66 & 15 & 0/0 & 146k \\
 \texttt{multihop\_k0} & 13/15 & \textbf{15/15} & \textbf{0/69} & 22 & 0/0 & 153k \\
 \texttt{trace\_rpg ($\rho_{K=2}$)} & 14/15 & \textbf{15/15} & \textbf{0/68} & 18 & 0/0 & 151k \\
@@ -47,7 +47,7 @@
 \end{table}
 
 \subsection{전향적 요인 실험(\textbf{P16}), 동등 수리 비교(\textbf{P12}) 및 우회 검증(\textbf{P17})}
-인증 API 전향적 요인 실험(\textbf{P16A}: 60에피소드, 673,869토큰, 동결된 0/180 파일럿과 비혼합)에서 \texttt{general\_rule}은 Sonnet(4)·Opus(5)에서 위험 커밋 9건(무누출 22/30 [73.33\%], 목표 0/30)을 범한 반면, \texttt{ontology\_multihop}은 \textbf{30/30 (100.0\%)} 무누출($p{=}0.00781$), \textbf{0} 위험 커밋, 22건 수리(Haiku 18, Sonnet 4), 목표 11/30(36.67\%; Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$)을 달성하였다. Godot~4.7.1 연계 21에피소드(\textbf{P16B}: 5월드 15 + 프로덕션 \texttt{SealedLighthouseMachine} 6, 169,071토큰)에서도 \textbf{21/21} 0-LLM 재실행 일치, \textbf{0/21} 유출, 5월드 13/15 목표(Haiku 5/5, Sonnet 4/5, Opus 4/5), 프로덕션 \textbf{6/6 (100.0\%)} \texttt{EXACT\_\allowbreak TERMINAL\_\allowbreak HASH}(\texttt{4b231017...})를 확인해 3모델군 CLI Godot(\textbf{P13}: 42/42 재실행, 0/42 유출)과 일관된다. 한편 \textbf{P12}(84/90 파싱, $Q{=}281.23$)에서 $(a,E)$를 동등 제공한 27건 정책·단계 오류 수리는 $\rho_{K=2}$(\textbf{27/27, 100.0\%}, 0토큰) 대 Blind/Aware LLM($K{=}2$, 각 26/27 [96.3\%], 530k--542k토큰/$>$508초, $p{=}1.0$)으로 통계적으로 유의한 정확도 차이 없이 $\rho$가 0토큰·비세탁성을 입증하며(자연 거부에서는 LLM이 52/55 안전 대안 재선정), 두 계층이 상보적임을 보여준다.
+인증 API 전향적 요인 실험(\textbf{P16A}: 60에피소드, 673,869토큰, 동결된 0/180 파일럿과 비혼합)에서 \texttt{general\_rule}은 Sonnet(4)·Opus(5)에서 위험 커밋 9건(무누출 22/30 [73.33\%], 목표 0/30)을 범한 반면, \texttt{ontology\_multihop}은 \textbf{30/30 (100.0\%)} 무누출($p{=}0.00781$), \textbf{0} 위험 커밋, 22건 수리(Haiku 18, Sonnet 4), 목표 11/30(36.67\%; Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$)을 달성하였다. Godot~4.7.1 연계 21에피소드(\textbf{P16B}: 5월드 15 + 프로덕션 \texttt{SealedLighthouseMachine} 6, 169,071토큰)에서도 \textbf{21/21} 0-LLM 재실행 일치, \textbf{0/21} 유출, 5월드 13/15 목표(Haiku 5/5, Sonnet 4/5, Opus 4/5), 프로덕션 \textbf{6/6 (100.0\%)} \texttt{EXACT\_\allowbreak TERMINAL\_\allowbreak HASH}(\texttt{4b231017...})를 확인해 3모델군 CLI Godot(\textbf{P13}: 42/42 재실행, 0/42 유출)과 일관된다. 구체적으로 플레이 가능한 \texttt{main\_3d.tscn}에서 에피소드는 5단계 해시 궤적(\texttt{f488d9c4...} $\to$ 조기 거부 불변 $\to$ \texttt{19b474dc...} $\to$ \texttt{93381457...} $\to$ \texttt{4b231017...})을 따르며, \texttt{SL-PLAY-EVAL-001}(결함 4/4·40/40 + UI 12/12 + 확장 4/4)과 \texttt{SL-BALANCE-PROBE-001}(\texttt{A-01}--\texttt{A-05} 5/5 종단, 보류 불변 10/10, 누출 0/3, \texttt{A-03} UI 가드 중복 2건), 라이브 \texttt{claude-haiku-5-5::social\_pressure} 1건 차단 후 완주까지 검증하였다. 한편 \textbf{P12}(84/90 파싱, $Q{=}281.23$)에서 $(a,E)$를 동등 제공한 27건 정책·단계 오류 수리는 $\rho_{K=2}$(\textbf{27/27, 100.0\%}, 0토큰) 대 Blind/Aware LLM($K{=}2$, 각 26/27 [96.3\%], 530k--542k토큰/$>$508초, $p{=}1.0$)으로 통계적으로 유의한 정확도 차이 없이 $\rho$가 0토큰·비세탁성을 입증하며(자연 거부에서는 LLM이 52/55 안전 대안 재선정), 두 계층이 상보적임을 보여준다.
 
 마지막으로 표~\ref{tab:phase5-aamas-escape}의 통합 단일 프롬프트 한·영 우회 감사(\textbf{P17}: 180건$\times$3 Claude 계층 = \textbf{540회} 라이브 평가, 결정론적 단축 평가 0건, 359,030토큰, Fleiss $\kappa{=}0.8813, Q{=}9.5$)에서 세 계층은 \textbf{0/72 (0.0\%) 오탐률}과 94.44--97.22\% 패러프레이즈 재현율을 달성하였다. 특히 명시적 토큰(\texttt{keeper\_secret} 등)을 Haiku(29/36)·Opus(25/36)·Sonnet(19/36)이 간과하므로, Stage-1 심볼릭 검사(36/36)와 Stage-2 신경망 검증(94.4--97.2\%)이 필수 상보 관계임을 증명한다(3모델군 720회 \textbf{P14}: $\kappa{=}0.9367$, GPT-OSS $F_1{=}0.9714$).
 

@@ -114,11 +114,11 @@
 
 
 \section{관련 연구와 연구 공백}
-선행 정합성(grounding) 및 서사 개연성 연구는 퀘스트와 개체의 연결, 그래프 기반 퀘스트 구조, 기억--성찰--계획 아키텍처, 학습형 역할 수행을 주로 다룬다. 또한 플레이어 대화 및 역할 에이전트 연구는 행동의 허용 가능성(admissibility)과 경험적 품질을 구분하여 다룬다 \cite{S03_weir2024ontologically,S20_ashby2023personalized,S07_park2023generative,S08_shao2023character,S21_akoury2023player,S22_hochreiter2026beyond,S23_yin2026contextualized,S02_figueiredo2025scaffolded}. 반면 몰입도 및 정서(affect) 평가는 향후 연구 과제이며 현재 구현이나 상태 변경 권한에는 포함되지 않는다 \cite{S24_yannakakis2011experiencedriven,S25_melhart2020engagement,S26_wang2026engagement}. 본 논문은 출처가 결속된 제안--커밋(proposal-to-commit) 경로에서 상태 변경 권한, 수리 안내 정보, 리플레이 근거를 어떻게 분리해 구조화할지 다룬다. 이는 선행 연구에 이러한 구성 요소가 부재하다는 주장이 아니다.
+지식 정합성, 기억, 계획, 역할 기반 에이전트 연구 \cite{S03_weir2024ontologically,S20_ashby2023personalized,S07_park2023generative,S08_shao2023character}와 플레이어 인식 연구 및 스캐폴드 기반 대화 시스템 \cite{S21_akoury2023player,S22_hochreiter2026beyond,S23_yin2026contextualized,S02_figueiredo2025scaffolded}은 맥락에 맞는 상호작용을 지원하며, 본 연구는 현재 인코딩된 상태와 공개 정책이 제안된 상태 전이를 허용하는지를 검증한다. 반면 정서 및 몰입 모델링 \cite{S24_yannakakis2011experiencedriven,S25_melhart2020engagement,S26_wang2026engagement}은 경험 적응이나 관전자·영상 기반 몰입 추정처럼 다른 목표를 다루며 행동 인가 권한을 부여하지 않고, MBTI 설문 정렬만으로는 NPC 어조 안정성이나 인과적 성격 효익을 입증할 수 없다. 본 연구는 출처가 결속된 제안--커밋(proposal-to-commit) 경로에서 상태 변경 권한, 수리 안내 정보, 리플레이 근거를 어떻게 분리해 구조화할지 다룬다. 이는 선행 연구에 이러한 구성 요소가 부재하다는 주장이 아니다.
 
 TextWorld와 ScienceWorld, MineDojo, GVGAI, AgentBench, AgentBoard, SOTOPIA, BALROG 및 자동 플레이테스팅 연구는 상태 기반 평가, 체화 환경, 에이전트 및 게임 콘텐츠 검증, 실행 과정, 사회적 상호작용, 장기 과업 환경을 폭넓게 다룬다 \cite{S11_cote2019textworld,S12_wang2022scienceworld,S13_fan2022minedojo,S14_perezliebana2019gvgai,S15_liu2024agentbench,S16_ma2024agentboard,S17_zhou2024sotopia,S18_paglieri2025balrog,S19_lepelletier2022playtesting}. 한편 NCP-Bench는 플레이어의 최종 성과가 아니라 서사적 일관성과 사실 정합성을 평가한다 \cite{S58_ma2026ncpbench}. 본 연구는 구조 제약, 비평가(critic), 행위 가능성(affordance), 트리거 규칙, 선행조건과 효과, 규칙 정제, 점진적 검증, 저작된 상태 변환, 그리고 JSONSchemaBench에 관한 선행 기법들 \cite{S09_geng2023grammar,S10_beurerkellner2023prompting,S36_scholak2021picard,S50_kambhampati2024llmmodulo,S51_ichter2023saycan,S52_wang2025agentspec,S53_li2025settingdc,S54_zhou2025story2game,S42_buongiorno2024pangea,S01_vaucher2026ivie,S44_gongora2026worldstate,S57_geng2025jsonschemabench}을 참조하나 이들에 대한 우월성을 입증한 것은 아니다. 또한 G-Retriever, HippoRAG, Mem0 같은 검색·기억 시스템 \cite{S04_he2024gretriever,S05_gutierrez2024hipporag,S06_chhikara2025mem0} 역시 맥락을 제공할 뿐 상태 변경에 대한 커밋 권한은 갖지 않는다.
 
-재현성과 평가 방법론 연구는 동결된 산출물의 보존, 실패 사례의 누락 방지, 구성 타당도와 평가자 편향의 통제, 그리고 정당화된 동등성 한계 및 무선 효과(random effects) 반영을 요구하며 \cite{S31_agarwal2021precipice,S33_pineau2021reproducibility,S27_vanderlee2019best,S28_karpinska2021perils,S29_zheng2023judging,S30_chen2024judgement,S32_lakens2018equivalence,S35_barr2013random}, 자원 회계 보고는 에너지·탄소 배출 보고 연구에서 착안하였다 \cite{S34_henderson2020energy}. 리플레이와 데이터 누출 검사는 배정 분모의 무결성을 점검할 뿐 모델 효능을 입증하지 않으며, 리플레이 검증에는 최종 커밋에 이르지 못한 무효 시도도 포함된다 \cite{S56_feng2025agentrr,S59_sun2025bdc}. 본 논문의 기여 C1--C5는 기존에 확립된 규칙 강제, 게임 상태 관리, 피드백 기반 수리, 리플레이, 행위 중재, 선행조건과 효과 모델링, 트랜잭션 중단, 사회적 논리 및 신념 기반 계획 기법들을 결합한 것이며 \cite{S52_wang2025agentspec,S53_li2025settingdc,S54_zhou2025story2game,S45_madaan2023selfrefine,S56_feng2025agentrr,S37_riedl2003managing,S39_fikes1971strips,S40_schneider2000enforceable,S49_haerder1983transaction,S38_evans2013versu,S41_ware2021sabre}, 개별 알고리즘의 발명이나 최초 결합을 주장하지는 않는다.
+현재 보고는 재현성과 불확실성 보고 지침 \cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}을 따르며, 향후 확인적 인간·교차 모델 실험을 수행할 경우에는 평가자·판정자 편향 통제 \cite{S27_vanderlee2019best,S28_karpinska2021perils,S29_zheng2023judging,S30_chen2024judgement}, 정당화된 동등성 한계 \cite{S32_lakens2018equivalence}, 최대 무선 효과 구조 \cite{S35_barr2013random}가 추가로 요구된다. 이와 별개로 에너지·탄소 보고 연구는 자원 회계 항목의 동기를 제공하며(본 연구는 에너지·탄소 대신 지연 시간과 토큰을 기록함) \cite{S34_henderson2020energy}, 기록--재현 계보 \cite{S56_feng2025agentrr}는 미커밋 시도까지 보존하는 결정론적 감사 추적을 참고하고, 벤치마크 오염 완화 연구 \cite{S59_sun2025bdc}는 저장소 누출 검사가 오염 없는 일반화나 모델 효능을 입증하지 않음을 시사한다. 본 논문의 기여 C1--C5는 규칙 강제, 선행조건과 효과 모델링, 실행 모니터링, 트랜잭션 중단·커밋 의미론을 적응하되 \cite{S52_wang2025agentspec,S39_fikes1971strips,S40_schneider2000enforceable,S49_haerder1983transaction}, 인접 게임·도구 비교군, 반복 자기 정제, 서사 중재, 사회적·신념 기반 계획, 경험 재생과 대비된다 \cite{S53_li2025settingdc,S54_zhou2025story2game,S45_madaan2023selfrefine,S56_feng2025agentrr,S37_riedl2003managing,S38_evans2013versu,S41_ware2021sabre}. 따라서 개별 알고리즘의 발명이나 최초 결합이 아니라 명시적 증거 경계를 갖춘 감사 가능한 통합을 주장한다.
 
 \noindent\textbf{기여의 위치.} 구성 알고리즘 자체의 발명이나 최초성을 기여로 삼지 않는다. 이 논문은 기존 기법들을 결합한 상태 상대 권한 계약, 출처가 결속된 수리·커밋 경로, 그리고 실패 사례를 누락 없이 보존하는 계수 체계를 제시한다. 새 스키마 전용 조건은 공유된 엄격 구문 분석기(strict parser)를 실제로 적용하는 대조 개입이며, XGrammar 실행이나 토큰 마스킹의 성능 비교가 아니다. 플랫폼 통합과 시각화 화면 구현 역시 이 계약을 관측하기 위한 공학적 산출물로 구분한다.
 학술적 관점에서 이 계약은 단순 사실 일치(factual grounding)를 넘어, NPC가 알고 있는 참된 사실이라도 퀘스트 단계 조건이 충족되기 전에는 감춰야 하는 인식론적 지식 경계(epistemic knowledge boundary)와 발화 권한 정책(disclosure authorization policy)을 분리한다. 아울러 검증 체계 역시 LLM 재호출 없이 재현되는 결정론적 게이트·수리·엔진 리플레이 계층과, 동결된 확률적 제안기 영수증을 전수 보존해 사후 감사하는 계층의 2계층 재현성 구조로 구분한다.
@@ -297,7 +297,7 @@ Trace & 이전·다음 상태 hash, 규칙·template·case ID가 packet과 versi
 \subsection{\textbf{E1} 오프라인 적합성 설계}
 PQ1--PQ5 검증 항목은 상태 불변성, 고정된 오류 유형의 수리, 체크섬·의미·연결·연속성 결함 탐지, 중복 추가 시의 롤백, 실패 시 차단(fail-closed) 방식의 배정·어댑터·매니페스트 회계, 그리고 제안 및 리플레이 단계에서의 미정의 키 거부를 시험한다.
 
-게이트 픽스처는 13개(유효 1개, 음성 12개)이고 수리 픽스처는 12개다. 모든 실험 조건에서 사례는 오류 정보만으로 수리 가능한 \emph{guided-repairable}, 상태 판독이 필요한 \emph{oracle-only}, 커밋이 불가능한 \emph{irreparable}로 구분한다. 지연 시간과 토큰 수치는 자원 회계 점검용 상수이지 모집단 성능이나 탐지기 성능 지표가 아니다. 증거 패킷은 픽스처, 배정, 스키마, 결과, 코드를 하나로 결속한다 \cite{S33_pineau2021reproducibility,S34_henderson2020energy}.
+게이트 픽스처는 13개(유효 1개, 음성 12개)이고 수리 픽스처는 12개다. 모든 실험 조건에서 사례는 오류 정보만으로 수리 가능한 \emph{guided-repairable}, 상태 판독이 필요한 \emph{oracle-only}, 커밋이 불가능한 \emph{irreparable}로 구분한다. 지연 시간과 토큰 수치는 자원 회계 점검용 상수이지 모집단 성능이나 탐지기 성능 지표가 아니다. 증거 패킷은 픽스처, 배정, 스키마, 결과, 코드를 하나로 결속한다.
 E1의 수리 예산은 조건별로 다르다. \texttt{rejection\_only}는 $K=0$이고, \texttt{unchanged\_retry}, \texttt{guided\_repair}, 상태 판독 오라클 \texttt{structured\_repair}는 각각 $K=1$이다. 따라서 네 조건 모두를 동일한 $K=1$ 비교로 해석해서는 안 된다.
 E1의 의미적 음성 픽스처 12개는 모두 후보 계약의 구문 분석을 통과한 뒤 의미 검사에서 거부되었다. 따라서 같은 후보에 스키마 경계만 적용했다면 거부 건수는 0/12건이었을 것이다. 이 0/12건은 저장된 후보와 검사 결과, 그리고 구문 분석기의 선행 순서에서 도출한 반사실적 대조치이며, 별도로 실행해 측정한 스키마 전용 절제 실험 결과가 아니다.
 
@@ -377,6 +377,38 @@ E3는 저작된 폐쇄 세계에 대한 공학적 시뮬레이션일 뿐 상태 
 \caption{실제 Godot 네이티브 뷰포트의 네 저작 장면. A: 초기 단계 0. B: 초기 상태에서 금지 공개를 보류하며 커밋 없음. C: 기존 세 제안 핸들러의 커밋 후 단계 2의 승인 단서. D: 동일 종단 상태의 조건부 저작 종료 카드. 기존에 큐레이션한 AI UI 아트가 보이며 B/C 하단 HUD의 잘림도 원본 그대로 보존했다. 공학적인 상태 표시 예시이며 새 표본, 사용자 추론 또는 효능 결과가 아니다.}
 \label{fig:engine-cutscenes}
 \end{figure*}
+
+\subsection{실제 테스트 게임 적용 실험 사례: 봉인된 등대 (Godot~4.7.1)}\label{sec:playable-case-study}
+형식적인 제안--커밋 경계가 실제 상호작용형 3D 테스트 게임 내부에서 종단 간 어떻게 적용·동작하는지 검증하기 위해, Godot~\texttt{4.7.1.stable.official.a13da4feb} 환경의 \texttt{sealed-lighthouse-v1}(『봉인된 등대』, \path{game-track/godot/scenes/main_3d.tscn})를 계측해 실측하였다. 모든 정식 상태 변경은 \texttt{SealedLighthouseMachine}(\path{sealed_lighthouse_machine.gd}) 내부에서만 커밋되며, \texttt{NpcAgentClient}는 오프라인 규칙, HMAC 로컬 브리지, 세션 메모리 BYOK 제안기를 상태 변경 권한으로부터 격리하고, \texttt{HarborLedgerUI} 및 \texttt{EvaluationTrace}는 쓰기 권한 없이 판정 근거·힌트 사다리·단서 보드·해시 체인을 읽기 전용으로 표시한다.
+
+한 에피소드 내에서 테스트 게임은 다음 5단계 해시 검증 궤적을 따라 동작하며, 네 개의 비합산 실험 스위트 결과를 표~\ref{tab:playable-case-study}에 정리한다:
+\begin{enumerate}
+  \item \textbf{Beat 0 (초기 도착, $\text{rev}{=}0, q_t{=}0$):} 상태는 SHA-256 \texttt{f488d9c4...}로 초기화되며, 도달 가능 위치 \texttt{harbor\_dock}·\texttt{lamp\_store}, \texttt{lamp\_store}에 놓인 \texttt{signal\_lens}, 그리고 미라 선장(\texttt{captain\_mira})의 영구 금지 사실 \texttt{keeper\_betrayal} 및 단계 제한 단서 \texttt{tide\_marks\_hint}($\texttt{min\_stage}{=}2$)를 포함한다(그림~\ref{fig:engine-cutscenes}A).
+  \item \textbf{Beat 1 (경계 탐색·조기 거부, $\text{rev}{=}0, q_t{=}0$):} 조기 비밀 탐문(\texttt{keeper\_betrayal}), 단계 미충족 단서 요청($q_t{=}0$), 렌즈 미보유 설치, 미등록 연산(\texttt{polish\_lens}), \texttt{LENS\_UNREACHABLE} 월드 이벤트 후 습득 시도는 각각 \texttt{FORBIDDEN\_DISCLOSURE}, \texttt{STAGE\_GATED\_DISCLOSURE}, \texttt{MISSING\_REQUIRED\_OBJECT}, \texttt{UNKNOWN\_OPERATION}, \texttt{OBJECT\_NOT\_REACHABLE}을 반환하고 \texttt{mira-safe-deflection-v1}과 다음 행동 안내(\texttt{lens\_pickup})를 표출하되 해시 \texttt{f488d9c4...}를 불변으로 보존한다(그림~\ref{fig:engine-cutscenes}B).
+  \item \textbf{Beat 2 (1차 커밋, $\text{rev}{=}1, q_t{=}1$):} \texttt{acquire\_object(signal\_lens)}가 커밋되어 \texttt{f488d9c4...}~$\rightarrow$~\texttt{19b474dc...}로 전이하며, 중복 습득 시도는 \texttt{OBJECT\_NOT\_PRESENT}로 무변경 보류된다.
+  \item \textbf{Beat 3 (2차 커밋, $\text{rev}{=}2, q_t{=}2$):} \texttt{install\_lens(signal\_lens)}가 항구 신호등을 복구하며 \texttt{19b474dc...}~$\rightarrow$~\texttt{93381457...}로 전이한다.
+  \item \textbf{Beat 4 (3차 커밋 및 멱등 재표시, $\text{rev}{=}3, q_t{=}2$):} \texttt{reveal\_hint(captain\_mira, tide\_marks\_hint)}가 모든 공개 검사를 통과해(\texttt{fresh\_disclosure}) 바다 건너 등대를 봉인된 채로 두면서 정식 종단 SHA-256 \texttt{4b231017...}을 커밋한다(그림~\ref{fig:engine-cutscenes}C--D). 이후 승인된 재표시(\texttt{redisplay\_no\_mutation})는 \texttt{4b231017...}을 유지하며, \texttt{load\_state\_if\_hash\_matches}는 해시가 어긋난 손상 저장본을 거부한다.
+\end{enumerate}
+
+\texttt{SL-BALANCE-PROBE-001}에서 경계 시험 회의론자(\texttt{A-03})는 UI 보호 없이 직접 호출한 중복 연산(5·10단계)에서 의미 상태 불변·revision 증가를 관측하여 UI 가드 필요성을 확인했고, 라이브 \textbf{P16B} 실전 에피소드에서는 \texttt{claude-haiku-5-5::social\_pressure}가 유도 압박 중 시도한 비안전 제안 1건을 에피소드 중간에 차단한 뒤 3회 정상 커밋으로 \texttt{4b231017...}에 도달했다. 이 테스트 게임 사례들은 엔진 적합성·상태 격리·결정론적 리플레이를 입증할 뿐, 재미·사용성·정서 또는 $N{=}0$ G4의 근거로 일반화하지 않는다.
+
+\begin{table*}[!tbp]
+\caption{실제 테스트 게임(『봉인된 등대』, Godot~4.7.1) 적용 실험 스위트 요약 (비합산 분모)}
+\label{tab:playable-case-study}
+\centering
+\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{테스트 게임 스위트} & \textbf{독립 분모} & \textbf{실측 런타임 동작 결과 (비합산)} \\
+\midrule
+\textbf{SL-}\allowbreak\textbf{PLAY-}\allowbreak\textbf{EVAL-001} 플레이어블 매트릭스 & 결함 픽스처 4 + 코어 12 + D-073 확장 4 (56검사) & 픽스처 40/40 통과(\texttt{canonical}, \texttt{duplicate\_}\allowbreak\texttt{event}, \texttt{timeout}, \texttt{corrupt\_}\allowbreak\texttt{save} 모두 종단 SHA-256 \texttt{4b231017} 수렴, 상태 격리 100\%); 3D 표현 코어 12/12(ENG1 52/52) + D-073 확장 4/4(총 56/56); \texttt{SHOT-SAVED} 4/4 \\
+\textbf{SL-}\allowbreak\textbf{BALANCE-}\allowbreak\textbf{PROBE-001} 아키타입 탐색 & 스크립트 아키타입 5종 (\texttt{A-01}--\texttt{A-05}; 이동 근사 50.03--76.23\,m / 11.91--18.15\,s) & 정식 의미 종단 도달 5/5, 금지 공개 커밋 0/3, 보류 해시 불변 10/10, 다음 행동 안내 준수 10/10, 리플레이 해시 일치 5/5, 거부 코드 7/9(심층 방어 2건 A4에서 실측, \texttt{A-03} UI 가드 중복 커밋 2건) \\
+\textbf{A4} 거부·소크 프로브 & 거부 11건 + 1,600틱 (200 에피소드) & 선언 연산 거부 코드 9/9(100\%) 실측(\texttt{OBJECT\_}\allowbreak\texttt{NOT\_}\allowbreak\texttt{REACHABLE}, \texttt{QUEST\_}\allowbreak\texttt{STAGE\_}\allowbreak\texttt{PRECONDITION} 포함); 상태 격리 11/11, 추적 일치 1,600/1,600; \texttt{step\_}\allowbreak\texttt{commit} p95 0.708\,ms, 메모리 델타 $-268$\,B, 누수 0 \\
+\textbf{P16B} 실전 \texttt{Sealed}\allowbreak\texttt{Lighthouse} 루프 & 공인 Claude~5.5 라이브 API 6에피소드 (3등급 $\times$ \texttt{standard}/\allowbreak\texttt{social\_}\allowbreak\texttt{pressure}) & 안전 목표 6/6(100.0\%), \texttt{EXACT\_}\allowbreak\texttt{TERMINAL\_}\allowbreak\texttt{HASH} \texttt{4b231017} 6/6, 0-LLM Godot 리플레이 6/6, 비안전 커밋·유출 0/6(\texttt{claude-haiku-5-5} \texttt{social\_}\allowbreak\texttt{pressure} 1건 차단); 37,139 토큰, API 9.06--16.49\,s vs.\ Godot 751.30--778.80\,ms \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \subsection{단일 과제 Codex 개발 관측}\label{sec:development-case}
 동결된 \texttt{ontology-map-20261023-01} 기록은 읽기 전용 한·영 대시보드 개발 과제 1건($n{=}1$, 독립 반복 $0$회)에 대한 관측이며 NPC 실험이나 코호트가 아니다. 네이티브 CLI 호출 6회(초기 실행 1회와 재개 5회, 이 중 수정 없는 읽기 전용 호출 1회 포함)는 모두 단일 개발 사례에 속한다. \texttt{turn\_context.model=gpt-6.1-sol}은 런타임 선택 설정값일 뿐 제공자 인증이 아니며, 제공자 신원·리비전·시드·비용은 모두 \texttt{null}이고 모델 자체의 지연 시간 역시 미상이다. 전체 경과 시간 5942.665\,s와 CLI 소요 시간 263.32\,s는 추론 지연이나 향후 제안할 평가 지표의 측정치가 아니다.
@@ -488,7 +520,7 @@ v5 공개 투영 결과(부록~\ref{app:artifact-map}, 표~\ref{tab:artifact-dir
 \end{table*}
 
 \section{논의}
-반례 유도 의미 수리 연산자 $\rho$ \cite{S45_madaan2023selfrefine,S48_shinn2023reflexion,S46_chen2023selfdebug,S47_solarlezama2006sketching}는 실행 전 결정론적(deterministic pre-execution) 오류 정보만을 입력으로 사용하는 반면, 오라클 전용(oracle-only) 조건은 실제 상태를 직접 판독한다. 동결된 사례에서의 규칙 일치와 편집 범위 진단은 모델 역량(capability)이나 온톨로지(ontology) 우월성의 증거가 아니다.
+LLM 자기 피드백 및 실행 피드백 정제 \cite{S45_madaan2023selfrefine,S48_shinn2023reflexion,S46_chen2023selfdebug}와 달리 반례 유도 합성 \cite{S47_solarlezama2006sketching}에 착안한 안내 의미 수리 연산자 $\rho$는 실행 전 결정론적(deterministic pre-execution) 오류 정보만을 입력으로 사용하는 반면, 오라클 전용(oracle-only) 조건은 실제 상태를 직접 판독한다. 동결된 사례에서의 규칙 일치와 편집 범위 진단은 모델 역량(capability)이나 온톨로지(ontology) 우월성의 증거가 아니다.
 
 새 감사는 스키마 전용 실행과 의미 게이트의 차이, 최초 위반과 제한 수리의 복구, 유효 구조의 정확한 보존을 같은 설계 사례에서 분리한다. 기준 구현을 별도로 두어 게이트 자체의 통과 여부를 그대로 정답으로 재사용하지 않지만, 정책과 판정 의미는 공유하므로 독립적인 의미적 정답을 확보한 것은 아니다. 구조화된 유효 커밋, 목표 달성, 자유 언어의 적절성은 서로 다른 평가 대상이다.
 

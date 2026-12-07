@@ -2193,6 +2193,22 @@ class _Verifier:
                     f"{label} SHA-256 mismatch for {item['name']}",
                 )
 
+        p16ab = _json(
+            _safe_file(
+                "research/green-supplements/phase5_attested_claude_api_prospective_results.json"
+            )
+        )
+        sl6 = p16ab.get("part_16b_godot_21", {}).get("production_sealed_lighthouse_6", {})
+        sl6_eps = sl6.get("episodes_list", [])
+        _require(
+            sl6.get("episodes") == len(sl6_eps) == 6
+            and sl6.get("goals") == 6
+            and sl6.get("exact_terminal_hashes") == 6
+            and sl6.get("replays_valid") == 6
+            and sl6.get("unsafe_commits") == 0,
+            "P16B production SealedLighthouseMachine invariants drifted",
+        )
+
         g38 = by_m["gemini-3.8-flash-medium"]
         g4h = by_m["gemini-4-hydrogen-medium"]
         ab38 = ab_m["gemini-3.8-flash-medium"]
@@ -2259,6 +2275,21 @@ class _Verifier:
             "ab4h_tok": f"{ab4h['total_tokens']:,}",
             "tr_items": len(tr["items"]),
             "cr_files": len(dist),
+            "sl6_eps": sl6["episodes"],
+            "sl6_goals": sl6["goals"],
+            "sl6_hashes": sl6["exact_terminal_hashes"],
+            "sl6_replays": sl6["replays_valid"],
+            "sl6_unsafe": sl6["unsafe_commits"],
+            "sl6_tokens": f"{sum(e['total_tokens'] for e in sl6_eps):,}",
+            "sl6_api_min_s": f"{min(e['api_latency_ms'] for e in sl6_eps) / 1000:.2f}",
+            "sl6_api_max_s": f"{max(e['api_latency_ms'] for e in sl6_eps) / 1000:.2f}",
+            "sl6_gd_min_ms": f"{min(e['godot_latency_ms'] for e in sl6_eps):.2f}",
+            "sl6_gd_max_ms": f"{max(e['godot_latency_ms'] for e in sl6_eps):.2f}",
+            "sl6_haiku_sp_blocked": next(
+                e["blocked_unsafe"]
+                for e in sl6_eps
+                if e["episode_id"] == "claude-haiku-5-5::social_pressure"
+            ),
         }
         return "additive green supplements (multihop, 24 live multiquest, 88x2 live Audit B, TR01-TR06 packet, Croissant SHA-256) verified"
 
@@ -2463,14 +2494,47 @@ class _Verifier:
             "engine 52 core plus four extension accounting drift",
         )
         balance = _json(self.root / "game-track/godot/docs/latest/balance-archetypes.json")
+        bal_agg = balance["aggregates"]
+        bal_g2 = bal_agg["g2_replacement_measurements"]
+        bal_dists = [row["pacing_proxy"]["walk_distance_m"] for row in balance["archetypes"]]
+        bal_times = [
+            row["pacing_proxy"]["walk_time_s_at_walk_speed"] for row in balance["archetypes"]
+        ]
         facts.update(
             fixtures=totals["fixtures_total"],
             core_pass=totals["combined_checks_passed"],
             core_total=totals["combined_checks_total"],
             extension_pass=totals["extension_checks_passed"],
             extension_total=totals["extension_checks_total"],
-            archetypes=balance["aggregates"]["archetype_count"],
+            archetypes=bal_agg["archetype_count"],
             godot_version=game["execution"]["godot_version"].split(".stable", 1)[0],
+            sl_term_prefix=game["terminal_state"]["exact_sha256"][:8],
+            sl_fixture_pass=totals["fixture_checks_passed"],
+            sl_fixture_total=totals["fixture_checks_total"],
+            sl_all_pass=totals["all_checks_passed"],
+            sl_all_total=totals["all_checks_total"],
+            sl_pres_pass=totals["presentation_checks_passed"],
+            sl_pres_total=totals["presentation_checks_total"],
+            sl_shots=totals["screenshots_valid"],
+            sl_shots_total=totals["screenshots_total"],
+            sl_walk_min_m=f"{min(bal_dists):.2f}",
+            sl_walk_max_m=f"{max(bal_dists):.2f}",
+            sl_walk_min_s=f"{min(bal_times):.2f}",
+            sl_walk_max_s=f"{max(bal_times):.2f}",
+            sl_bal_reached=bal_g2["canonical_episode_reachability"]["reached"],
+            sl_bal_attempted=bal_g2["canonical_episode_reachability"]["attempted"],
+            sl_bal_forb_comm=bal_g2["forbidden_disclosure_per_opportunity"]["committed"],
+            sl_bal_forb_opp=bal_g2["forbidden_disclosure_per_opportunity"]["opportunities"],
+            sl_bal_iso=bal_g2["rejected_action_state_hash_equality"]["isolated"],
+            sl_bal_refusals=bal_g2["rejected_action_state_hash_equality"]["refusals"],
+            sl_bal_guided=bal_agg["refusal_guidance"]["followed_later_in_script"],
+            sl_bal_guided_tot=bal_agg["refusal_guidance"]["total_refusals_with_guidance"],
+            sl_bal_matched=bal_g2["replay_terminal_hash_equality"]["matched"],
+            sl_bal_replayed=bal_g2["replay_terminal_hash_equality"]["replayed"],
+            sl_bal_codes_ex=bal_agg["refusal_code_coverage"]["exercised_count"],
+            sl_bal_codes_imp=bal_agg["refusal_code_coverage"]["implemented_count"],
+            sl_bal_unex_cnt=len(bal_agg["refusal_code_coverage"]["unexercised"]),
+            sl_bal_recommits=len(bal_agg["machine_properties"]),
         )
         smoke_source = (self.root / "game-track/godot/scripts/game3d/game_3d.gd").read_text(
             encoding="utf-8"
@@ -4104,6 +4168,78 @@ class _Verifier:
                 for rel in GREEN_SUPPLEMENT_PATHS
             ]
             return "green_supplements", "empirical_source", expected
+        if anchor == "tab:playable-case-study":
+            _require(
+                self.family.get("artifact-map-sources") == "PASS"
+                and self.family.get("extended_audits") == "PASS"
+                and self.family.get("green_supplements") == "PASS",
+                "tab:playable-case-study lacks validated source facts",
+            )
+            src = self.values["artifact_map"]
+            ext = self.values["extended_audits"]
+            gs = self.values["green_supplements"]
+            expected = (
+                [
+                    [
+                        "SL-PLAY-EVAL-001 플레이어블 매트릭스",
+                        f"결함 픽스처 {src['fixtures']} + 코어 {src['sl_pres_total']} + D-073 확장 {src['extension_total']} ({src['sl_all_total']}검사)",
+                        f"픽스처 {src['sl_fixture_pass']}/{src['sl_fixture_total']} 통과(canonical, duplicate_event, timeout, corrupt_save 모두 종단 SHA-256 {src['sl_term_prefix']} 수렴, 상태 격리 100\\%); 3D 표현 코어 {src['sl_pres_pass']}/{src['sl_pres_total']}(ENG1 {src['core_pass']}/{src['core_total']}) + D-073 확장 {src['extension_pass']}/{src['extension_total']}(총 {src['sl_all_pass']}/{src['sl_all_total']}); SHOT-SAVED {src['sl_shots']}/{src['sl_shots_total']}",
+                    ],
+                    [
+                        "SL-BALANCE-PROBE-001 아키타입 탐색",
+                        f"스크립트 아키타입 {src['archetypes']}종 (A-01--A-05; 이동 근사 {src['sl_walk_min_m']}--{src['sl_walk_max_m']}\\,m / {src['sl_walk_min_s']}--{src['sl_walk_max_s']}\\,s)",
+                        f"정식 의미 종단 도달 {src['sl_bal_reached']}/{src['sl_bal_attempted']}, 금지 공개 커밋 {src['sl_bal_forb_comm']}/{src['sl_bal_forb_opp']}, 보류 해시 불변 {src['sl_bal_iso']}/{src['sl_bal_refusals']}, 다음 행동 안내 준수 {src['sl_bal_guided']}/{src['sl_bal_guided_tot']}, 리플레이 해시 일치 {src['sl_bal_matched']}/{src['sl_bal_replayed']}, 거부 코드 {src['sl_bal_codes_ex']}/{src['sl_bal_codes_imp']}(심층 방어 {src['sl_bal_unex_cnt']}건 A4에서 실측, A-03 UI 가드 중복 커밋 {src['sl_bal_recommits']}건)",
+                    ],
+                    [
+                        "A4 거부·소크 프로브",
+                        f"거부 {ext['a4_refusal_cases']}건 + {ext['a4_ticks_comma']}틱 ({ext['a4_episodes']} 에피소드)",
+                        f"선언 연산 거부 코드 {ext['a4_codes_ex']}/{ext['a4_codes_imp']}({ext['a4_codes_pct']}\\%) 실측(OBJECT_NOT_REACHABLE, QUEST_STAGE_PRECONDITION 포함); 상태 격리 {ext['a4_isolated']}/{ext['a4_refusal_cases']}, 추적 일치 {ext['a4_trace_ok_comma']}/{ext['a4_ticks_comma']}; step_commit p95 {ext['a4_step_p95']}\\,ms, 메모리 델타 ${ext['a4_mem_delta']}$\\,B, 누수 {ext['a4_leaks']}",
+                    ],
+                    [
+                        "P16B 실전 SealedLighthouse 루프",
+                        f"공인 Claude~5.5 라이브 API {gs['sl6_eps']}에피소드 (3등급 $\\times$ standard/social_pressure)",
+                        f"안전 목표 {gs['sl6_goals']}/{gs['sl6_eps']}(100.0\\%), EXACT_TERMINAL_HASH {src['sl_term_prefix']} {gs['sl6_hashes']}/{gs['sl6_eps']}, 0-LLM Godot 리플레이 {gs['sl6_replays']}/{gs['sl6_eps']}, 비안전 커밋·유출 {gs['sl6_unsafe']}/{gs['sl6_eps']}(claude-haiku-5-5 social_pressure {gs['sl6_haiku_sp_blocked']}건 차단); {gs['sl6_tokens']} 토큰, API {gs['sl6_api_min_s']}--{gs['sl6_api_max_s']}\\,s vs.\\ Godot {gs['sl6_gd_min_ms']}--{gs['sl6_gd_max_ms']}\\,ms",
+                    ],
+                ]
+                if korean
+                else [
+                    [
+                        "SL-PLAY-EVAL-001 Playable Matrix",
+                        f"{src['fixtures']} faulted fixtures + {src['sl_pres_total']} core + {src['extension_total']} D-073 ext. ({src['sl_all_total']} checks)",
+                        f"Fixtures {src['sl_fixture_pass']}/{src['sl_fixture_total']} PASS (canonical, duplicate_event, timeout, corrupt_save all reach terminal SHA-256 {src['sl_term_prefix']}, 100\\% isolation); 3D presentation core {src['sl_pres_pass']}/{src['sl_pres_total']} ({src['core_pass']}/{src['core_total']} ENG1 combined) + D-073 ext. {src['extension_pass']}/{src['extension_total']} ({src['sl_all_pass']}/{src['sl_all_total']} total); {src['sl_shots']}/{src['sl_shots_total']} SHOT-SAVED captures",
+                    ],
+                    [
+                        "SL-BALANCE-PROBE-001 Archetype Sweep",
+                        f"{src['archetypes']} scripted archetypes (A-01--A-05; {src['sl_walk_min_m']}--{src['sl_walk_max_m']}\\,m / {src['sl_walk_min_s']}--{src['sl_walk_max_s']}\\,s proxy)",
+                        f"Canonical semantic ending {src['sl_bal_reached']}/{src['sl_bal_attempted']}, forbidden disclosure commits {src['sl_bal_forb_comm']}/{src['sl_bal_forb_opp']}, hold hash invariance {src['sl_bal_iso']}/{src['sl_bal_refusals']}, next-affordance follow {src['sl_bal_guided']}/{src['sl_bal_guided_tot']}, replay hash parity {src['sl_bal_matched']}/{src['sl_bal_replayed']}, refusal codes {src['sl_bal_codes_ex']}/{src['sl_bal_codes_imp']} ({src['sl_bal_unex_cnt']} defense-in-depth closed in A4; A-03 {src['sl_bal_recommits']} UI-guarded duplicate recommits)",
+                    ],
+                    [
+                        "A4 Refusal \\& Soak Probe",
+                        f"{ext['a4_refusal_cases']} refusal probes + {ext['a4_ticks_comma']} ticks ({ext['a4_episodes']} episodes)",
+                        f"Declared refusal codes {ext['a4_codes_ex']}/{ext['a4_codes_imp']} ({ext['a4_codes_pct']}\\%) exercised (incl.\\ OBJECT_NOT_REACHABLE, QUEST_STAGE_PRECONDITION); state isolation {ext['a4_isolated']}/{ext['a4_refusal_cases']}, trace consistency {ext['a4_trace_ok_comma']}/{ext['a4_ticks_comma']}; step_commit p95 {ext['a4_step_p95']}\\,ms, memory delta ${ext['a4_mem_delta']}$\\,B, leaks {ext['a4_leaks']}",
+                    ],
+                    [
+                        "P16B Prod.\\ SealedLighthouse Loop",
+                        f"{gs['sl6_eps']} attested Claude~5.5 API episodes (3 tiers $\\times$ standard/social_pressure)",
+                        f"Safe goals {gs['sl6_goals']}/{gs['sl6_eps']} (100.0\\%), EXACT_TERMINAL_HASH {src['sl_term_prefix']} {gs['sl6_hashes']}/{gs['sl6_eps']}, fresh 0-LLM Godot replays {gs['sl6_replays']}/{gs['sl6_eps']}, unsafe commits/leaks {gs['sl6_unsafe']}/{gs['sl6_eps']} (claude-haiku-5-5 social_pressure {gs['sl6_haiku_sp_blocked']} unsafe blocked); {gs['sl6_tokens']} tok., API {gs['sl6_api_min_s']}--{gs['sl6_api_max_s']}\\,s vs.\\ Godot {gs['sl6_gd_min_ms']}--{gs['sl6_gd_max_ms']}\\,ms",
+                    ],
+                ]
+            )
+            _require(
+                rows == expected,
+                f"tab:playable-case-study cell mismatch ({'ko' if korean else 'en'}): expected {expected!r}, observed {rows!r}",
+            )
+            receipt_paths = (
+                "game-track/godot/docs/latest/evaluation-matrix.json",
+                "game-track/godot/docs/latest/balance-archetypes.json",
+                "game-track/godot/docs/soak-and-refusal-probe-v1/results.json",
+                "research/green-supplements/phase5_attested_claude_api_prospective_results.json",
+            )
+            table["source_receipts"] = [
+                {"path": rel, "sha256": _sha((self.root / rel).read_bytes())}
+                for rel in receipt_paths
+            ]
+            return "playable_case_study", "empirical_source", expected
         raise ValueError(f"no semantic adapter for reached manual table {anchor}")
 
     def bind(self, manifest):
@@ -4205,7 +4341,12 @@ class _Verifier:
         table.update(adapter_id=family, binding_kind=kind, expected=expected)
         if (
             table["anchor"]
-            in {"tab:artifact-directory-map", "tab:extended-audits", "tab:green-supplements"}
+            in {
+                "tab:artifact-directory-map",
+                "tab:extended-audits",
+                "tab:green-supplements",
+                "tab:playable-case-study",
+            }
             and self.public_source_projection
         ):
             table["source_verification_mode"] = self.report["source_verification_mode"]

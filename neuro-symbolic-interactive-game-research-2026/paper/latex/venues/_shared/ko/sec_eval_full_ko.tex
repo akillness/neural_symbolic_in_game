@@ -108,6 +108,8 @@
 \end{tabularx}
 \end{table*}
 
+\noindent\textbf{실제 테스트 게임 적용 사례(『봉인된 등대』, Godot~4.7.1).} 실제 \texttt{main\_3d.tscn}에서 상태 전이는 Beat~0 \texttt{f488d9c4...} 초기화 $\to$ Beat~1 조기 비밀·단계·물체·이벤트 거부(\texttt{f488d9c4...} 보존) $\to$ Beats~2--3 \texttt{acquire\_\allowbreak object}(\allowbreak\texttt{19b474dc...}) 및 \texttt{install\_\allowbreak lens}(\allowbreak\texttt{93381457...}) $\to$ Beat~4 \texttt{reveal\_\allowbreak hint} 종단 \texttt{4b231017...} 및 멱등 재표시로 동작한다. \texttt{SL-PLAY-EVAL-001}의 결함 픽스처 4/4종(40/40 검사) 모두 \texttt{4b231017...}로 수렴했고 UI 코어 12/12 + 확장 4/4(총 56/56)를 통과했으며, \texttt{SL-BALANCE-PROBE-001}(\texttt{A-01}--\texttt{A-05}, 50.03--76.23\,m / 11.91--18.15\,s 근사)은 의미 종단 5/5·누출 0/3·보류 불변 10/10·안내 준수 10/10·리플레이 5/5(\texttt{A-03} UI 가드 중복 2건 확인)를 기록해 엔진 적합성을 검증한다(사용자 효능 $N{=}0$).
+
 \ifdefined\INCLUDEFDGFIGURES
 \begin{figure*}[!tbp]
   \centering

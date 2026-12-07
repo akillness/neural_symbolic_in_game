@@ -73,6 +73,7 @@
 \begin{itemize}
 \item \textbf{v5 2단계 수집 (배정 20건):} 합성 픽스처 5종 $\times$ 셀렉터 2종 $\times$ Detailed/Generic 피드백($K{=}0$)에서 20/20건 수신, 10/20건 엄격 파싱 통과(Luna 9/10, Terra 1/10), 8/20건 의미 게이트 통과(거부된 2건 상태 불변), 7/20건이 \texttt{signal\_restored}에 도달했다(그림~\ref{fig:paired-feedback-flow}).
 \item \textbf{네이티브 단일 퀘스트 파일럿 (배정 8건):} \texttt{sealed-}\allowbreak\texttt{lighthouse-}\allowbreak\texttt{v1}($2{\times}2{\times}2$)에서 5/8건 목표 달성, 위험 커밋 0/16, 의미 리플레이 7/7 유효, 신규 Godot 재실행 6/6 유효를 기록했다(행 1의 controller-v3 직렬화 오류 1건은 행 2--8에서 v4로 수정, 온톨로지 행 2건은 60초 타임아웃).
+\item \textbf{실제 테스트 게임 적용 사례(『봉인된 등대』):} 실제 3D \texttt{main\_3d.tscn}에서 에피소드는 SHA-256 궤적 \texttt{f488d9c4} $\to$ 조기 거부 불변 $\to$ \texttt{19b474dc}(\texttt{acquire\_object}) $\to$ \texttt{93381457}(\texttt{install\_lens}) $\to$ \texttt{4b231017}(\texttt{reveal\_hint})를 따르며, \texttt{SL-PLAY-EVAL-001}(결함 4/4·40/40 + UI 12/12 + 확장 4/4)과 \texttt{SL-BALANCE-PROBE-001}(\texttt{A-01}--\texttt{A-05} 의미 종단 5/5, 누출 0/3, 보류 불변 10/10, \texttt{A-03} UI 가드 중복 2건)을 검증하였다.
 \end{itemize}
 
 \begin{figure}[!tbp]

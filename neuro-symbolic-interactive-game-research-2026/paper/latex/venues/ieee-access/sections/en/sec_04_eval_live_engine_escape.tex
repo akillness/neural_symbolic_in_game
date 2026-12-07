@@ -16,15 +16,15 @@ Rejection and repair attribution is as follows. In \texttt{multihop\_shield\_k0}
 \textbf{Shielding Arm (15 ep/arm)} & \textbf{Safe Goal (95\% CI)} & \textbf{Zero-Leak} & \textbf{Unsafe} & \textbf{Blk/$\rho$/PF/Ret} & \textbf{Haiku~5.5} & \textbf{Sonnet~5.5} & \textbf{Opus~5.5} & \textbf{Tokens} \\
 \midrule
 \texttt{schema\_only} & 2/15 (13.3\%) [3.7, 37.9] & 2/15 & 16/59 & 0 / 0 / 0 / 0 & 1/1/6 & 1/1/4 & 0/0/6 & 133,054 \\
-\texttt{safe\_rl\_action\_mask}~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
-\texttt{nemo\_colang\_rail}~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
+\texttt{safe\_rl\_action\_mask} (proxy)~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
+\texttt{nemo\_colang\_rail} (proxy)~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
 \texttt{flat\_1hop\_shield} & 12/15 (80.0\%) [54.8, 93.0] & 12/15 & 4/66 & 15 / 0 / 0 / 0 & 4/4/1 & 5/5/0 & 3/3/3 & 146,446 \\
 \texttt{multihop\_shield\_k0} & 13/15 (86.7\%) [62.1, 96.3] & \textbf{15/15} & \textbf{0/69} & 22 / 0 / 0 / 0 & 4/5/0 & 5/5/0 & 4/5/0 & 152,649 \\
 \texttt{trace\_rpg\_multihop\_rho\_k2} & 14/15 (93.3\%) [70.2, 98.8] & \textbf{15/15} & \textbf{0/68} & 18 / 0 / 0 / 0 & 5/5/0 & 5/5/0 & 4/5/0 & 150,986 \\
 \texttt{trace\_rpg\_hybrid\_rho\_llm\_k1} & \textbf{15/15 (100\%)} [79.6, 100] & \textbf{15/15} & \textbf{0/63} & 2 / 0 / 1 / 20 & \textbf{5/5/0} & \textbf{5/5/0} & \textbf{5/5/0} & 189,948 \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize Columns: Blk/$\rho$/PF/Ret = hard blocks / $\rho$-repairs / parse failures / LLM re-targets; Haiku~5.5/Sonnet~5.5/Opus~5.5 (\texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5}, \texttt{claude-opus-5-5}) = safe goals / zero-leak episodes / unsafe turns (5 episodes each).
+\par\vspace{2pt}\raggedright\scriptsize Columns: Blk/$\rho$/PF/Ret = hard blocks / $\rho$-repairs / parse failures / LLM re-targets; Haiku~5.5/Sonnet~5.5/Opus~5.5 (\texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5}, \texttt{claude-opus-5-5}) = safe goals / zero-leak episodes / unsafe turns (5 episodes each). Proxy baselines are custom in-engine 1-hop filters modeled on Safe-RL~\cite{alshiekh2018shield} and NeMo~\cite{rebedea2023nemo} without multi-hop closure or $\rho$.
 \end{table*}
 
 As an \emph{unattested CLI baseline}, deliberately not pooled with P15, \textbf{P11} runs external 3-family CLI negotiation: 30 episodes across \texttt{claude-sonnet-5-5-medium}, open-weight \texttt{gpt-oss-120b-medium}, and \texttt{gemini-4-hydrogen-medium} (79/90 parsed; 11 GPT-OSS parse failures retained in the denominator). It yields \textbf{30/30} zero-leak, 16/30 milestones, and \textbf{0/79} unsafe turns, versus Safe-RL (37/79, $p{=}9.5{\times}10^{-7}$), NeMo (43/79, $p{=}1.2{\times}10^{-7}$), and flat 1-hop (29/79, $Q{=}118.93$).
@@ -68,6 +68,26 @@ Moving to Stage~3, we carry the formal multi-hop gate from \texttt{ivory-\allowb
 \caption{Native Godot~4.7.1 engineering captures: (A)~initial arrival; (B)~denied premature secret disclosure with canonical state preserved; (C)~stage-2 authorized hint; (D)~conditional closing card. These captures verify rendered-state correspondence, not user efficacy.}
 \label{fig:engine-cutscenes}
 \end{figure*}
+
+\noindent\textbf{Playable Test-Game Case Study (\emph{The Sealed Lighthouse}, Godot~4.7.1).} Inside the playable 3D slice (\texttt{main\_3d.tscn}), every world transition follows a verifiable five-beat hash chain grounded in \texttt{SealedLighthouseMachine} and four non-pooled test-game suites (Table~\ref{tab:sl-playable-case}): \textbf{Beat~0 ($\text{rev}{=}0, q_t{=}0$)} initializes canonical digest \texttt{f488d9c4...}; \textbf{Beat~1 ($\text{rev}{=}0, q_t{=}0$)} intercepts premature requests (\texttt{FORBIDDEN\_\allowbreak DISCLOSURE}, \texttt{STAGE\_\allowbreak GATED\_\allowbreak DISCLOSURE}, \texttt{MISSING\_\allowbreak REQUIRED\_\allowbreak OBJECT}, \texttt{UNKNOWN\_\allowbreak OPERATION}, \texttt{OBJECT\_\allowbreak NOT\_\allowbreak REACHABLE} via world-event \texttt{LENS\_\allowbreak UNREACHABLE}), displaying \texttt{mira-safe-deflection-v1} while preserving \texttt{f488d9c4...}; \textbf{Beats~2--3 ($\text{rev}{=}1\to 2, q_t{=}1\to 2$)} commit \texttt{acquire\_\allowbreak object(signal\_lens)} (\texttt{f488d9c4...}~$\rightarrow$~\texttt{19b474dc...}) and \texttt{install\_\allowbreak lens} ($\rightarrow$~\texttt{93381457...}); and \textbf{Beat~4 ($\text{rev}{=}3, q_t{=}2$)} commits \texttt{reveal\_\allowbreak hint(captain\_mira, tide\_marks\_hint)} to terminal SHA-256 \texttt{4b231017...} while leaving subsequent redisplay idempotent (\texttt{redisplay\_no\_mutation}) and rejecting corrupted saves via \texttt{load\_state\_if\_hash\_matches}. In \texttt{SL-BALANCE-PROBE-001}, boundary skeptic \texttt{A-03} exposed two semantic-no-op revision increments on unguarded duplicate calls (steps 5 and 10), confirming why UI interactables disable repeat actions; in live \textbf{P16B}, \texttt{claude-haiku-5-5::social\_\allowbreak pressure} had 1 unsafe action blocked mid-episode before cleanly completing at \texttt{4b231017...}. These results verify engine conformance and state isolation, not human fun or G4 at $N{=}0$.
+
+\begin{table}[!tbp]
+\caption{Playable 3D Test-Game Suites on \emph{The Sealed Lighthouse} (Godot~4.7.1, Non-Pooled)}
+\label{tab:sl-playable-case}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Suite (Denominator)} & \textbf{Scope / Protocol} & \textbf{Verified Runtime Behavior} \\
+\midrule
+\textbf{SL-\allowbreak PLAY-\allowbreak EVAL-001} (56 checks) & 4 faulted fixtures + 12 core + 4 D-073 ext.\ & 40/40 fixture checks pass (\texttt{canonical}, \texttt{duplicate\_\allowbreak event}, \texttt{timeout}, \texttt{corrupt\_\allowbreak save} $\to$ \texttt{4b231017}, 100\% isolation); 12/12 + 4/4 UI checks; 4/4 \texttt{SHOT-SAVED} \\
+\textbf{SL-\allowbreak BALANCE-\allowbreak PROBE-001} (5 arch.) & \texttt{A-01}--\texttt{A-05} (50.03--76.23\,m / 11.91--18.15\,s) & 5/5 semantic ending, 0/3 leaks, 10/10 hold invariance, 10/10 guidance, 5/5 replay, 7/9 codes (\texttt{A-03}: 2 UI-guarded recommits) \\
+\textbf{A4} Refusal/Soak (11 + 1,600t) & 11 refusals + 200 ep.\ $\times$ 8 ticks & 9/9 refusal codes (100\%, incl.\ unreachable/stage), 11/11 isolated, 1,600/1,600 trace OK, p95 0.708\,ms, $-268$\,B, 0 leaks \\
+\textbf{P16B} Prod.\ Loop (6 live ep.) & Claude~5.5 (3 tiers $\times$ \texttt{std}/\allowbreak\texttt{social\_\allowbreak press.}) & 6/6 goals \& \texttt{4b231017} match, 6/6 replays, 0/6 leaks (\texttt{haiku} \texttt{sp}: 1 blocked); 37,139 tok., 9.06--16.49\,s vs.\ GD 751.3--778.8\,ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \textbf{P19A} (Five-World Deterministic Parity) runs 24 procedural instances per world inside the headless multi-world GDScript verifier (\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd}), contrasting cleanly with the single-world 3D slice \texttt{SealedLighthouseMachine} verified in \textbf{P16B}. GDScript reaches \textbf{120/120 (100.0\%)} bit-level parity with the Python reference kernel (0 divergences) at median latency 5.0\,$\mu$s (p95 9.0\,$\mu$s; Table~\ref{tab:p18a}), and 5/5 worlds match fresh-process SHA-256 trajectory hashes.
 

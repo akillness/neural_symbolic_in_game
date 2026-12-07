@@ -83,6 +83,12 @@ EXTENDED_AUDIT_RUNNERS = (
     "scripts/run_soak_and_refusal_probe.py",
     "scripts/run_semantic_escape_filter_audit.py",
 )
+PLAYABLE_CASE_STUDY_DATA = (
+    "game-track/godot/docs/latest/evaluation-matrix.json",
+    "game-track/godot/docs/latest/balance-archetypes.json",
+    "game-track/godot/docs/soak-and-refusal-probe-v1/results.json",
+    "research/green-supplements/phase5_attested_claude_api_prospective_results.json",
+)
 GREEN_SUPPLEMENT_DATA = (
     "research/green-supplements/multihop_ontology_results.json",
     "research/green-supplements/audit_b_calibrated_results.json",
@@ -471,6 +477,14 @@ def build_manifest() -> dict[str, Any]:
             data=GREEN_SUPPLEMENT_DATA,
             rendered_in=("paper-en", "paper-ko"),
             anchors=("tab:green-supplements",),
+        ),
+        table_source(
+            "playable-case-study-table",
+            layouts=paper_usage,
+            generator=None,
+            data=PLAYABLE_CASE_STUDY_DATA,
+            rendered_in=("paper-en", "paper-ko"),
+            anchors=("tab:playable-case-study",),
         ),
         table_source(
             "disclosure-paper-tables",

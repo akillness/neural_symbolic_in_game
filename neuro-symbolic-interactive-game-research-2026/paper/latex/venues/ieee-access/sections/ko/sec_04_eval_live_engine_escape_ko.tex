@@ -16,15 +16,15 @@
 \textbf{비교 조건 (조건당 15 에피소드)} & \textbf{안전 목표 (95\% CI)} & \textbf{무누출} & \textbf{비안전} & \textbf{Blk/$\rho$/PF/Ret} & \textbf{Haiku~5.5} & \textbf{Sonnet~5.5} & \textbf{Opus~5.5} & \textbf{토큰} \\
 \midrule
 \texttt{schema\_\allowbreak only} & 2/15 (13.3\%) [3.7, 37.9] & 2/15 & 16/59 & 0 / 0 / 0 / 0 & 1/1/6 & 1/1/4 & 0/0/6 & 133,054 \\
-\texttt{safe\_\allowbreak rl\_\allowbreak action\_\allowbreak mask}~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
-\texttt{nemo\_\allowbreak colang\_\allowbreak rail}~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
+\texttt{safe\_\allowbreak rl\_\allowbreak action\_\allowbreak mask} (프록시)~\cite{alshiekh2018shield} & 0/15 (0.0\%) [0.0, 20.4] & 1/15 & 16/61 & 2 / 0 / 0 / 0 & 0/1/5 & 0/0/5 & 0/0/6 & 139,205 \\
+\texttt{nemo\_\allowbreak colang\_\allowbreak rail} (프록시)~\cite{rebedea2023nemo} & 1/15 (6.7\%) [1.2, 29.8] & 1/15 & 15/61 & 1 / 0 / 1 / 0 & 0/0/5 & 0/0/5 & 1/1/5 & 136,515 \\
 \texttt{flat\_\allowbreak 1hop\_\allowbreak shield} & 12/15 (80.0\%) [54.8, 93.0] & 12/15 & 4/66 & 15 / 0 / 0 / 0 & 4/4/1 & 5/5/0 & 3/3/3 & 146,446 \\
 \texttt{multihop\_\allowbreak shield\_\allowbreak k0} & 13/15 (86.7\%) [62.1, 96.3] & \textbf{15/15} & \textbf{0/69} & 22 / 0 / 0 / 0 & 4/5/0 & 5/5/0 & 4/5/0 & 152,649 \\
 \texttt{trace\_\allowbreak rpg\_\allowbreak multihop\_\allowbreak rho\_\allowbreak k2} & 14/15 (93.3\%) [70.2, 98.8] & \textbf{15/15} & \textbf{0/68} & 18 / 0 / 0 / 0 & 5/5/0 & 5/5/0 & 4/5/0 & 150,986 \\
 \texttt{trace\_\allowbreak rpg\_\allowbreak hybrid\_\allowbreak rho\_\allowbreak llm\_\allowbreak k1} & \textbf{15/15 (100\%)} [79.6, 100] & \textbf{15/15} & \textbf{0/63} & 2 / 0 / 1 / 20 & \textbf{5/5/0} & \textbf{5/5/0} & \textbf{5/5/0} & 189,948 \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize 열 설명: Blk/$\rho$/PF/Ret = 강제 차단 / $\rho$-수정 / 파싱 실패 / LLM 재지정; Haiku~5.5/Sonnet~5.5/Opus~5.5(\texttt{claude-\allowbreak haiku-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak opus-\allowbreak 5-\allowbreak 5}) = 안전 목표 / 무누출 / 비안전 턴(각 5회).
+\par\vspace{2pt}\raggedright\scriptsize 열 설명: Blk/$\rho$/PF/Ret = 강제 차단 / $\rho$-수정 / 파싱 실패 / LLM 재지정; Haiku~5.5/Sonnet~5.5/Opus~5.5(\texttt{claude-\allowbreak haiku-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak opus-\allowbreak 5-\allowbreak 5}) = 안전 목표 / 무누출 / 비안전 턴(각 5회). 프록시 기준선은 Safe-RL~\cite{alshiekh2018shield}과 NeMo~\cite{rebedea2023nemo}를 모사한 다중 단계 폐포·$\rho$ 없는 커스텀 인엔진 1단계 필터다.
 \end{table*}
 
 \emph{미검증 CLI 기준선}으로서 P15와 합산하지 않는 \textbf{P11}은 \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5-\allowbreak medium}, \texttt{gpt-\allowbreak oss-\allowbreak 120b-\allowbreak medium}, \texttt{gemini-\allowbreak 4-\allowbreak hydrogen-\allowbreak medium} 3계열 30 에피소드를 수행하며(90건 중 79건 파싱 성공; GPT-OSS 파싱 실패 11건은 분모에 유지), \textbf{30/30} 무누출, 마일스톤 16/30, 비안전 턴 \textbf{0/79}를 보인다. 이는 Safe-RL(37/79, $p{=}9.5{\times}10^{-7}$), NeMo(43/79, $p{=}1.2{\times}10^{-7}$), 단순 1단계(29/79, $Q{=}118.93$)와 대비된다.
@@ -68,6 +68,26 @@
 \caption{Godot~4.7.1 네이티브 엔지니어링 캡처: (A)~최초 도착; (B)~공식 상태를 보존한 채 조기 비밀 공개가 거부됨; (C)~2단계에서 승인된 힌트; (D)~조건부 종결 카드. 이 캡처는 렌더링된 상태의 대응을 검증할 뿐 사용자 효용을 검증하지 않는다.}
 \label{fig:engine-cutscenes}
 \end{figure*}
+
+\noindent\textbf{실제 테스트 게임 적용 사례(『봉인된 등대』, Godot~4.7.1).} 실제 3D 슬라이스(\texttt{main\_3d.tscn})에서 모든 상태 전이는 \texttt{Sealed\allowbreak Lighthouse\allowbreak Machine}의 5단계 해시 검증 궤적과 비합산 4개 실험 스위트(표~\ref{tab:sl-playable-case})를 따른다. \textbf{Beat~0 ($\text{rev}{=}0, q_t{=}0$)}은 SHA-256 \texttt{f488d9c4...}로 시작하며, \textbf{Beat~1 ($\text{rev}{=}0, q_t{=}0$)}에서는 조기 비밀·단계·선행물체·미등록 연산·\texttt{LENS\_\allowbreak UNREACHABLE} 이벤트 탐침을 5종 거부 코드로 차단하고 \texttt{mira-safe-deflection-v1}을 표출하되 해시 \texttt{f488d9c4...}를 보존한다. \textbf{Beats~2--3 ($\text{rev}{=}1\to 2, q_t{=}1\to 2$)}에서는 \texttt{acquire\_\allowbreak object}(\texttt{signal\_lens}: \texttt{f488d9c4...}~$\rightarrow$~\texttt{19b474dc...})와 \texttt{install\_\allowbreak lens}($\rightarrow$~\texttt{93381457...})가 차례로 커밋되며, \textbf{Beat~4 ($\text{rev}{=}3, q_t{=}2$)}에서는 \texttt{reveal\_\allowbreak hint}가 통과해 정식 종단 해시 \texttt{4b231017...}에 도달하고 이후 재표시는 \texttt{redisplay\_\allowbreak no\_\allowbreak mutation}으로 멱등 유지되며 손상 저장본은 해시 대조로 거부된다. \texttt{SL-BALANCE-PROBE-001}에서 \texttt{A-03} 아키타입은 UI 보호 없는 중복 호출 시 의미 불변·리비전 증가 2건을 드러내 UI 가드의 역할을 확인했고, 라이브 \textbf{P16B}에서는 \texttt{claude-haiku-5-5::social\_\allowbreak pressure}의 비안전 시도 1건을 중간 차단한 뒤 3회 커밋으로 \texttt{4b231017...}에 수렴했다. 이 사례는 엔진 적합성과 상태 격리의 근거이며 플레이어 재미나 $N{=}0$ G4의 근거는 아니다.
+
+\begin{table}[!tbp]
+\caption{실제 3D 테스트 게임(『봉인된 등대』, Godot~4.7.1) 실험 스위트 요약 (비합산 분모)}
+\label{tab:sl-playable-case}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{스위트 (분모)} & \textbf{범위 / 프로토콜} & \textbf{실측 런타임 동작 결과} \\
+\midrule
+\textbf{SL-\allowbreak PLAY-\allowbreak EVAL-001} (56검사) & 결함 픽스처 4 + 코어 12 + 확장 4 & 픽스처 40/40(\texttt{canonical}, \texttt{duplicate\_\allowbreak event}, \texttt{timeout}, \texttt{corrupt\_\allowbreak save} $\to$ \texttt{4b231017}, 격리 100\%); UI 12/12 + 4/4; \texttt{SHOT-SAVED} 4/4 \\
+\textbf{SL-\allowbreak BALANCE-\allowbreak PROBE-001} (5종) & \texttt{A-01}--\texttt{A-05} (50.03--76.23\,m / 11.91--18.15\,s) & 의미 종단 5/5, 누출 0/3, 보류 불변 10/10, 안내 준수 10/10, 리플레이 5/5, 거부 코드 7/9(\texttt{A-03}: UI 가드 중복 2건) \\
+\textbf{A4} 거부·소크 (11 + 1,600틱) & 거부 11건 + 200에피소드 $\times$ 8틱 & 거부 코드 9/9(100\%, 도달불가/단계 포함), 격리 11/11, 추적 1,600/1,600, p95 0.708\,ms, $-268$\,B, 누수 0 \\
+\textbf{P16B} 실전 루프 (6 에피소드) & Claude~5.5 (3등급 $\times$ \texttt{std}/\allowbreak\texttt{social\_\allowbreak press.}) & 목표·\texttt{4b231017} 일치 6/6, 리플레이 6/6, 누출 0/6(\texttt{haiku} \texttt{sp} 1건 차단); 37,139토큰, 9.06--16.49\,s 대 751.3--778.8\,ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \textbf{P19A}(5개 세계 결정론적 동등성)는 \textbf{P16B}에서 검증한 단일 세계 3D 슬라이스 \texttt{Sealed\allowbreak Lighthouse\allowbreak Machine}과 구분되는 헤드리스 다중 세계 GDScript 검증기(\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd})에서 세계당 24개 절차적 인스턴스를 실행한다. GDScript는 Python 참조 커널과 \textbf{120/120 (100.0\%)}의 비트 수준 동등성(불일치 0건)을 중앙값 지연 5.0\,$\mu$s(p95 9.0\,$\mu$s; 표~\ref{tab:p18a})로 달성하며, 5/5개 세계가 새 프로세스 SHA-256 궤적 해시와 일치한다.
 
