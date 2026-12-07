@@ -387,7 +387,7 @@ def main() -> None:
     status_counts, rate_limited = _validate_citation_audit_totals(audit)
     # Entry-derived totals guard redundant-summary consistency; these values separately pin the
     # current 58-reference release baseline and must change deliberately with the bibliography.
-    if status_counts != {"VERIFIED": 48, "PREPRINT": 10} or rate_limited != 22:
+    if status_counts != {"VERIFIED": 54, "PREPRINT": 4} or rate_limited != 22:
         raise ValueError(
             f"Stage-5 citation totals drift: status={status_counts!r}, rate_limited={rate_limited}"
         )

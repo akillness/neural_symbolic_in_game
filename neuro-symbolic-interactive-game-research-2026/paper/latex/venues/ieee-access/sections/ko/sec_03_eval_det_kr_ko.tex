@@ -41,7 +41,7 @@ $\swarrow$ & $\downarrow$ & $\searrow$ \\[-1pt]
 \par\vspace{2pt}\raggedright\scriptsize 참고: 비연속 연구 식별자(\texttt{E1}, \texttt{A1--A4}, \texttt{P1--P5}, \texttt{P9}, \texttt{P11--P20})는 \texttt{DATASHEET\_v6.md} 및 Croissant~1.0~v6의 불변 아티팩트 ID와 일치하며, 중간 개발/동결 코호트는 번호 재지정 없이 아카이브에 보존되었다.
 \end{table*}
 
-\noindent\textbf{통계 프로토콜.} 분모는 모든 시도를 빠짐없이 포함한다(파싱 실패와 시간 초과도 분모에서 제외하지 않음). 비율에는 Wilson 95\% 신뢰구간(CI)을 부여하고, 쌍을 이룬 이진 비교에는 정확 McNemar 검정을, 두 개를 초과하는 평가자 간 전체 비교에는 Cochran의 $Q$를 사용한다. P17의 다계층 모델 일치도는 재현성 및 통계적 엄밀성 지침~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}에 따라 Fleiss의 $\kappa$와 Krippendorff의 $\alpha$로 보고하며, 격리된 인간 평가자 패킷(\texttt{TR01--TR06})은 $N{=}0$으로 유지되어 인간 일치도 통계는 산출하지 않았다.
+\noindent\textbf{통계 프로토콜.} 분모는 모든 시도를 빠짐없이 포함한다(파싱 실패와 시간 초과도 분모에서 제외하지 않음). 재현성 및 통계적 불확실성 보고 지침~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}에 따라 비율에는 Wilson 95\% 신뢰구간(CI)을 부여하고, 쌍을 이룬 이진 비교에는 정확 McNemar 검정을, 두 개를 초과하는 평가자 간 전체 비교에는 Cochran의 $Q$를 사용한다. P17의 다계층 모델 일치도는 Fleiss의 $\kappa$와 Krippendorff의 $\alpha$로 보고하며, 격리된 인간 평가자 패킷(\texttt{TR01--TR06})은 $N{=}0$으로 유지되어 인간 일치도 통계는 산출하지 않았다.
 
 \section{기호 게이트 안전성 및 형식 KR 솔버 검증}\label{sec:eval_det}
 프론티어 LLM 투입에 앞서 1단 검증은 7-술어 게이트, $\rho$ 자동 수정, 교차 컴파일된 KR 엔진이 수학적으로 일치하고 60/120\,Hz 예산을 만족하는지 확인한다.

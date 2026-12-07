@@ -15,9 +15,9 @@ To make the end-to-end architecture concrete before formalizing each module, Tab
 \midrule
 Game ontologies \& lore grounding \cite{S03_weir2024ontologically,S42_buongiorno2024pangea,S54_zhou2025story2game} & 8-role read-only ontology; canonical state $c_t=(L_t,O_t,K_t,q_t,P_t)$ & Projects NPC knowledge, items, and quest stages as read-only live rules (authoring $\rightarrow$ runtime). \\
 Execution monitors, shielding \& ACID commit \cite{S40_schneider2000enforceable,alshiekh2018shield,S49_haerder1983transaction,S50_kambhampati2024llmmodulo} & Proposal--commit gate $V(c_t,a_t)\to(\mathrm{ok},E)$ \& transition $T$ (Eqs.~\eqref{eq:verifier}--\eqref{eq:transition}) & Demotes LLMs to untrusted proposers; world state mutates only when all 7 predicates pass. \\
-Transitive KR closure \cite{gebser2019clingo,demoura2008z3,motik2012owl2profiles} & Multi-hop closure $\mathit{Forb}(c_t,\alpha)$ (Eq.~\eqref{eq:forb}) \& Horn compilation (Eqs.~\eqref{eq:asp-role-base}--\eqref{eq:smt-deny}) & Blocks indirect leaks via inherited roles ($\mathcal{R}^*$) and derived facts ($\mathcal{F}^*$) missed by 1-hop checks. \\
+Transitive KR closure \cite{gebser2019clingo,demoura2008z3,hoder2011muz,motik2012owl2profiles} & Multi-hop closure $\mathit{Forb}(c_t,\alpha)$ (Eq.~\eqref{eq:forb}) \& Horn compilation (Eqs.~\eqref{eq:asp-role-base}--\eqref{eq:smt-deny}) & Blocks indirect leaks via inherited roles ($\mathcal{R}^*$) and derived facts ($\mathcal{F}^*$) missed by 1-hop checks. \\
 Planning preconditions \& counterexample repair \cite{S39_fikes1971strips,S47_solarlezama2006sketching} & State-blind repair $\rho(a,E)$ \& Theorem~2 identity fallback (Table~\ref{tab:rho-rules}, Fig.~\ref{alg:commit}) & Repairs policy omissions at 0 extra tokens while freezing secret/reachability faults without laundering. \\
-Record--replay \& hash integrity \cite{S56_feng2025agentrr} & Unkeyed SHA-256 ledger $\ell_t,h_t$ (Eq.~\eqref{eq:ledger}) \& Theorem~4 & Replays committed turns bit-for-bit in Godot~4.7.1 with 0 LLM calls under 60/120\,Hz budgets. \\
+Agent record--replay lineage \cite{S56_feng2025agentrr} + SHA-256 chaining & Unkeyed SHA-256 ledger $\ell_t,h_t$ (Eq.~\eqref{eq:ledger}) \& Theorem~4 & Replays committed turns bit-for-bit in Godot~4.7.1 with 0 LLM calls under 60/120\,Hz budgets. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -197,7 +197,7 @@ Edges and inputs become ground facts; rules are positive stratified Datalog:
 \end{align}}
 The unique minimal answer set contains \texttt{deny} iff the query violates a role-inherited or stage-gated disclosure.
 
-\subsubsection{Z3 $\mu Z$ Fixedpoint Datalog~\cite{demoura2008z3}}
+\subsubsection{Z3 $\mu Z$ Fixedpoint Datalog~\cite{demoura2008z3,hoder2011muz}}
 First-order forward axioms admit non-minimal models, so the same Horn clauses run in the least-fixedpoint engine (\texttt{engine="datalog"}) over a 12-bit bitvector sort $\mathcal{B}_{12}$:
 {\footnotesize
 \begin{align}

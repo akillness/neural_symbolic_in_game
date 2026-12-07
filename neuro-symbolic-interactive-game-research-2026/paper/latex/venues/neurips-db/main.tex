@@ -37,11 +37,11 @@
 \maketitle
 
 \begin{abstract}
-Generated game events can satisfy a syntactic schema and cite known facts while requesting inaccessible objects, unauthorized state transitions, or premature secret disclosure. We present \system{}, a reproducible benchmark and deterministic audit suite consolidated in \texttt{nesy\_game.multihop} with Theorems~1--4, Gebru et al.\ \texttt{DATASHEET\_v6.md}~\cite{gebru2021datasheets}, and Croissant~1.0 v6~\cite{akhtar2024croissant} metadata (refer to Supplement v6, \texttt{DATASHEET\_v6.md}, Croissant v6, and anonymized executable Godot~4.7.1 scripts with \texttt{reproduce\_benchmark.py --with-godot}; dual MIT/CC BY 4.0): 1,664 finite-graph checks, 480 Datalog-certified scaling cases (\textbf{P9}: 100.0\% at $\le$7.12\,$\mu$s, $Q{=}1100.19$), a 1,080-instance multi-scale KR benchmark (\textbf{P18}: $R{\le}256, d{\le}10$, 100\% equivalence across \texttt{nesy\_game}, Clingo~5.8.3~\cite{gebser2019clingo}, Z3~5.5.0.0~\cite{demoura2008z3}, and 165/165 certified OWL~2~RL~\cite{motik2012owl2profiles} with cubic scaling cliffs, $Q{=}1948.24$), an authentic Godot~4.7.1 runtime soak (\textbf{P19}: 120/120 5-world parity, 5,000-tick 5-tier soak with zero leaks/unsafe commits), a 1,200-case 6-domain bilingual adversarial escape benchmark (\textbf{P20}: mean domain vocab Jaccard 0.0630, TF-IDF 97.17\% / BM25 96.75\% LODO vs.\ naive keyword 62.67\% with 98.33\% S4 FRR, Cochran's $Q{=}871.39$, $p=2.63\times 10^{-187}$), attested direct HTTPS Anthropic Claude~5.5 API suites across Haiku, Sonnet, and Opus~5.5 (\textbf{P15} 105 ep closed-loop MAS 15/15 hybrid goals vs.\ Safe-RL 0/15~\cite{alshiekh2018shield} and NeMo 1/15~\cite{rebedea2023nemo}; \textbf{P16} 60 factorial + 21 Godot episodes; \textbf{P17} 540 escape evals $\kappa{=}0.8813$), cross-family 3-family CLI tracks (\textbf{P11}--\textbf{P14}), and honest quarantine of blinded human ratings (\texttt{TR01--TR06}, $N{=}0$, \texttt{AWAITING\_HUMAN\_RATERS}) and prospective pilot (0/180, \texttt{NOT\_RUN/BLOCKED}).
+Generated game events can satisfy a syntactic schema and cite known facts while requesting inaccessible objects, unauthorized state transitions, or premature secret disclosure. We present \system{}, a reproducible benchmark and deterministic audit suite consolidated in \texttt{nesy\_game.multihop} with Theorems~1--4, Gebru et al.\ \texttt{DATASHEET\_v6.md}, and Croissant~1.0 v6 metadata (refer to Supplement v6, \texttt{DATASHEET\_v6.md}, Croissant v6, and anonymized executable Godot~4.7.1 scripts with \texttt{reproduce\_benchmark.py --with-godot}; dual MIT/CC BY 4.0): 1,664 finite-graph checks, 480 Datalog-certified scaling cases (\textbf{P9}: 100.0\% at $\le$7.12\,$\mu$s, $Q{=}1100.19$), a 1,080-instance multi-scale KR benchmark (\textbf{P18}: $R{\le}256, d{\le}10$, 100\% equivalence across \texttt{nesy\_game}, Clingo~5.8.3, Z3~5.5.0.0 $\mu Z$, and 165/165 certified OWL~2~RL via RDFLib/OWLRL with cubic scaling cliffs, $Q{=}1948.24$), an authentic Godot~4.7.1 runtime soak (\textbf{P19}: 120/120 5-world parity, 5,000-tick 5-tier soak with zero leaks/unsafe commits), a 1,200-case 6-domain bilingual adversarial escape benchmark (\textbf{P20}: mean domain vocab Jaccard 0.0630, TF-IDF 97.17\% / BM25 96.75\% LODO vs.\ naive keyword 62.67\% with 98.33\% S4 FRR, Cochran's $Q{=}871.39$, $p=2.63\times 10^{-187}$), attested direct HTTPS Anthropic Claude~5.5 API suites across Haiku, Sonnet, and Opus~5.5 (\textbf{P15} 105 ep closed-loop MAS 15/15 hybrid goals vs.\ Safe-RL proxy 0/15 and NeMo proxy 1/15; \textbf{P16} 60 factorial + 21 Godot episodes; \textbf{P17} 540 escape evals $\kappa{=}0.8813$), cross-family 3-family CLI tracks (\textbf{P11}--\textbf{P14}), and honest quarantine of blinded human ratings (\texttt{TR01--TR06}, $N{=}0$, \texttt{AWAITING\_HUMAN\_RATERS}) and prospective pilot (0/180, \texttt{NOT\_RUN/BLOCKED}).
 \end{abstract}
 
 \section{Introduction}
-\input{../_shared/sec_intro_gap_phase5}
+\input{../_shared/sec_intro_gap_phase6}
 
 \begin{figure}[!tbp]
   \centering
@@ -52,7 +52,7 @@ Generated game events can satisfy a syntactic schema and cite known facts while 
 
 \input{../_shared/sec_problem_arch_phase5}
 \input{../_shared/sec_neurips_db_body_phase6}
-\input{../_shared/sec_conclusion_phase5}
+\input{../_shared/sec_conclusion_phase6}
 
 \ifanonymoussubmission
 \else
@@ -70,7 +70,7 @@ Generated game events can satisfy a syntactic schema and cite known facts while 
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{}
-    \item[] Justification: All deterministic counts, multi-scale KR equivalence (\textbf{P18}), Godot~4.7.1 soak (\textbf{P19}), bilingual escape benchmark (\textbf{P20}), attested Phase-5 direct Anthropic API tracks (\textbf{P15}--\textbf{P17}), confound-free Phase-4 3-family denominators (\textbf{P11}--\textbf{P14}), external Safe-RL~\cite{alshiekh2018shield} / NeMo~\cite{rebedea2023nemo} comparators, and unexecuted cohorts (0/180 \texttt{20261103}; $N{=}0$ human raters) match receipts in Supplement v6.
+    \item[] Justification: All deterministic counts, multi-scale KR equivalence (\textbf{P18}), Godot~4.7.1 soak (\textbf{P19}), bilingual escape benchmark (\textbf{P20}), attested Phase-5 direct Anthropic API tracks (\textbf{P15}--\textbf{P17}), confound-free Phase-4 3-family denominators (\textbf{P11}--\textbf{P14}), in-engine Safe-RL~\cite{alshiekh2018shield} / NeMo~\cite{rebedea2023nemo} proxy comparators, and unexecuted cohorts (0/180 \texttt{20261103}; $N{=}0$ human raters) match receipts in Supplement v6.
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
     \item[] Answer: \answerYes{}
@@ -114,7 +114,7 @@ Generated game events can satisfy a syntactic schema and cite known facts while 
 \item {\bf Licenses for existing assets}
     \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Godot~4.7.1, Clingo~\cite{gebser2019clingo}, Z3~\cite{demoura2008z3}, OWL~2~RL~\cite{motik2012owl2profiles}, Datasheets~\cite{gebru2021datasheets}, Croissant~\cite{akhtar2024croissant}, Safe-RL~\cite{alshiekh2018shield}, and NeMo~\cite{rebedea2023nemo} are cited cleanly.
+    \item[] Justification: Godot~4.7.1, Clingo~\cite{gebser2019clingo}, Z3~\cite{demoura2008z3,hoder2011muz}, OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles}, Datasheets~\cite{gebru2021datasheets}, and Croissant~\cite{akhtar2024croissant} are cited cleanly; Safe-RL~\cite{alshiekh2018shield} and NeMo~\cite{rebedea2023nemo} are cited as conceptual inspirations for our custom in-engine proxies rather than imported software assets.
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
     \item[] Answer: \answerYes{}

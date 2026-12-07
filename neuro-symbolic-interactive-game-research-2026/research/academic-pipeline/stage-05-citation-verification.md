@@ -1,7 +1,7 @@
 # Stage 5 Citation Verification / 5단계 인용 검증
 
 Status: **PASS_NO_HALLUCINATED_CITATIONS**
-Audit date: 2026-10-14 (current bounded primary refresh; original audit 2026-08-13; top-venue and related-work refresh on 2026-09-02; independent primary-record and browser cross-check on 2026-09-03)
+Audit date: 2026-12-07 (current bounded primary refresh; prior refreshes 2026-10-14, 2026-09-06, 2026-09-03, 2026-09-02, 2026-08-13)
 
 The 2026-10-14 refresh adds exactly three primary preprint records (S57–S59); dated 2026-09-03 and 2026-09-06 snapshots remain historical records, not silently re-dated.
 
@@ -44,8 +44,8 @@ return an unrelated record's year.
 
 | Status | Count |
 | --- | --- |
-| `VERIFIED` | 48 |
-| `PREPRINT` | 10 |
+| `VERIFIED` | 54 |
+| `PREPRINT` | 4 |
 | `UNMATCHED` | 0 |
 | `HALLUCINATED` | 0 |
 | Total | 58 |
@@ -64,25 +64,11 @@ and Korean sources have identical key sets.
 | Key | Work | arXiv | Confirmation |
 | --- | --- | --- | --- |
 | S02 | Symbolically Scaffolded Play | 2510.25820 | arXiv |
-| S26 | VLM engagement understanding in games | 2603.18480 | OpenAlex, Semantic Scholar, arXiv |
-| S44 | World-State Transformations for Neuro-symbolic Interactive Storytelling | 2605.24719 | OpenAlex, arXiv; Semantic Scholar rate-limited in frozen audit |
-| S52 | AgentSpec: customizable runtime enforcement for LLM agents | 2503.18666 | arXiv, OpenAlex (arXiv-DOI lookup); Semantic Scholar rate-limited; ICSE 2026 acceptance stated on arXiv, no proceedings DOI |
 | S54 | STORY2GAME: generating (almost) everything in an IF game | 2505.03547 | arXiv, OpenAlex; Semantic Scholar rate-limited |
-| S55 | Beyond State Consistency: behavior consistency in text-based world models | 2604.13824 | arXiv, OpenAlex (arXiv-DOI lookup); Semantic Scholar rate-limited |
 | S56 | Get Experience from Practice: LLM agents with record & replay (AgentRR) | 2505.17716 | arXiv, OpenAlex (arXiv-DOI lookup); Semantic Scholar rate-limited |
-| S57 | JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models | 2501.10868 | arXiv v3, OpenAlex DOI lookup; no archival venue established |
-| S58 | Can LLM Agents Stick to the Script? NCP-Bench | 2608.08160 | arXiv v1, OpenAlex DOI lookup; ICML 2026 acceptance comment preserved, no proceedings record established |
-| S59 | The Emperor's New Clothes in Benchmarking? LLM benchmark data contamination | 2503.16402 | arXiv v1, OpenAlex DOI lookup; no archival venue established |
+| S57 | JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models | 2501.10868 | arXiv v3, OpenAlex DOI lookup; no archival venue established (non-archival ICML 2025 ES-FoMo Workshop only) |
 
-These ten works have no resolved archival proceedings record in the current audit. S01 (IVIE) left
-this list when the ICCC 2026 proceedings were published. S46 (Self-Debug) is not claimed as a proceedings
-publication; it left the preprint status when the official OpenReview record established its accepted
-ICLR 2024 poster identity. S45 (Self-Refine) had already left the list
-when its NeurIPS 36 proceedings DOI `10.52202/075280-2019` resolved. S58's arXiv acceptance comment is
-preserved without promoting it to archival status. The manuscripts describe the remaining preprints'
-status or use them only as bounded motivation/comparators. Claim `C-AFFECT-001` remains
-`verified-scope-limited-preprint`, and no conclusion depends on treating a preprint as an archival
-record.
+These four works remain preprints without resolved archival proceedings records in the current audit. S26 (EMNLP 2026, pp. 37184--37201, DOI `10.18653/2026.emnlp-main.1636`), S44 (ICCC'26, ISBN `978-989-54160-8-0`, `ICCC26_paper_156.pdf`), S52 (ICSE 2026, pp. 2938--2950, DOI `10.1145/3744916.3764546`), S55 (EMNLP 2026, pp. 5339--5359, DOI `10.18653/2026.emnlp-main.233`), S58 (ICML 2026, PMLR 306:85171--85192), and S59 (ICML 2025, PMLR 267:57728--57753) were promoted to `VERIFIED` archival status on 2026-12-07, while S46 was updated to its official ICLR 2024 proceedings URL and page range (`8746--8825`). Claim `C-AFFECT-001` remains `verified-scope-limited-preprint`, and no conclusion depends on treating a preprint as an archival record.
 
 ## Publisher-assignment record / 출판사 배정 레코드
 

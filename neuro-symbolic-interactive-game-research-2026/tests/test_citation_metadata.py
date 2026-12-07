@@ -30,22 +30,22 @@ class CitationMetadataTests(unittest.TestCase):
         status_counts, rate_limited = crosswalk_validator._validate_citation_audit_totals(
             self.audit
         )
-        self.assertEqual(status_counts, {"VERIFIED": 48, "PREPRINT": 10})
+        self.assertEqual(status_counts, {"VERIFIED": 54, "PREPRINT": 4})
         self.assertEqual(rate_limited, 22)
         self.assertEqual(
             self.audit["totals"],
             {
                 "entries": 58,
                 "hallucinated": 0,
-                "preprint": 10,
+                "preprint": 4,
                 "semantic_scholar_rate_limited": 22,
                 "unmatched": 0,
-                "verified": 48,
+                "verified": 54,
             },
         )
 
         stale = copy.deepcopy(self.audit)
-        stale["totals"]["verified"] = 47
+        stale["totals"]["verified"] = 53
         with self.assertRaisesRegex(ValueError, "redundant totals drift"):
             crosswalk_validator._validate_citation_audit_totals(stale)
 
@@ -96,14 +96,14 @@ class CitationMetadataTests(unittest.TestCase):
         preprints = current.split("## Preprints", maxsplit=1)[1].split(
             "## Publisher-assignment record", maxsplit=1
         )[0]
-        self.assertIn("| `VERIFIED` | 48 |", current)
-        self.assertIn("| `PREPRINT` | 10 |", current)
+        self.assertIn("| `VERIFIED` | 54 |", current)
+        self.assertIn("| `PREPRINT` | 4 |", current)
         self.assertNotIn("| S01 |", preprints)
         self.assertNotIn("| S46 |", preprints)
         self.assertIn("Preprint citations are flagged advisory", current)
 
         source_ledger = (ROOT / "research/source-ledger.yaml").read_text(encoding="utf-8")
-        self.assertTrue(source_ledger.startswith("as_of: 2026-10-14\n"))
+        self.assertTrue(source_ledger.startswith("as_of: 2026-12-07\n"))
         self.assertIn("official-iccc-proceedings-plus-arxiv-and-index-triangulation", source_ledger)
         self.assertIn("official-openreview-record-and-pdf-plus-venue-list-conflict", source_ledger)
         self.assertIn("marked as equal contributors", source_ledger)
@@ -126,7 +126,7 @@ class CitationMetadataTests(unittest.TestCase):
         self.assertIn("not an inference", refresh["claim_scope"])
 
         source_ledger = (ROOT / "research/source-ledger.yaml").read_text(encoding="utf-8")
-        self.assertTrue(source_ledger.startswith("as_of: 2026-10-14\n"))
+        self.assertTrue(source_ledger.startswith("as_of: 2026-12-07\n"))
         self.assertIn("world-state-transformations-2026", source_ledger)
         self.assertIn("does not establish the absence", source_ledger)
 

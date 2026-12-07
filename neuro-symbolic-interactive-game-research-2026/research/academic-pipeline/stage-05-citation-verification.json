@@ -1,5 +1,27 @@
 {
   "addendum": "The Stage-8 additions and direct game comparator S37-S42 were each verified in Crossref, OpenAlex, and Semantic Scholar. On 2026-08-28 the three repair-precedent references added with the guided-repair method (S44-S46) were verified live against arXiv and OpenAlex (title and year matched on both); Semantic Scholar returned HTTP 429 for all three and is recorded as rate-limited, not as a match failure. On 2026-09-02 a top-venue refresh added S47-S51 (ASPLOS 2006, NeurIPS 2023, ACM Computing Surveys 1983, ICML 2024, CoRL 2022) and resolved S45 to its NeurIPS 2023 proceedings DOI; Crossref/OpenAlex answered, PMLR HTML metadata confirmed the two PMLR volumes, Semantic Scholar returned HTTP 429 for every lookup and is recorded as rate-limited, and OpenReview could not be queried for S46, which therefore stays PREPRINT. On 2026-09-02 a related-work refresh added S52-S56 (AgentSpec, Setting the DC, STORY2GAME, Beyond State Consistency, AgentRR) from the paper-framing feedback: the four arXiv preprints matched title, authors, and year on the arXiv API and OpenAlex (three of them only through arXiv-DOI lookup because OpenAlex title search returned unrelated records); Setting the DC is a non-archival NeurIPS 2025 GenProCC workshop paper whose OpenReview forum and API returned a browser challenge (HTTP 403) during that pass, so its identity initially rested on the official NeurIPS 2025 virtual program record and the GenProCC accepted-paper list; those lists retain a Li-first display later found to conflict with the current paper record. Semantic Scholar returned HTTP 429 for all five and is recorded as rate-limited. On 2026-09-03 a first primary-record pass marked all 55 entries KEEP under the sources it could reach; a second independent browser pass then reached newer primary records and supersedes that pass for the affected metadata. The ACM DOI 10.1145/3742413.3789221 answers 403 to non-browser clients but is confirmed by Crossref. The current preprints are S02, S26, S44, S52, and S54-S56. A second, independent pass by three Aside browser-research sessions on 2026-09-03 confirmed 55/55 resolvable and surfaced four corrections applied here: S46 is an ICLR 2024 accepted poster (OpenReview provides the official accepted-poster record; status PREPRINT -> VERIFIED), S53 lists Ziyi Zeng as first author, S25 carries the full FDG 2020 proceedings title and article number, and the S23 issue note is current (Volume 58, September 2026). The same pass also promoted S01 (IVIE) from preprint to the archival ICCC 2026 proceedings, added the ECAI 2025 volume and pages for S06, and aligned the S12 and S19 titles with their Anthology/OJS records; totals are now 48 VERIFIED and 7 PREPRINT with the 22 rate-limited lookups unchanged.",
+  "bounded_primary_refresh_2026_12_07": {
+    "date": "2026-12-07",
+    "scope": [
+      "S26_wang2026engagement",
+      "S44_gongora2026worldstate",
+      "S46_chen2023selfdebug",
+      "S52_wang2025agentspec",
+      "S55_huang2026beyond",
+      "S58_ma2026ncpbench",
+      "S59_sun2025bdc"
+    ],
+    "sources": [
+      "https://aclanthology.org/2026.emnlp-main.1636/",
+      "https://computationalcreativity.net/iccc26/papers/ICCC26_paper_156.pdf",
+      "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+      "https://api.crossref.org/works/10.1145/3744916.3764546",
+      "https://aclanthology.org/2026.emnlp-main.233/",
+      "https://proceedings.mlr.press/v306/ma26ap.html",
+      "https://proceedings.mlr.press/v267/sun25t.html"
+    ],
+    "result": "Live primary-source verification promoted six preprints (S26, S44, S52, S55, S58, S59) to VERIFIED archival proceedings records (EMNLP 2026, ICCC 2026, ICSE 2026, ICML 2026 PMLR v306, ICML 2025 PMLR v267), updated S26 author name (Rishitosh Kumar Singh), and updated S46 to its official ICLR 2024 proceedings URL and page range (8746--8825). Totals updated from 48 VERIFIED / 10 PREPRINT to 54 VERIFIED / 4 PREPRINT; the 22 Semantic Scholar rate-limited records remain unchanged."
+  },
   "bounded_primary_refresh_2026_10_14": {
     "date": "2026-10-14",
     "scope": ["S57_geng2025jsonschemabench", "S58_ma2026ncpbench", "S59_sun2025bdc"],
@@ -505,21 +527,25 @@
     {
       "arxiv": "2603.18480",
       "bib_year": "2026",
-      "doi": null,
+      "doi": "10.18653/2026.emnlp-main.1636",
       "index_years": {
+        "acl_anthology": "2026",
         "arxiv": "2026",
+        "crossref": "2026",
         "openalex": "2026",
         "semantic_scholar": "2026"
       },
       "key": "S26_wang2026engagement",
       "matched_indices": [
+        "acl_anthology",
+        "crossref",
         "openalex",
         "semantic_scholar",
         "arxiv"
       ],
       "rate_limited_indices": [],
-      "status": "PREPRINT",
-      "year_note": null
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2603.18480 to EMNLP 2026 archival proceedings (pp. 37184--37201, DOI 10.18653/2026.emnlp-main.1636; 3rd author Rishitosh Kumar Singh)."
     },
     {
       "arxiv": null,
@@ -785,19 +811,21 @@
       "doi": null,
       "index_years": {
         "arxiv": "2026",
+        "iccc_proceedings": "2026",
         "openalex": "2026",
         "semantic_scholar": null
       },
       "key": "S44_gongora2026worldstate",
       "matched_indices": [
         "arxiv",
+        "iccc_proceedings",
         "openalex"
       ],
       "rate_limited_indices": [
         "semantic_scholar"
       ],
-      "status": "PREPRINT",
-      "year_note": null
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2605.24719 to archival ICCC 2026 proceedings (ISBN 978-989-54160-8-0, ICCC26_paper_156.pdf)."
     },
     {
       "arxiv": "2303.17651",
@@ -827,6 +855,7 @@
       "doi": null,
       "index_years": {
         "arxiv": "2023",
+        "iclr_proceedings": "2024",
         "openalex": "2023",
         "semantic_scholar": null,
         "openreview": "2024"
@@ -834,6 +863,7 @@
       "key": "S46_chen2023selfdebug",
       "matched_indices": [
         "arxiv",
+        "iclr_proceedings",
         "openalex",
         "openreview"
       ],
@@ -841,7 +871,7 @@
         "semantic_scholar"
       ],
       "status": "VERIFIED",
-      "year_note": "arXiv preprint 2023; ICLR 2024 accepted poster (OpenReview KuPixIqPiq) verified in the browser on 2026-09-03"
+      "year_note": "arXiv preprint 2023; ICLR 2024 accepted poster (OpenReview KuPixIqPiq) verified on 2026-09-03 and updated to official ICLR 2024 proceedings URL and pages 8746--8825 on 2026-12-07"
     },
     {
       "added_at": "top-venue-refresh-2026-09-02",
@@ -946,16 +976,18 @@
     {
       "added_at": "related-work-refresh-2026-09-02",
       "arxiv": "2503.18666",
-      "bib_year": "2025",
-      "doi": null,
+      "bib_year": "2026",
+      "doi": "10.1145/3744916.3764546",
       "index_years": {
         "arxiv": "2025",
+        "crossref": "2026",
         "openalex": "2025",
         "semantic_scholar": null
       },
       "key": "S52_wang2025agentspec",
       "matched_indices": [
         "arxiv",
+        "crossref",
         "openalex"
       ],
       "rate_limited_indices": [
@@ -977,8 +1009,8 @@
         ],
         "openalex_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2503.18666"
       },
-      "status": "PREPRINT",
-      "year_note": "arXiv v3 comment states ICSE 2026 acceptance; no proceedings DOI resolvable, so cited as the preprint. OpenAlex matched only by arXiv DOI lookup (title search returned unrelated records)."
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2503.18666 to ICSE 2026 archival proceedings (pp. 2938--2950, ACM DOI 10.1145/3744916.3764546)."
     },
     {
       "added_at": "related-work-refresh-2026-09-02",
@@ -1077,15 +1109,19 @@
       "added_at": "related-work-refresh-2026-09-02",
       "arxiv": "2604.13824",
       "bib_year": "2026",
-      "doi": null,
+      "doi": "10.18653/2026.emnlp-main.233",
       "index_years": {
+        "acl_anthology": "2026",
         "arxiv": "2026",
+        "crossref": "2026",
         "openalex": "2026",
         "semantic_scholar": null
       },
       "key": "S55_huang2026beyond",
       "matched_indices": [
+        "acl_anthology",
         "arxiv",
+        "crossref",
         "openalex"
       ],
       "rate_limited_indices": [
@@ -1115,8 +1151,8 @@
         ],
         "openalex_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2604.13824"
       },
-      "status": "PREPRINT",
-      "year_note": "OpenAlex matched only by arXiv DOI lookup (title search returned unrelated records)."
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2604.13824 to EMNLP 2026 archival proceedings (pp. 5339--5359, DOI 10.18653/2026.emnlp-main.233)."
     },
     {
       "added_at": "related-work-refresh-2026-09-02",
@@ -1189,9 +1225,9 @@
       "arxiv": "2608.08160",
       "bib_year": "2026",
       "doi": null,
-      "index_years": {"arxiv": "2026", "openalex": "2026"},
+      "index_years": {"arxiv": "2026", "openalex": "2026", "pmlr": "2026"},
       "key": "S58_ma2026ncpbench",
-      "matched_indices": ["arxiv", "openalex"],
+      "matched_indices": ["arxiv", "openalex", "pmlr"],
       "rate_limited_indices": [],
       "retrieval": {
         "arxiv_authors": ["Yingpeng Ma", "Jianhao Yan", "Bei Shi", "Ka Hou Kam", "Runnan Wang", "Xuebo Liu", "Yulong Chen", "Yue Zhang", "Derek F. Wong"],
@@ -1201,19 +1237,19 @@
         "matched_fields": ["title", "authors", "year"],
         "openalex_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2608.08160",
         "revision": "arXiv:2608.08160v1, updated 2026-08-08",
-        "venue_note": "arXiv comment states accepted by ICML 2026; proceedings record not established in this bounded refresh"
+        "venue_note": "ICML 2026, PMLR 306:85171-85192"
       },
-      "status": "PREPRINT",
-      "year_note": "OpenAlex matched by arXiv DOI lookup; acceptance comment is preserved but no archival status is promoted."
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2608.08160 to ICML 2026 archival proceedings (PMLR Vol. 306, pp. 85171--85192)."
     },
     {
       "added_at": "bounded-primary-refresh-2026-10-14",
       "arxiv": "2503.16402",
       "bib_year": "2025",
       "doi": null,
-      "index_years": {"arxiv": "2025", "openalex": "2025"},
+      "index_years": {"arxiv": "2025", "openalex": "2025", "pmlr": "2025"},
       "key": "S59_sun2025bdc",
-      "matched_indices": ["arxiv", "openalex"],
+      "matched_indices": ["arxiv", "openalex", "pmlr"],
       "rate_limited_indices": [],
       "retrieval": {
         "arxiv_authors": ["Yifan Sun", "Han Wang", "Dongbai Li", "Gang Wang", "Huan Zhang"],
@@ -1224,20 +1260,22 @@
         "openalex_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2503.16402",
         "revision": "arXiv:2503.16402v1, updated 2025-03-20"
       },
-      "status": "PREPRINT",
-      "year_note": "OpenAlex matched by arXiv DOI lookup; no archival venue or publisher DOI established in this bounded refresh."
+      "status": "VERIFIED",
+      "year_note": "Promoted on 2026-12-07 from arXiv:2503.16402 to ICML 2025 archival proceedings (PMLR Vol. 267, pp. 57728--57753)."
     }
   ],
   "indices": {
+    "acl_anthology": "https://aclanthology.org (official ACL Anthology proceedings records)",
     "arxiv": "http://export.arxiv.org/api/query (preprint confirmation)",
     "crossref": "https://api.crossref.org (advisory)",
     "genprocc_workshop": "https://genprocc.github.io (official workshop accepted-paper list; used only for S53)",
+    "iccc_proceedings": "https://computationalcreativity.net/iccc26/proceedings/ (official proceedings page; used for S01 and S44)",
+    "iclr_proceedings": "https://proceedings.iclr.cc (official ICLR proceedings metadata)",
     "neurips_virtual": "https://neurips.cc/virtual (official program record; used only for S53)",
     "openalex": "https://api.openalex.org (advisory)",
-    "pmlr": "https://proceedings.mlr.press (HTML citation metadata; used only for PMLR volumes)",
-    "semantic_scholar": "https://api.semanticscholar.org/graph/v1 (primary; partially rate-limited)",
     "openreview": "https://openreview.net (official venue record; used for S46 and S53)",
-    "iccc_proceedings": "https://computationalcreativity.net/iccc26/proceedings/ (official proceedings page; used for S01)"
+    "pmlr": "https://proceedings.mlr.press (HTML citation metadata; used only for PMLR volumes)",
+    "semantic_scholar": "https://api.semanticscholar.org/graph/v1 (primary; partially rate-limited)"
   },
   "method": "metadata-API triangulation plus named official primary pages; no broad publisher-page scraping",
   "schema_version": "1.0.0",
@@ -1246,9 +1284,9 @@
   "totals": {
     "entries": 58,
     "hallucinated": 0,
-    "preprint": 10,
+    "preprint": 4,
     "semantic_scholar_rate_limited": 22,
     "unmatched": 0,
-    "verified": 48
+    "verified": 54
   }
 }
