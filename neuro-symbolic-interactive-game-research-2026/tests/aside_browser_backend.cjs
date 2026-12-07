@@ -139,7 +139,7 @@ async function launch() {
   const sink = http.createServer((request, response) => { sinkRequests++; request.resume(); respond(response, 200, "{}"); });
   await new Promise((resolve) => sink.listen(0, "127.0.0.1", resolve));
   const sinkOrigin = `http://127.0.0.1:${sink.address().port}`;
-  const allowed = new Set(["/dashboard/index.html", "/dashboard/dashboard.css", "/dashboard/dashboard.js", "/dashboard/ontology-map.json", "/dashboard/disclosure-reference.json", "/public/index.icon.png"]);
+  const allowed = new Set(["/dashboard/index.html", "/dashboard/dashboard.css", "/dashboard/dashboard.js", "/dashboard/ontology-map.json", "/dashboard/disclosure-reference.json", "/dashboard/paper-reference.json", "/public/index.icon.png"]);
   const approvedGetReceiptPaths = [...allowed, "/public/index.html", "/__nsg_figure", "/favicon.ico"];
   const server = http.createServer(async (request, response) => {
     try {

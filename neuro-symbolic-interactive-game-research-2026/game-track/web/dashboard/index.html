@@ -4,17 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TRACE-RPG live commit-gate dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=20261111-caption">
+  <link rel="stylesheet" href="dashboard.css?v=20261203-fdg-byok">
   <link rel="icon" type="image/png" href="../public/index.icon.png">
 </head>
 <body>
   <header class="topbar">
-    <div class="title"><span class="brand">TRACE-RPG</span><span class="sub"><em>The Sealed Lighthouse</em> · gameplay view</span></div>
+    <div class="title"><span class="brand">TRACE-RPG</span><span class="sub"><em>The Sealed Lighthouse</em> · ACM FDG '27 · <a class="paper-link" href="/paper/en.pdf" target="_blank" rel="noopener">EN 10p</a> / <a class="paper-link" href="/paper/ko.pdf" target="_blank" rel="noopener">KO 9p</a></span></div>
     <div class="top-metrics" aria-label="Live session counters">
       <span><b id="kpi-commits">—</b><small>commits</small></span><span><b id="kpi-holds" class="coral">—</b><small>holds</small></span><span><b id="kpi-stage">—</b><small>stage</small></span><span><b id="kpi-revision">—</b><small>revision</small></span><span><b id="kpi-facts">—</b><small>facts</small></span><span><b id="kpi-episode">waiting</b><small>episode</small></span>
     </div>
     <span id="link-state" class="pill waiting" role="status" aria-live="polite">waiting for game events</span>
   </header>
+    <span class="byok-label">Live NPC API Key (optional · session memory only)</span>
+    <select id="byok-provider" class="byok-input" aria-label="NPC provider">
+      <option value="auto">Auto</option>
+      <option value="gemini">Gemini</option>
+      <option value="anthropic">Anthropic</option>
+      <option value="openai">OpenAI</option>
+      <option value="custom">Custom</option>
+      <option value="bridge">Bridge</option>
+    </select>
+    <input id="byok-key" class="byok-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste API key (never stored)">
+    <input id="byok-model" class="byok-input byok-model" type="text" autocomplete="off" spellcheck="false" placeholder="Model (optional)">
+    <button id="byok-apply" class="control-button" type="button">Apply</button>
+    <button id="byok-clear" class="control-button secondary" type="button">Clear</button>
+    <span id="byok-status" class="pill waiting" role="status" aria-live="polite">offline</span>
+  </section>
   <main class="dashboard">
     <section class="game card" aria-labelledby="game-title"><div class="card-head"><h1 id="game-title">The Sealed Lighthouse</h1><span class="hint">Click the game to play · WASD move · mouse look · E interact · 1-4 choose · T guide · C case file · H help · <a class="paper-link" href="../public/index.html" target="_blank" rel="noopener">full-screen game</a> (best for the full route on narrow screens)</span></div><div class="frame-wrap"><iframe id="game" src="../public/index.html" title="The Sealed Lighthouse" allow="autoplay; fullscreen"></iframe></div></section>
     <aside class="rail" aria-label="Quest and recent activity">
@@ -31,7 +46,7 @@
     <section class="card disclosure-live" aria-labelledby="disclosure-live-title"><div class="card-head"><h2 id="disclosure-live-title">Live disclosure signals</h2><span id="disclosure-live-status" class="hint" role="status" aria-live="polite">waiting for disclosure events</span></div><p class="diagram-boundary">Content-first readout: typed input → ontology relation and rules → actual checks → decision → state transition. This panel renders only public-safe fields returned by the game.</p><div id="semantic-explanation" class="semantic-flow" aria-live="polite"><p class="empty-note">Waiting for a disclosure outcome or replay. No decision is inferred from an empty stream.</p></div><section class="disclosure-timeline" aria-labelledby="disclosure-timeline-title"><div class="card-head"><h3 id="disclosure-timeline-title">Within-session ordered timeline</h3><span id="timeline-clock" class="hint">engine clock: waiting</span></div><svg id="disclosure-timeline" viewBox="0 0 1000 180" preserveAspectRatio="none" role="img" aria-label="Ordered disclosure signal timeline"></svg><ol id="disclosure-events" class="disclosure-events" aria-label="Ordered disclosure signal events"><li class="empty-note">Waiting for disclosure_outcome or disclosure_replay events.</li></ol></section></section>
     <section class="card frozen-comparison" aria-labelledby="comparison-title"><div class="card-head"><h2 id="comparison-title">Frozen independent comparison</h2><span id="comparison-status" class="hint">waiting for disclosure-reference.json</span></div><p class="diagram-boundary">This lane loads only the trusted local frozen comparison contract; it is not a live trend or game result.</p><p id="comparison-claim-boundary" class="comparison-note">Waiting for the bounded checker claim boundary. No comparison claim is inferred before validation.</p><div class="comparison-grid"><div><svg id="comparison-graph" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Frozen comparison counts by arm"></svg><div class="comparison-legend" id="comparison-legend" aria-label="Frozen comparison legend"></div></div><div class="tbl-wrap"><table id="comparison-matrix" class="tbl" aria-label="Frozen comparison cell status matrix"></table></div></div><div id="rule-boundaries" class="rule-boundaries" aria-label="Disclosure rule boundaries"></div></section>
     <details class="engineering card"><summary>Engineering detail <span class="hint">reviewer view · not needed to play</span><span class="pill boundary">engineering demonstration · not evidence</span></summary><div class="engineering-content">
-      <div class="engineering-status"><span id="session-hash" class="mono" title="SHA-256 of the committed canonical snapshot">state —</span><a class="paper-link" href="/paper/en.pdf" download>English paper</a><a class="paper-link" href="/paper/ko.pdf" download>한국어 논문</a></div>
+      <div class="engineering-status"><span id="session-hash" class="mono" title="SHA-256 of the committed canonical snapshot">state —</span><a class="paper-link" href="/paper/en.pdf" download>ACM FDG '27 EN (10p)</a><a class="paper-link" href="/paper/ko.pdf" download>ACM FDG '27 KO (9p)</a></div>
       <section class="ontology-map card" aria-labelledby="ontology-map-title">
         <div class="card-head"><h2 id="ontology-map-title">Ontology structure → evidence / <span lang="ko">온톨로지 구조 → 근거</span></h2></div>
         <p class="diagram-boundary" id="ontology-map-boundary">Read-only declarations and latest public disclosure event are separate. Missing/unreported evidence is never pass. Full canonical state is unavailable from this projection. / <span lang="ko">읽기 전용 선언과 최신 공개 이벤트는 별개이다. 누락·미보고 근거는 통과가 아니다. 전체 정규 상태는 이 투영에서 확인할 수 없다.</span></p>
@@ -50,6 +65,6 @@
     </div></details>
   </main>
   <footer class="bar foot"><span>Data path: Godot presentation layer → <code>window.parent.postMessage</code> → this page. The dashboard renders returned game events; it cannot propose, repair, or commit.</span></footer>
-  <script src="dashboard.js?v=20261023-signal-explainer"></script>
+  <script src="dashboard.js?v=20261203-fdg-byok"></script>
 </body>
 </html>

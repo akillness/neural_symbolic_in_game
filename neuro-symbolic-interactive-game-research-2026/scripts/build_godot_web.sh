@@ -113,7 +113,10 @@ run_godot_checked "$STAGE_DIR/import.log" \
 run_godot_checked "$STAGE_DIR/export.log" \
   "$GODOT_BIN" --headless --path "$STAGED_PROJECT" \
     --export-release "Web" "$STAGED_OUTPUT/index.html"
-cp "$WEB_CONFIG/vercel.json" "$STAGED_OUTPUT/vercel.json"
+if [[ -f "$WEB_CONFIG/npc-byok.js" ]]; then
+  cp "$WEB_CONFIG/npc-byok.js" "$STAGED_OUTPUT/npc-byok.js"
+fi
+cp "$WEB_CONFIG/npc-byok.js" "$STAGED_OUTPUT/npc-byok.js"
 cp "$GODOT_PROJECT/assets/fonts/OFL.txt" "$STAGED_OUTPUT/NanumGothic-OFL.txt"
 
 mkdir -p "$OUTPUT_DIR"

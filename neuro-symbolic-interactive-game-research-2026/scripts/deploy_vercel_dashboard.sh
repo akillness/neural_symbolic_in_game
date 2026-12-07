@@ -30,12 +30,19 @@ if [[ "$#" -gt 1 ]]; then
   exit 2
 fi
 
-for language in en ko; do
-  if [[ ! -s "$PROJECT_ROOT/paper/latex/$language/main.pdf" ]]; then
-    echo "Missing $language manuscript; run make -C paper/latex check before deployment." >&2
-    exit 1
-  fi
-done
+EN_PDF="$PROJECT_ROOT/paper/latex/venues/fdg/main.pdf"
+KO_PDF="$PROJECT_ROOT/paper/latex/venues/fdg/main_ko.pdf"
+[[ -s "$EN_PDF" ]] || EN_PDF="$PROJECT_ROOT/paper/latex/en/main.pdf"
+[[ -s "$KO_PDF" ]] || KO_PDF="$PROJECT_ROOT/paper/latex/ko/main.pdf"
+
+if [[ ! -s "$EN_PDF" ]]; then
+  echo "Missing en manuscript; run make -C paper/latex check before deployment." >&2
+  exit 1
+fi
+if [[ ! -s "$KO_PDF" ]]; then
+  echo "Missing ko manuscript; run make -C paper/latex check before deployment." >&2
+  exit 1
+fi
 
 # Ignored export files may predate source edits. Always build the current game,
 # including for a dry run, before recording the exact bytes to be published.
@@ -47,9 +54,12 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/site/dist/paper"
 rsync -a --exclude vercel.json "$WEB/public/" "$STAGE/site/dist/public/"
 rsync -a --exclude screenshots --exclude 'README*' "$WEB/dashboard/" "$STAGE/site/dist/dashboard/"
-for language in en ko; do
-  cp "$PROJECT_ROOT/paper/latex/$language/main.pdf" "$STAGE/site/dist/paper/$language.pdf"
-done
+if [[ -f "$WEB/npc-byok.js" ]]; then
+  cp "$WEB/npc-byok.js" "$STAGE/site/dist/public/npc-byok.js"
+  cp "$WEB/npc-byok.js" "$STAGE/site/dist/dashboard/npc-byok.js"
+fi
+cp "$EN_PDF" "$STAGE/site/dist/paper/en.pdf"
+cp "$KO_PDF" "$STAGE/site/dist/paper/ko.pdf"
 cp "$WEB/vercel.dashboard.json" "$STAGE/site/vercel.json"
 
 echo "== Staged site receipts"

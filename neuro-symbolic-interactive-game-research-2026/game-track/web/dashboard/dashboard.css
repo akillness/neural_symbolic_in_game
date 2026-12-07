@@ -309,3 +309,9 @@ body { overflow-x:hidden; }
   .ontology-table td::before { content:attr(data-label); display:block; color:var(--muted); font-weight:600; margin-bottom:4px; }
   .ontology-rule-sets { grid-template-columns:minmax(0,1fr); }
 }
+.byok-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 20px; border-bottom:1px solid var(--line); background:#0a131c; }
+.byok-label { color:var(--muted); font-size:12px; margin-right:4px; }
+.byok-input { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:12px; }
+.byok-model { width:150px; }
+#byok-key { width:210px; }
+@media (max-width:760px) { .byok-bar { padding:8px 12px; } #byok-key { width:100%; } }

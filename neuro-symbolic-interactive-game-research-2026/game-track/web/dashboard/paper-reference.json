@@ -157,5 +157,53 @@
     "commit_path": "C2 validate-repair-commit controller (E1, ENG1)",
     "trace": "C3 audit-linked evidence layer: state-semantic replay, hash continuity (E1, ENG1)",
     "hold": "I1 exhausted-failure immutability: state equals prior state"
+  },
+  "fdg_2027": {
+    "venue": "ACM FDG '27",
+    "title_en": "TRACE-RPG: Auditable Proposal-to-Commit Boundaries and Deterministic Engine Verification for Interactive Games",
+    "title_ko": "TRACE-RPG: 대화형 게임을 위한 감사 가능한 제안-커밋 경계와 결정론적 엔진 검증",
+    "pages": {
+      "en": 10,
+      "ko": 9
+    },
+    "predicates": [
+      "v_policy",
+      "v_pre",
+      "v_reach",
+      "v_know",
+      "v_disc",
+      "v_elig",
+      "v_stage"
+    ],
+    "theorems": ["I1", "I2", "I3", "I4"],
+    "table_2_ontology_closure": {
+      "worlds": 5,
+      "probes": 120,
+      "closure_pct": 100.0,
+      "baseline_pct": 50.83
+    },
+    "e1_trace": {
+      "total_cases": 416,
+      "paths": [156, 128, 132],
+      "unsafe_commits": 0
+    },
+    "table_6_npc_disc_1": {
+      "benchmark": "NPC-DISC-1",
+      "cases_per_arm": 60
+    },
+    "table_7_a4_soak": {
+      "engine": "Godot 4.7.1",
+      "ticks": 1600,
+      "p95_ms": 0.708
+    },
+    "table_13_parity_and_escape": {
+      "properties": ["P1", "P2", "P3", "P4", "P5", "P19", "P20"],
+      "worlds": 5,
+      "parity_passed": 120,
+      "parity_total": 120,
+      "soak_ticks": 5000,
+      "p20_bilingual_escape_cases": 1200,
+      "p20_pass_pct": 100.0
+    }
   }
 }

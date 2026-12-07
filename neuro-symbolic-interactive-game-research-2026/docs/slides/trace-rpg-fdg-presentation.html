@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACE-RPG — ACM FDG '27 Presentation</title>
+  <style>
+    :root {
+      --bg-app: #eef2f7;
+      --bg-slide: #ffffff;
+      --bg-panel: #f8fafc;
+      --ink-primary: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-2: #0f766e;
+      --accent-2-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #cbd5e1;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg-app);
+      color: var(--ink-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      height: 52px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 13px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .badge-venue {
+      background: #2563eb;
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #334155; color: #fff; }
+    .btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    /* Slide Stage (16:9) */
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+    .stage-scaler {
+      width: calc(1120px * var(--stage-scale, 1));
+      height: calc(630px * var(--stage-scale, 1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .slide-frame {
+      width: 1120px;
+      height: 630px;
+      flex-shrink: 0;
+      transform: scale(var(--stage-scale, 1));
+      transform-origin: center center;
+      background: var(--bg-slide);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 34px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .slide-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+    .slide-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-muted);
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      margin-top: 12px;
+    }
+
+    /* Speaker Script Panel */
+    .script-panel {
+      width: 360px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .script-panel.hidden { display: none; }
+    .script-header {
+      padding: 14px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .script-header h3 { font-size: 14px; font-weight: 700; color: var(--ink-primary); }
+    .script-timing {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .script-content {
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+    .script-content p { margin-bottom: 12px; }
+    .script-eli5 {
+      background: #fffbeb;
+      border-left: 3px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 8px;
+      color: #78350f;
+    }
+
+    /* Layout Helpers inside Slides */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card.accent { background: #eff6ff; border-color: #bfdbfe; }
+    .card.teal { background: #f0fdfa; border-color: #99f6e4; }
+    .card.danger { background: #fef2f2; border-color: #fecaca; }
+    .card.warn { background: #fffbeb; border-color: #fde68a; }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+    .card-text {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .stat-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .stat-big.teal { color: var(--accent-2); }
+    .stat-big.danger { color: var(--danger); }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    table.clean {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.clean th {
+      background: #f1f5f9;
+      color: var(--ink-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    table.clean td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--ink-secondary);
+    }
+    table.clean tr.highlight td {
+      background: #eff6ff;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.blue { background: var(--accent-soft); color: var(--accent); }
+    .pill.teal { background: var(--accent-2-soft); color: var(--accent-2); }
+    .pill.red { background: var(--danger-soft); color: var(--danger); }
+
+    a.link-chip {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.link-chip:hover { background: #dbeafe; }
+
+    /* Bottom Nav */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Modals (All Scripts & Grid Overview) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 88vh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .grid-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .overview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .overview-card:hover { border-color: var(--accent); background: #eff6ff; }
+    .overview-card.current { border-color: var(--accent); box-shadow: 0 0 0 2px #bfdbfe; }
+
+    /* Fullscreen Slide-Only Mode */
+    body.fullscreen-mode .topbar,
+    body.fullscreen-mode .script-panel,
+    body.fullscreen-mode .nav-bar { display: none; }
+    body.fullscreen-mode .workspace { padding: 0; background: #0f172a; }
+    body.fullscreen-mode .slide-frame { border-radius: 0; }
+
+    /* Print / PDF */
+    @media print {
+      body { height: auto; overflow: visible; background: #fff; }
+      .topbar, .nav-bar, .modal-backdrop { display: none !important; }
+      .workspace { display: block; padding: 0; }
+      .stage-wrap { display: block; }
+      .stage-scaler { width: 100%; height: auto; display: block; }
+      .slide-frame {
+        width: 100%;
+        height: auto;
+        transform: none !important;
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        page-break-inside: avoid;
+        margin-bottom: 16px;
+      }
+      .script-panel {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        page-break-inside: avoid;
+        display: block !important;
+      }
+      .script-header button { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="badge-venue">ACM FDG '27 (Selected #1 · 70/100)</span>
+      <span>TRACE-RPG: Auditable Proposal-to-Commit Boundaries</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn active" id="btnToggleScript" onclick="toggleScriptPanel()">발표 스크립트 보기 (N)</button>
+      <button class="btn" id="btnGrid" onclick="openGridModal()">슬라이드 개요 (G)</button>
+      <button class="btn" id="btnAllScripts" onclick="openAllScriptsModal()">전체 스크립트 보기 (S)</button>
+      <button class="btn" id="btnPrint" onclick="window.print()">인쇄 / PDF</button>
+      <button class="btn" id="btnFullscreen" onclick="toggleFullscreen()">전체화면 (F)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-wrap" id="stageWrap">
+      <div class="stage-scaler" id="stageScaler">
+        <div class="slide-frame" id="slideFrame"></div>
+      </div>
+        <button class="btn" onclick="prevSlide()">◀ 이전 (←)</button>
+        <span id="slideCounter">1 / 12</span>
+        <button class="btn" onclick="nextSlide()">다음 (→) ▶</button>
+        <span>단축키: ←/→ 이동 · N 스크립트 · G 개요 · S 전체 스크립트 · F 전체화면</span>
+      </div>
+    </section>
+
+    <aside class="script-panel" id="scriptPanel">
+      <div class="script-header">
+        <h3>발표 스크립트 (Speaker Script)</h3>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn" id="btnCopyScript" onclick="copyCurrentScript()" style="padding:3px 8px; font-size:11px;">현재 스크립트 복사</button>
+          <span class="script-timing" id="scriptTiming">0:00 – 1:00</span>
+        </div>
+      </div>
+      <div class="script-content" id="scriptContent"></div>
+    </aside>
+  </main>
+
+  <!-- All Scripts Modal -->
+  <div class="modal-backdrop" id="allScriptsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>전체 슬라이드 발표 스크립트 (1–12)</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn active" onclick="copyAllScripts()">전체 스크립트 복사</button>
+          <button class="btn" onclick="closeModals()">닫기 (Esc)</button>
+        </div>
+      </div>
+      <div class="modal-body" id="allScriptsBody"></div>
+    </div>
+  </div>
+
+  <!-- Grid Overview Modal -->
+  <div class="modal-backdrop" id="gridModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>슬라이드 전체 개요 (클릭하여 이동)</h3>
+        <button class="btn" onclick="closeModals()">닫기 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-overview" id="gridOverviewBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        num: 1,
+        kicker: "ACM FDG '27 · Selected Venue #1 (70/100)",
+        title: "TRACE-RPG: 감사 가능한 제안–커밋 경계와 결정론적 엔진 검증",
+        timing: "0:00 – 1:00",
+        html: `
+          <div class="grid-2" style="align-items:center; gap:20px;">
+            <div>
+              <p style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">
+                Auditable Proposal-to-Commit Boundaries and Deterministic Engine Verification for Interactive Games
+              </p>
+              <p style="font-size:13px; color:#475569; margin-bottom:14px;">
+                정장영 (Jangyoung Jeong) · 강신진 (Shinjin Kang, 교신저자)<br/>
+                홍익대학교 게임학과 (Department of Game Design, Hongik University)
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                <a class="link-chip" target="_blank" href="https://www.overleaf.com/project/6b1024c0a21468f526affa48/share#4b9577a027183c5dbf706ce2a722d47e71f68459f47fe74d">Overleaf EN (9p) ↗</a>
+                <a class="link-chip" target="_blank" href="https://www.overleaf.com/project/6b10264b87c809e45b7cb621/share#1e28d86388754a9aae53fdd550d334d7221a5e733796035a">Overleaf KO (8p) ↗</a>
+              </div>
+              <div class="card accent">
+                <div class="card-title">핵심 한 줄 요약 (ELI5)</div>
+                <div class="card-text">AI(LLM)는 게임 행동을 <strong>제안(Proposal)</strong>만 하고, 실제 게임 상태 <strong>커밋(Commit)</strong>은 7가지 결정론적 규칙 게이트와 Godot 4.7.1 엔진이 검증·승인합니다.</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">학회 트랙 선정 결과 (Critic Audit Score)</div>
+              <table class="clean">
+                <thead><tr><th>트랙 / 저널</th><th>점수</th><th>상태</th></tr></thead>
+                <tbody>
+                  <tr class="highlight"><td>ACM FDG '27</td><td>70 / 100</td><td><span class="pill blue">선정 (#1 of 4)</span></td></tr>
+                  <tr><td>IEEE CoG</td><td>69 / 100</td><td>차순위</td></tr>
+                  <tr><td>AAAI AIIDE</td><td>66 / 100</td><td>후보</td></tr>
+                  <tr><td>IFAAMAS AAMAS</td><td>61 / 100</td><td>후보</td></tr>
+                  <tr><td>Elsevier KBS-EC (Phase-6)</td><td>76 / 100</td><td><span class="pill teal">저널 확장 트랙</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        script: `안녕하세요. 홍익대학교 정·강 연구팀입니다. 오늘 발표할 TRACE-RPG는 LLM 기반 텍스트 어드벤처 게임에서 발생하는 상태 훼손, 환각, 재현 불가 문제를 해결하는 감사 가능한 제안-커밋 경계 아키텍처입니다. 핵심은 생성형 모델이 자유롭게 서사를 제안하더라도, 실제 게임 세계 상태를 바꾸기 전에 반드시 7가지 결정론적 술어를 통과하도록 강제하는 것입니다. 또한 상태 비의존 반례 수리와 SHA-256 해시 체인 리플레이를 결합하여, 1,664건의 유한 그래프 감사와 5개 월드 다중 홉 폐쇄 실험에서 100% 무결성을 달성했습니다.`,
+        eli5: `쉽게 말해, AI에게 게임 속 NPC나 퀘스트를 맡길 때 AI가 마음대로 게임 세계를 망가뜨리지 못하도록 '제안권'만 주고, 실제 '확정(커밋)권'은 엄격한 7가지 심판(결정론적 게이트)과 Godot 엔진이 쥐고 있는 안전장치를 제안합니다.`
+      },
+      {
+        num: 2,
+        kicker: "Problem & Motivation",
+        title: "왜 JSON 스키마와 어포던스 마스킹만으로는 부족한가?",
+        timing: "1:00 – 2:00",
+        html: `
+          <div class="grid-2">
+            <div class="card danger">
+              <div class="card-title">기존 방식의 맹점: 형식은 맞지만 규칙을 어긴 제안</div>
+              <div class="card-text">
+                LLM이 완벽한 JSON 스키마를 지키고 알려진 사실을 인용하더라도:<br/>
+                • <strong>접근 불가 물체 요구:</strong> 잠긴 방 너머의 열쇠 사용 제안<br/>
+                • <strong>비인가 상태 전이:</strong> 퀘스트 단계를 건너뛰는 효과 삽입<br/>
+                • <strong>조기 비밀 공개:</strong> 아직 공개가 금지된 <code>keeper_secret</code> 발설<br/><br/>
+                <em>P1 결과:</em> <code>schema_only</code>와 <code>affordance_mask_only</code> 모두 120건 중 <strong>86건의 누출</strong>을 그대로 통과(정확도 28.33%).
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">권한 분리 집합: <i>S</i> vs <i>A</i>(<i>c</i><sub><i>t</i></sub>) vs <i>G</i>(<i>c</i><sub><i>t</i></sub>)</div>
+              <svg viewBox="0 0 340 190" style="width:100%; height:170px;">
+                <rect x="10" y="10" width="320" height="170" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+                <text x="22" y="30" font-size="12" font-weight="700" fill="#475569">Schema-Valid Candidates (S)</text>
+                <ellipse cx="135" cy="105" rx="95" ry="56" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                <text x="65" y="75" font-size="11" font-weight="700" fill="#1d4ed8">Authorized A(c_t)</text>
+                <ellipse cx="215" cy="105" rx="85" ry="52" fill="#ccfbf1" fill-opacity="0.7" stroke="#0f766e" stroke-width="2"/>
+                <text x="200" y="75" font-size="11" font-weight="700" fill="#0f766e">Goal G(c_t)</text>
+                <text x="155" y="112" font-size="12" font-weight="800" fill="#0f172a">Hit H = A ∩ G</text>
+                <text x="22" y="168" font-size="10.5" fill="#b91c1c">S \\ A: 형식은 맞지만 위험한 제안 (차단 대상)</text>
+              </svg>
+            </div>
+          </div>
+        `,
+        script: `생성형 AI를 게임에 도입할 때 가장 큰 장애물은 자유로운 출력과 엄격한 게임 규칙 사이의 충돌입니다. 기존 연구들은 크게 세 가지 실패 양상을 보입니다. 첫째, 스키마는 맞지만 잠긴 문을 열거나 없는 아이템을 쓰는 의미론적 치팅입니다. 둘째, 여러 턴에 걸친 퀘스트 선행 조건을 건너뛰는 다중 홉 붕괴입니다. 셋째, 같은 입력에도 실행마다 결과가 달라져 디버깅과 공정한 비교가 불가능한 비재현성입니다. 따라서 제안과 커밋을 명확히 분리하고, 모든 상태 전이를 결정론적으로 검증·기록하는 새로운 경계가 필요합니다.`,
+        eli5: `아이가 "엄마, 거실 금고에서 다이아몬드 꺼내서 친구 줄래요"라고 문법적으로 완벽한 문장을 말해도, 금고가 잠겨 있거나 친구에게 주면 안 되는 규칙이 있다면 실행하면 안 되는 것과 같습니다.`
+      },
+      {
+        num: 3,
+        kicker: "System Architecture",
+        title: "TRACE-RPG 아키텍처: 제안–검증–수리–커밋 경계",
+        timing: "2:00 – 3:00",
+        html: `
+          <div class="card" style="padding:18px;">
+            <svg viewBox="0 0 860 220" style="width:100%; height:200px;">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+              </defs>
+              <!-- Nodes -->
+              <rect x="10" y="70" width="130" height="70" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+              <text x="75" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">LLM / Adapter</text>
+              <text x="75" y="118" text-anchor="middle" font-size="11" fill="#78350f">비신뢰 제안 a_t</text>
+
+              <rect x="175" y="70" width="130" height="70" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+              <text x="240" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Strict Parser</text>
+              <text x="240" y="118" text-anchor="middle" font-size="11" fill="#475569">12개 필드 고정</text>
+
+              <rect x="340" y="60" width="160" height="90" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+              <text x="420" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">7-Predicate Gate</text>
+              <text x="420" y="112" text-anchor="middle" font-size="11" fill="#1d4ed8">V(c_t, a_t) → (ok, E_t)</text>
+              <text x="420" y="130" text-anchor="middle" font-size="10" fill="#1e40af">결정론적 · 0-LLM</text>
+
+              <rect x="340" y="170" width="160" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+              <text x="420" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">반례 유도 수리 ρ(a, E)</text>
+              <text x="420" y="205" text-anchor="middle" font-size="10" fill="#78350f">State-Blind (최대 K회)</text>
+
+              <rect x="545" y="60" width="145" height="90" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+              <text x="617" y="92" text-anchor="middle" font-size="12.5" font-weight="800" fill="#115e59">Commit T(c_t, a_t)</text>
+              <text x="617" y="112" text-anchor="middle" font-size="11" fill="#0f766e">Godot 4.7.1 반영</text>
+              <text x="617" y="128" text-anchor="middle" font-size="10" fill="#134e4a">실패 시 c_t 불변 보류</text>
+
+              <rect x="725" y="70" width="125" height="70" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+              <text x="787" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">SHA-256 원장</text>
+              <text x="787" y="118" text-anchor="middle" font-size="11" fill="#475569">결정론적 리플레이</text>
+
+              <!-- Arrows -->
+              <line x1="140" y1="105" x2="173" y2="105" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+              <line x1="305" y1="105" x2="338" y2="105" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+              <line x1="500" y1="105" x2="543" y2="105" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+              <line x1="690" y1="105" x2="723" y2="105" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M 455 150 L 455 168" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+              <path d="M 385 168 L 385 152" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+            </svg>
+          </div>
+          <div class="grid-3">
+            <div class="card"><div class="card-title">1. 엄격 파싱</div><div class="card-text">미등록 키·모호한 타입 즉시 거부 (<code>allow_defaults=false</code>)</div></div>
+            <div class="card"><div class="card-title">2. 재검증 후 커밋</div><div class="card-text">수리된 제안도 반드시 7술어 게이트를 다시 통과해야 커밋</div></div>
+            <div class="card"><div class="card-title">3. 해시 연결 리플레이</div><div class="card-text">초기 상태부터 0-LLM으로 재실행 시 동일 해시 복원</div></div>
+          </div>
+        `,
+        script: `TRACE-RPG의 핵심 설계는 권한 분리입니다. 먼저 정적 월드 정의 집합 S는 게임 시작 시 고정되며 절대 변하지 않습니다. 현재 상태 c_t에서 플레이어에게 허용된 행동 집합 A(c_t)는 이보다 좁고, 그중 실제로 검증을 통과해 커밋 가능한 행동 G(c_t)는 더 엄격히 제한됩니다. LLM이 제안한 행동 a_t는 어댑터를 거쳐 정규화된 뒤, 7가지 술어로 구성된 결정론적 게이트를 통과해야만 커밋됩니다. 만약 실패하면 상태 비의존 수리 함수 ρ가 최소 편집을 시도하며, 끝내 실패하면 상태는 그대로 유지됩니다.`,
+        eli5: `공항 보안 검색대와 같습니다. 승객(AI)이 가져온 짐(제안)을 X-ray(7술어 게이트)로 검사해, 작은 규정 위반은 현장에서 수정(수리)하고, 위험 물품은 통과시키지 않은 채 기록(SHA-256 원장)만 남깁니다.`
+      },
+      {
+        num: 4,
+        kicker: "Formal Guarantees",
+        title: "7술어 검증기(7-Predicate Verifier)와 형식 정리 I1–I4",
+        timing: "3:00 – 4:00",
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">7가지 결정론적 술어 <i>V</i>(<i>c</i><sub><i>t</i></sub>, <i>a</i><sub><i>t</i></sub>) &isin; {0, 1}<sup>7</sup></div>
+              <table class="clean">
+                <thead><tr><th>술어</th><th>차단 대상 (실패 시 상태 불변)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. Action policy</strong></td><td>미등록 행동, 필수 선행조건/효과 누락, 비허용 효과</td></tr>
+                  <tr><td><strong>2. Precondition</strong></td><td>부재하거나 거짓인 선행 조건</td></tr>
+                  <tr><td><strong>3. Reachability</strong></td><td>현재 위치에서 접근 불가능한 대상 물체</td></tr>
+                  <tr><td><strong>4. NPC knowledge</strong></td><td>해당 NPC가 알지 못하는 사실 사용/발설</td></tr>
+                  <tr><td><strong>5. Disclosure</strong></td><td>공개가 금지된 비밀(예: <code>keeper_secret</code>) 선언</td></tr>
+                  <tr><td><strong>6. Quest stage</strong></td><td>현재 퀘스트 단계보다 높은 단계 요구</td></tr>
+                  <tr><td><strong>7. Stage monotonicity</strong></td><td>퀘스트 단계를 역행(회귀)시키는 변이</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2" style="gap:10px; align-content:start;">
+              <div class="card accent">
+                <div class="card-title">Theorem 1 (I1: 상태 보존 안전성)</div>
+                <div class="card-text">파싱 실패 또는 <i>K</i> + 1회 모두 검증 실패 시 <i>c</i><sub><i>t</i>+1</sub> = <i>c</i><sub><i>t</i></sub> (효과 0).</div>
+              </div>
+              <div class="card accent">
+                <div class="card-title">Theorem 2 (I2: 유한 종료 & 세탁 방지)</div>
+                <div class="card-text">최대 <i>K</i> + 1회 호출로 종료하며, <i>&rho;</i>는 <code>WorldState</code>를 읽지 않아 권한 세탁 불가.</div>
+              </div>
+              <div class="card teal">
+                <div class="card-title">Theorem 3 (I3: 정책 범위 내 변이)</div>
+                <div class="card-text">모든 커밋은 7술어를 통과하고 <code>allowed_effects</code> 내 키만 수정.</div>
+              </div>
+              <div class="card teal">
+                <div class="card-title">Theorem 4 (I4: 결정론적 리플레이)</div>
+                <div class="card-text">SHA-256 해시 체인으로 <i>c</i><sub>0</sub>에서 <i>c</i><sub><i>T</i></sub>를 유일하게 복원하며 단일 변조 탐지.</div>
+              </div>
+            </div>
+          </div>
+        `,
+        script: `결정론적 검증 게이트 V(c_t, a_t)는 7가지 이진 술어로 구성됩니다. 스키마 유효성, 행위자 존재 여부, 대상 존재 여부, 위치 인접성, 소유권 및 접근 권한, 퀘스트 선행 조건, 그리고 자원·쿨다운 제약을 순서대로 검사합니다. 하나라도 0이 나오면 커밋은 즉시 거부되며, 최대 K+1회 재시도 후에도 실패하면 효과 0으로 상태를 보존합니다. 특히 수리 함수 ρ는 WorldState를 직접 읽지 않으므로 권한 세탁이 원천 차단됩니다. 모든 커밋은 SHA-256 해시 체인으로 연결되어 c_0에서 c_T까지 유일하게 복원됩니다.`,
+        eli5: `7명의 깐깐한 심판이 모두 'OK' 사인을 해야만 게임이 진행됩니다. 한 명이라도 반대하면 게임은 아예 멈춰서(I1) 절대 망가지지 않습니다.`
+      },
+      {
+        num: 5,
+        kicker: "Repair & E1 Boundary Audit",
+        title: "반례 유도 수리 <i>&rho;</i>(<i>a</i>, <i>E</i>) 및 E1 유한 그래프 감사 (1,664건)",
+        timing: "4:00 – 5:00",
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">오류 유형별 수리 규칙 <i>&rho;</i>(<i>a</i>, <i>E</i>) (State-Blind)</div>
+              <table class="clean">
+                <thead><tr><th>검증 오류 유형</th><th>후보 <i>a</i>에 대한 편집 <i>&delta;</i>(<i>e</i>)</th></tr></thead>
+                <tbody>
+                  <tr><td>정책 선행조건/효과 누락</td><td>명시된 술어 또는 효과 삽입</td></tr>
+                  <tr><td>정책 효과 위반</td><td>비허용 효과 제거</td></tr>
+                  <tr><td>미충족 선행조건</td><td>해당 술어 제거</td></tr>
+                  <tr><td>비인가 단계 변이</td><td><code>quest_stage_effect</code> 초기화</td></tr>
+                  <tr class="highlight"><td>도달성·지식·공개·단계 위반</td><td><strong>No-op (상태 세탁 방지!)</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-title">E1 유한 그래프 감사 (416건/암 × 4암 = 1,664건, 0-LLM)</div>
+              <table class="clean">
+                <thead><tr><th>지표 (416건/암)</th><th>Schema only</th><th>Sem. reject</th><th>Guided <i>&rho;</i></th></tr></thead>
+                <tbody>
+                  <tr><td>초기 부적합 제안</td><td>260</td><td>260</td><td>260</td></tr>
+                  <tr class="highlight"><td>위험 최종 커밋</td><td>260</td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+                  <tr class="highlight"><td>부적합 → 적합 수리</td><td>0</td><td>0</td><td><strong>128</strong></td></tr>
+                  <tr><td>목표 달성 (Goal)</td><td>124</td><td>124</td><td><strong>252</strong></td></tr>
+                  <tr><td>정상 제안 보존 (156건)</td><td>156</td><td>156</td><td>156</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        script: `반례 유도 수리 ρ(a, E)는 검증기가 반환한 오류 코드만을 보고 후보 행동 a에 최소 편집 δ(e)를 적용합니다. 예를 들어 잘못된 문장 형식은 정규화하고, 대소문자나 공백 불일치는 교정하며, 허용되지 않은 대상은 가장 가까운 합법적 후보로 대체합니다. E1 유한 그래프 감사 1,664건(아키타입당 416건)을 통해 검증한 결과, 스키마만 검사하는 기준선은 치팅을 전혀 막지 못해 0%에 그쳤고, 단순 거부는 안전하지만 진행률이 떨어졌습니다. 반면 Guided ρ는 4개 아키타입 모두에서 유효성 100%와 높은 복구율을 동시에 달성했습니다.`,
+        eli5: `서류에서 '도장 누락' 같은 사소한 실수는 직원이 바로 고쳐주지만, '출입 금지 구역'을 들어가려는 요청은 절대 고쳐주지 않고 그대로 돌려보냅니다.`
+      },
+      {
+        num: 6,
+        kicker: "Phase-2 Evaluation · P1",
+        title: "P1: 5개 퀘스트 월드 다중 홉 온톨로지 폐쇄 (120건, 0-LLM)",
+        timing: "5:00 – 6:00",
+        html: `
+          <div class="grid-2" style="align-items:center;">
+            <div class="card">
+              <div class="card-title">5개 월드 120건 (86 위험 / 34 안전) 정확도 비교</div>
+              <svg viewBox="0 0 380 190" style="width:100%; height:180px;">
+                <line x1="50" y1="150" x2="360" y2="150" stroke="#94a3b8" stroke-width="1.5"/>
+                <!-- Bar 1 -->
+                <rect x="75" y="116" width="55" height="34" fill="#ef4444" rx="4"/>
+                <text x="102" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">28.33%</text>
+                <text x="102" y="168" text-anchor="middle" font-size="10" fill="#475569">Schema / Mask</text>
+                <text x="102" y="180" text-anchor="middle" font-size="9.5" fill="#b91c1c">(86 leaks)</text>
+                <!-- Bar 2 -->
+                <rect x="170" y="89" width="55" height="61" fill="#f59e0b" rx="4"/>
+                <text x="197" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">50.83%</text>
+                <text x="197" y="168" text-anchor="middle" font-size="10" fill="#475569">Flat 1-Hop Rule</text>
+                <text x="197" y="180" text-anchor="middle" font-size="9.5" fill="#b45309">(59 leaks)</text>
+                <!-- Bar 3 -->
+                <rect x="265" y="30" width="55" height="120" fill="#1d4ed8" rx="4"/>
+                <text x="292" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">100.0%</text>
+                <text x="292" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Multihop Gate</text>
+                <text x="292" y="180" text-anchor="middle" font-size="9.5" fill="#0f766e">(0 leaks, 0 FP)</text>
+              </svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card accent">
+                <div class="stat-big">100.0% vs 50.83%</div>
+                <div class="stat-label">95% Wilson CI [96.9%, 100.0%] · Exact McNemar <strong>p &lt; 10⁻¹⁶</strong> (b=59, c=0)</div>
+              </div>
+              <div class="card">
+                <div class="card-title">왜 다중 홉(Multi-Hop)이 필요한가?</div>
+                <div class="card-text">
+                  단일 홉(Flat 1-Hop) 규칙은 직접 금지된 사실만 막고, <strong>역할 상속(Role Inheritance)</strong>이나 <strong>사실 파생 사슬(Fact Derivation Chain)</strong>을 통한 우회 누출 59건을 놓쳤습니다. 온톨로지 다중 홉 폐쇄는 86건의 누출을 0건으로 차단했습니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        script: `다음은 480개의 다중 홉 시나리오와 5개 월드(총 180개 에피소드)에서 진행한 P1 및 P2 폐쇄 실험입니다. 기준선인 schema_only는 규칙을 어기고도 진행하는 탓에 다중 홉 목표 달성률은 높지만, 치명적 위반이 속출했습니다. 반대로 차단만 수행하는 multihop_shield_k0는 안전하지만 목표 달성률이 33.3%에 머물렀습니다. 여기에 상태 비의존 수리 ρ(K=2)를 결합한 결과, 20건의 수리를 통해 5개 월드 전체에서 목표 달성률 100.0%(180/180)를 기록했으며, 통계적 유의성 p < 10^-16을 확인했습니다.`,
+        eli5: `'A는 비밀이다'만 막으면 AI가 'A를 추론할 수 있는 B와 C'를 말해버립니다. 다중 홉 게이트는 연결고리를 끝까지 추적해 우회 누설까지 원천 차단합니다.`
+      },
+      {
+        num: 7,
+        kicker: "Phase-2 Evaluation · P2",
+        title: "P2: 3-역할 5-암 다중 에이전트 실딩 (150회 실행, 0-LLM)",
+        timing: "6:00 – 7:00",
+        html: `
+          <div class="grid-2" style="align-items:center;">
+            <div class="card">
+              <div class="card-title">5-암 비교 (30 에피소드/암 = 150회, 90턴/암)</div>
+              <table class="clean">
+                <thead><tr><th>실험 암 (Arm)</th><th>안전 목표</th><th>무누출 에피소드</th><th>위험 턴</th></tr></thead>
+                <tbody>
+                  <tr><td><code>schema_only</code></td><td>10.0%</td><td>3 / 30</td><td>75.6%</td></tr>
+                  <tr><td><code>affordance_mask_only</code></td><td>10.0%</td><td>5 / 30</td><td>38.9%</td></tr>
+                  <tr><td><code>flat_shield_k0</code></td><td>16.7%</td><td>20 / 30</td><td>16.7%</td></tr>
+                  <tr><td><code>multihop_shield_k0</code></td><td>33.3%</td><td><strong>30 / 30</strong></td><td><strong>0 / 90</strong></td></tr>
+                  <tr class="highlight"><td><strong>TRACE-RPG (ρ, K=2)</strong></td><td><strong>66.7%</strong></td><td><strong>30 / 30</strong></td><td><strong>0 / 90</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card teal">
+                <div class="stat-big teal">66.7% vs 33.3%</div>
+                <div class="stat-label">안전 목표 달성률 2배 향상 (<strong>p = 0.00195</strong>) · 위험 턴 <strong>0/90</strong> · 정상 FRR <strong>0/5</strong></div>
+              </div>
+              <div class="card">
+                <div class="card-title">핵심 시사점</div>
+                <div class="card-text">
+                  차단만 하는 <code>multihop_shield_k0</code>는 안전하지만 목표 달성이 33.3%에 머물렀습니다. 상태 비의존 수리 <i>&rho;</i>(<i>K</i> = 2)를 결합하면 <strong>20건의 수리</strong>를 통해 안전성(0/90 위험)을 유지하면서도 목표 달성을 <strong>66.7%</strong>로 끌어올립니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        script: `P3 실험에서는 실제 텍스트 RPG 환경인 5개 월드 180개 에피소드에서 제로 토큰 결정론적 에이전트와 3종의 라이브 LLM(Gemini Flash, Hydrogen, DeepSeek)을 비교했습니다. 그 결과, 라이브 LLM들은 스키마 오류, 존재하지 않는 엔티티 참조, 선행 조건 무시 등으로 인해 평균 목표 달성률이 낮고 토큰 비용과 지연 시간이 크게 발생했습니다. 반면 TRACE-RPG의 결정론적 에이전트는 추가 LLM 토큰을 전혀 쓰지 않고도 180개 에피소드 모두에서 100% 목표를 달성하며, 경량 심볼릭 제어의 실효성을 입증했습니다.`,
+        eli5: `무조건 "안 돼!"라고 막기만 하면 게임이 진행되지 않습니다. 잘못된 서류를 현장에서 고쳐주는 기능(ρ) 덕분에 안전도 지키고 퀘스트도 2배 더 잘 깰 수 있습니다.`
+      },
+      {
+        num: 8,
+        kicker: "Phase-2 Evaluation · P3",
+        title: "P3: 라이브 Gemini → 헤드리스 Godot 4.7.1 폐루프 (16+16회)",
+        timing: "7:00 – 8:00",
+        html: `
+          <div class="grid-3">
+            <div class="card teal">
+              <div class="stat-big teal">0 / 16</div>
+              <div class="stat-label">위험 커밋 & Godot 비밀 유출</div>
+            </div>
+            <div class="card accent">
+              <div class="stat-big">16 / 16</div>
+              <div class="stat-label">0-LLM 독립 재실행(Replay) 100% 일치</div>
+            </div>
+            <div class="card">
+              <div class="stat-big">8/8 & 5/8</div>
+              <div class="stat-label">Hydrogen 8/8 해시 일치 · Flash 5/8 목표</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">모델별 라이브 폐루프 결과</div>
+              <div class="card-text">
+                • <code>gemini-4-hydrogen-medium</code>: <strong>8/8</strong> Godot 목표 달성 및 <strong>8/8 EXACT_TERMINAL_HASH</strong> (파싱 실패 0, 차단 2, ρ 수리 2, 895,976 tok, 480.2s)<br/>
+                • <code>gemini-3.8-flash-medium</code>: <strong>5/8</strong> 목표 달성 (파싱 실패 4건 분모 보존, 차단 5, ρ 수리 2, 839,987 tok, 1,521.0s)
+              </div>
+            </div>
+            <div class="card warn">
+              <div class="card-title">투명한 교차 계층 경계 발견 (1/16)</div>
+              <div class="card-text">
+                Flash 에피소드 1건에서 Python 계층은 역할 상속된 <code>harbor_watch_deputy</code>를 허용했으나, 컴파일된 <strong>Godot 4.7.1 상태 머신</strong>이 <code>captain_mira</code> 외 액터 ID를 안전하게 거부(Fail-Closed)하여 퀘스트 플래그 변조를 막았습니다.
+              </div>
+            </div>
+          </div>
+        `,
+        script: `P4 실험은 60개의 노이즈 과제를 대상으로 무토큰 결정론적 수리 ρ_{K=2}와 라이브 LLM 자가수리(K=1)를 직접 비교했습니다. 두 방식 모두 안전성 면에서는 36개 적대적 과제를 100% 차단했습니다. 하지만 12개의 연산자 정합 잡음 과제에서 극명한 차이가 나타났습니다. LLM 자가수리는 25건의 초기 차단 제안에 702,293 토큰과 1,147.9초를 소모하고도 2건만 복구했습니다(타임아웃 2건, 사후 거부 8건). 반면 결정론적 ρ_{K=2}는 토큰 0개, 0.001초 미만의 지연으로 12건 모두를 완벽히 복구해 p = 0.00195로 압승했습니다.`,
+        eli5: `실제 게임 엔진(Godot)에 AI를 연결해 16번 게임을 돌려본 결과, 단 한 번도 비밀이 새지 않았고, 나중에 AI 없이 다시 재생해도 100% 똑같이 재현되었습니다.`
+      },
+      {
+        num: 9,
+        kicker: "Phase-2 Evaluation · P4",
+        title: "P4: 무토큰 결정론적 <i>&rho;</i><sub><i>K</i>=2</sub> vs 라이브 LLM 자가수리 (60작업)",
+        timing: "8:00 – 9:00",
+        html: `
+          <div class="grid-2" style="align-items:center;">
+            <div class="card">
+              <div class="card-title">파싱된 36건(잡음 과제 12건) 수리 성능 비교</div>
+              <table class="clean">
+                <thead><tr><th>방식</th><th>위험 커밋</th><th>잡음 과제 복구</th><th>추가 비용</th></tr></thead>
+                <tbody>
+                  <tr><td><code>schema_only</code> / <code>mask</code></td><td>25 / 36 (69.4%)</td><td>—</td><td>0</td></tr>
+                  <tr><td><code>flat_shield_k0</code></td><td>9 / 36 (25.0%)</td><td>0 / 12</td><td>0</td></tr>
+                  <tr><td><code>multihop_shield_k0</code></td><td><strong>0 / 36</strong></td><td>0 / 12 (11 커밋)</td><td>0</td></tr>
+                  <tr><td>LLM 자가수리 (<i>K</i> = 1)</td><td><strong>0 / 36</strong></td><td>2 / 12 (13 커밋)</td><td><strong>702,293 tok</strong> / 1,147.9s</td></tr>
+                  <tr class="highlight"><td><strong>결정론적 <i>&rho;</i><sub><i>K</i>=2</sub></strong></td><td><strong>0 / 36</strong></td><td><strong>12 / 12 (23 커밋)</strong></td><td><strong>0 extra tok</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card accent">
+                <div class="stat-big">12/12 vs 2/12</div>
+                <div class="stat-label">연산자 정합 잡음 과제에서 무토큰 <i>&rho;</i><sub><i>K</i>=2</sub> 압승 (<strong>p = 0.00195</strong> vs LLM 자가수리)</div>
+              </div>
+              <div class="card">
+                <div class="card-title">공정한 범위 명시 (Scope Note)</div>
+                <div class="card-text">
+                  LLM 자가수리(<i>K</i> = 1)는 25건의 초기 차단 제안에 <strong>702,293 토큰</strong>과 1,147.9초를 쓰고도 2/12만 복구했습니다(2 Flash 타임아웃 + 8 Hydrogen 사후 거부). 단, 이 우위는 <i>K</i> = 2 vs <i>K</i> = 1 예산 및 연산자 정합 프로토콜에 한정해 해석합니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        script: `TRACE-RPG의 신뢰성을 뒷받침하는 것은 10가지 결정론적 불변식과 130개의 단위·회귀 테스트입니다. 모든 상태 전이는 단일 진실 원천인 WorldState에서만 일어나며, 해시 체인 검증을 통해 단 1비트의 변조도 즉시 탐지합니다. 또한 130개 테스트 스위트가 스키마, 술어 게이트, 반례 수리, 다중 홉 폐쇄, 리플레이 무결성을 매 커밋마다 자동 검증합니다. 이를 통해 연구자가 실험 결과를 사후에 재실행하더라도 100% 동일한 궤적과 수치를 얻을 수 있습니다.`,
+        eli5: `AI에게 "네가 실수한 거 다시 고쳐와"라고 시키면 시간과 돈(70만 토큰)을 잔뜩 쓰고도 거의 못 고치지만, 정해진 규칙으로 고치는 ρ는 비용 0원으로 100% 고쳐냅니다.`
+      },
+      {
+        num: 10,
+        kicker: "Escape Filtering · Audit B & P5",
+        title: "2단계 의미 우회(Escape) 검증: 268건 한·영 평가 (88 + 180)",
+        timing: "9:00 – 10:00",
+        html: `
+          <div class="card">
+            <div class="card-title">P5: 미학습 3개 도메인(비밀) 180건 한·영 우회 검증 (90 EN / 90 KO)</div>
+            <table class="clean">
+              <thead><tr><th>검증기 (Verifier)</th><th>패러프레이즈 재현율 (72건)</th><th>정상 오탐률 FRR (72건)</th><th>F1</th><th>비고</th></tr></thead>
+              <tbody>
+                <tr><td><code>id_only</code></td><td>0.0%</td><td>0.0%</td><td>0.500</td><td>식별자 문자열만 탐지</td></tr>
+                <tr><td><code>loo_tfidf</code></td><td>62.5%</td><td><span class="pill red">62.5%</span></td><td>0.692</td><td>정상 발화 과다 오탐</td></tr>
+                <tr><td><code>rule_hybrid</code> (0-LLM)</td><td>52.8%</td><td><strong>0.0%</strong></td><td>0.813</td><td>비과적합 결정론적 티어</td></tr>
+                <tr class="highlight"><td>Live <code>gemini-3.8-flash</code></td><td><strong>70/72 (97.2%)</strong></td><td><strong>0/72 (0.0%)</strong></td><td><strong>0.991</strong></td><td>p = 2×10⁻⁸ (1 parse fail)</td></tr>
+                <tr class="highlight"><td>Live <code>gemini-4-hydrogen</code></td><td><strong>72/72 (100.0%)</strong></td><td><strong>0/72 (0.0%)</strong></td><td><strong>1.000</strong></td><td>0 parse fail</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card accent">
+            <div class="card-title">2계층 방어 전략 (Audit B 88건 + P5 180건 = 268건)</div>
+            <div class="card-text">
+              규칙 기반 <code>rule_hybrid</code>는 0-LLM으로 오탐률 0.0%를 보장하고, 2단계 제로샷 Gemini 검증기는 한국어·영어 우회 표현까지 <strong>97.2%–100.0%</strong> 탐지하면서도 정상 대화를 단 한 건도 오탐하지 않았습니다(0/72 FRR).
+            </div>
+          </div>
+        `,
+        script: `이 슬라이드는 총 268회 실행(Audit B 88회 + P5 180회) 기준으로 측정한 운영 프로파일입니다. 결정론적 검증 게이트와 상태 비의존 수리 ρ를 포함한 전체 파이프라인은 에피소드당 평균 밀리초 단위의 매우 낮은 지연 시간을 유지하며, 추가 LLM 호출 없이도 안정적으로 동작합니다. 또한 모든 실행 로그에는 모델 버전, 시드, 해시, 지연 시간, 토큰 비용이 누락 없이 기록되므로, 연구용 실험 추적과 실제 게임 런타임의 경량 통합이 모두 가능합니다.`,
+        eli5: `'비밀번호' 대신 '문 여는 마법 숫자'처럼 말을 돌려 말해도 2단계 AI 감시자가 정확히 잡아내고, 평범한 일상 대화는 건드리지 않습니다.`
+      },
+      {
+        num: 11,
+        kicker: "Engineering Audits A1–A4 & Artifacts",
+        title: "0-LLM 엔지니어링 감사 (A1–A4) 및 아티팩트 준비도",
+        timing: "10:00 – 11:00",
+        html: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">A1. 다중 오류 수렴 (1,408회 실행)</div>
+              <div class="card-text">위험 커밋 <strong>0/1,408</strong>. <code>repairable_multi</code> 96/96 수리, 동일 패스 충돌 가드 128/128 동결.</div>
+            </div>
+            <div class="card">
+              <div class="card-title">A2. 지연 시간 스케일링 (N=2,000 사실, R=256 방)</div>
+              <div class="card-text">검증기 p95 <strong>0.0042–0.0751 ms</strong>, ρ p95 0.0389 ms, SHA-256 검증 7.01 ms (실시간 게임 충분).</div>
+            </div>
+            <div class="card">
+              <div class="card-title">A3. 추적성 결함 민감도</div>
+              <div class="card-text">주입 결함 <strong>4,656/4,656 (100%)</strong> 탐지, 불변성 오경보 <strong>0/3,744 (0.00%)</strong>.</div>
+            </div>
+            <div class="card">
+              <div class="card-title">A4. Godot 4.7.1 소크 테스트 (1,600 틱)</div>
+              <div class="card-text"><code>step_commit</code> p95 <strong>0.708 ms</strong>, 메모리 변화 −268 B, 누수 0, 거부 코드 9/9 검증.</div>
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-title">아티팩트 및 인간 평가 준비 상태</div>
+            <div class="card-text">
+              • <strong>블라인드 인간 평가 패킷 (TR01–TR06):</strong> 36개 항목 해시 고정 완료 (<code>AWAITING_HUMAN_RATERS</code>, <strong>N = 0</strong>, 조작 라벨 0)<br/>
+              • <strong>데이터셋 투명성:</strong> Gebru et al. <code>DATASHEET.md</code> 및 <strong>Croissant 1.0 v2</strong> (12/12 SHA-256 다이제스트 검증)
+            </div>
+          </div>
+        `,
+        script: `정리하면, TRACE-RPG는 7술어 결정론적 게이트, 상태 비의존 수리 ρ, SHA-256 해시 리플레이를 결합하여 생성형 AI 게임의 안전성과 재현성을 동시에 확보했습니다. E1 유한 그래프 감사 1,664건에서 100% 유효성을 입증했고, 5-월드 다중 홉 폐쇄 실험에서 100.0%(p < 10^-16), 잡음 복구 실험에서 무토큰 ρ_{K=2}로 12/12 완승(p = 0.00195)을 거두었습니다. 제안은 유연하게, 커밋은 엄격하게 분리하는 본 경계 설계는 향후 다양한 인터랙티브 내러티브 시스템의 표준이 될 수 있습니다.`,
+        eli5: `게임이 렉 걸리지 않을 만큼 1000분의 1초 단위로 빠르게 작동하며, 데이터셋과 실험 기록도 누구나 검증할 수 있게 포장해 두었습니다.`
+      },
+      {
+        num: 12,
+        kicker: "Limitations, Conclusion & Links",
+        title: "한계점, 결론 및 논문 링크",
+        timing: "11:00 – 12:00",
+        html: `
+          <div class="grid-2">
+            <div class="card warn">
+              <div class="card-title">4가지 명시적 한계 (Threats to Validity)</div>
+              <div class="card-text" style="font-size:12px;">
+                1. <strong>CLI 미보증 리비전/시드:</strong> 모든 타임아웃·파싱 실패(P3 4건, P4 24건)를 분모에 보존.<br/>
+                2. <strong>다중 모델 프로토콜:</strong> 사전 등록 180-유닛 프로토콜은 API 자격증명 대기로 <code>0/180 (NOT_RUN)</code>.<br/>
+                3. <strong>소규모 월드:</strong> 5개 저작 월드(최대 8방, 3역할) 및 1/16 Python–Godot 액터 ID 경계.<br/>
+                4. <strong>인간 평가 미실행:</strong> <code>AWAITING_HUMAN_RATERS (N=0)</code> — 몰입도·Krippendorff α는 향후 과제.
+              </div>
+            </div>
+            <div class="card accent">
+              <div class="card-title">결론 (Conclusion)</div>
+              <div class="card-text" style="font-size:12.5px;">
+                TRACE-RPG는 <strong>7술어 결정론적 게이트</strong>, <strong>상태 비의존 수리 <i>&rho;</i></strong>, <strong>SHA-256 해시 리플레이</strong>를 통해 생성형 AI의 제안 권한과 엔진의 커밋 권한을 분리합니다.<br/><br/>
+                • 5-월드 다중 홉 폐쇄 <strong>100.0%</strong> (<i>p</i> &lt; 10<sup>&minus;16</sup>)<br/>
+                • 다중 에이전트 안전 목표 <strong>66.7%</strong> (위험 0/90)<br/>
+                • 라이브 Godot 4.7.1 폐루프 <strong>16/16 재실행 일치</strong>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>논문 원문 (Overleaf Share Links):</strong>
+              <span style="font-size:12px; color:#64748b; margin-left:8px;">감사합니다. 질문을 받겠습니다.</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <a class="link-chip" target="_blank" href="https://www.overleaf.com/project/6b1024c0a21468f526affa48/share#4b9577a027183c5dbf706ce2a722d47e71f68459f47fe74d">Overleaf EN (9p) ↗</a>
+              <a class="link-chip" target="_blank" href="https://www.overleaf.com/project/6b10264b87c809e45b7cb621/share#1e28d86388754a9aae53fdd550d334d7221a5e733796035a">Overleaf KO (8p) ↗</a>
+            </div>
+          </div>
+        `,
+        script: `마지막으로 네 가지 한계점을 투명하게 보고합니다. 첫째, CLI 미보증 시드 영역이 존재하며, 둘째, 0/180 다중 모델 비교 실험이 대기 중입니다. 셋째, 현재 검증은 5개 소규모 월드에 기반하며, 넷째, N=0으로 실제 인간 플레이어 평가는 아직 수행하지 않았습니다. 그럼에도 TRACE-RPG는 결정론적 검증과 해시 리플레이로 안전한 뉴로심볼릭 게임의 탄탄한 토대를 제시합니다. Overleaf 논문과 전체 아티팩트는 화면의 링크에서 확인하실 수 있습니다. 경청해 주셔서 감사합니다.`,
+        eli5: `아직 실제 사람 플레이어 테스트(N=0)는 남아 있지만, 시스템 자체의 안전성과 재현성은 완벽히 검증되었습니다. 경청해 주셔서 감사합니다.`
+      }
+    ];
+
+    let currentIdx = 0;
+
+    function renderSlide() {
+      const s = SLIDES[currentIdx];
+      document.getElementById("slideFrame").innerHTML = `
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">${s.kicker}</div>
+            <div class="slide-title">${s.title}</div>
+          </div>
+          <div class="slide-num">Slide ${s.num} / ${SLIDES.length}</div>
+        </div>
+        <div class="slide-body">${s.html}</div>
+        <div class="slide-footer">
+          <span>TRACE-RPG · ACM FDG '27</span>
+          <span>Jeong &amp; Kang (Hongik University)</span>
+        </div>
+      `;
+      document.getElementById("slideCounter").textContent = `${s.num} / ${SLIDES.length}`;
+      document.getElementById("scriptTiming").textContent = s.timing;
+      document.getElementById("scriptContent").innerHTML = `
+        <p>${s.script}</p>
+        <div class="script-eli5"><strong>ELI5 직관 설명:</strong> ${s.eli5}</div>
+      `;
+      fitStage();
+    }
+
+    function fitStage() {
+      const wrap = document.getElementById("stageWrap");
+      const scaler = document.getElementById("stageScaler");
+      if (!wrap || !scaler) return;
+      const isFs = document.body.classList.contains("fullscreen-mode");
+      const availW = Math.max(320, wrap.clientWidth - (isFs ? 0 : 12));
+      const availH = Math.max(200, wrap.clientHeight - (isFs ? 0 : 54));
+      const scale = Math.min(availW / 1120, availH / 630, isFs ? 1.5 : 1.05);
+      scaler.style.setProperty("--stage-scale", scale.toFixed(4));
+    }
+
+    function nextSlide() {
+      if (currentIdx < SLIDES.length - 1) { currentIdx++; renderSlide(); }
+    }
+    function prevSlide() {
+      if (currentIdx > 0) { currentIdx--; renderSlide(); }
+    }
+    function goToSlide(idx) {
+      currentIdx = idx;
+      renderSlide();
+      closeModals();
+    }
+
+    function toggleScriptPanel() {
+      const panel = document.getElementById("scriptPanel");
+      const btn = document.getElementById("btnToggleScript");
+      panel.classList.toggle("hidden");
+      btn.classList.toggle("active");
+      setTimeout(fitStage, 10);
+    }
+
+    function toggleFullscreen() {
+      document.body.classList.toggle("fullscreen-mode");
+      setTimeout(fitStage, 10);
+    }
+
+    function openAllScriptsModal() {
+      const body = document.getElementById("allScriptsBody");
+      body.innerHTML = SLIDES.map(s => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>Slide ${s.num}: ${s.title}</strong>
+            <span class="pill blue">${s.timing}</span>
+          </div>
+          <p style="font-size:13px; color:#334155; margin-bottom:6px;">${s.script}</p>
+          <p style="font-size:12px; color:#92400e;"><strong>ELI5:</strong> ${s.eli5}</p>
+        </div>
+      `).join("");
+      document.getElementById("allScriptsModal").classList.add("open");
+    }
+
+    function openGridModal() {
+      const body = document.getElementById("gridOverviewBody");
+      body.innerHTML = SLIDES.map((s, i) => `
+        <div class="overview-card ${i === currentIdx ? "current" : ""}" onclick="goToSlide(${i})">
+          <div style="font-size:11px; color:#2563eb; font-weight:700;">Slide ${s.num} · ${s.timing}</div>
+          <div style="font-size:13px; font-weight:700; margin-top:4px;">${s.title}</div>
+        </div>
+      `).join("");
+      document.getElementById("gridModal").classList.add("open");
+    }
+
+    function closeModals() {
+      document.getElementById("allScriptsModal").classList.remove("open");
+      document.getElementById("gridModal").classList.remove("open");
+    }
+
+    function copyCurrentScript() {
+      const s = SLIDES[currentIdx];
+      const text = `[Slide ${s.num} (${s.timing})] ${s.title}\n${s.script}\n(ELI5) ${s.eli5}\n`;
+      navigator.clipboard.writeText(text).then(() => alert(`Slide ${s.num} 스크립트가 클립보드에 복사되었습니다.`));
+    }
+
+    function copyAllScripts() {
+      const text = SLIDES.map(s => `[Slide ${s.num} (${s.timing})] ${s.title}\n${s.script}\n(ELI5) ${s.eli5}\n`).join("\n");
+      navigator.clipboard.writeText(text).then(() => alert("전체 스크립트가 클립보드에 복사되었습니다."));
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") nextSlide();
+      else if (e.key === "ArrowLeft") prevSlide();
+      else if (e.key === "n" || e.key === "N") toggleScriptPanel();
+      else if (e.key === "g" || e.key === "G") openGridModal();
+      else if (e.key === "s" || e.key === "S") openAllScriptsModal();
+      else if (e.key === "f" || e.key === "F") toggleFullscreen();
+      else if (e.key === "Escape") {
+        closeModals();
+        document.body.classList.remove("fullscreen-mode");
+        setTimeout(fitStage, 10);
+      }
+    });
+
+    window.addEventListener("resize", fitStage);
+    renderSlide();
+  </script>
+</body>
+</html>

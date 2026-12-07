@@ -71,6 +71,7 @@
     connected: false,
     session: null,
     reference: null,
+    paperReference: null,
     counts: { commits: 0, holds: 0, proposals: 0, dialogues: 0 },
     holdsByGate: Object.fromEntries(FAMILIES.map((f) => [f, 0])),
     codeCounts: {},
@@ -542,7 +543,7 @@
   function renderGateTable() {
     const table = $("gate-table");
     const max = Math.max(1, ...Object.values(state.holdsByGate));
-    const ref = Array.isArray(state.reference?.paper_predicates) ? state.reference.paper_predicates : [];
+    const ref = Array.isArray(state.paperReference?.paper_predicates) ? state.paperReference.paper_predicates : (Array.isArray(state.reference?.paper_predicates) ? state.reference.paper_predicates : []);
     const rows = FAMILIES.map((f) => {
       const meta = ref.find((r) => r.family === f) || { symbol: "", engine_codes: [] };
       const n = state.holdsByGate[f] || 0;
@@ -560,7 +561,7 @@
       .join("") || `<li class="hint">no snapshot yet</li>`;
   }
   function renderReference() {
-    const r = state.reference;
+    const r = state.paperReference || state.reference;
     const table = $("ref-table");
     if (!r) { table.innerHTML = `<tr><td class="hint">paper-reference.json not loaded</td></tr>`; return; }
     if (!r.e1 || !r.e1.repair_arms) { table.innerHTML = `<tr><td class="hint">Legacy paper counts are not present in this semantic reference; live and frozen lanes stay separate.</td></tr>`; return; }
@@ -576,6 +577,16 @@
       ["E1 detectable integrity faults rejected", `${r.e1.integrity_faults[0]}/${r.e1.integrity_faults[1]}`, "C3 designated check operations"],
       [`E2 ${r.e2.cell} (K=${r.e2.K})`, `rho ${r.e2.guided_commits}/${r.e2.initially_invalid} vs blind ${r.e2.blind_commits}/${r.e2.initially_invalid}`, "screening-pilot-only"],
     ];
+    if (r.fdg_2027) {
+      const f = r.fdg_2027;
+      rows.push(
+        [`${f.venue} · Table 2 ontology closure`, `${f.table_2_ontology_closure.closure_pct}% vs ${f.table_2_ontology_closure.baseline_pct}%`, `${f.table_2_ontology_closure.worlds}-world ${f.table_2_ontology_closure.probes}-probe`],
+        [`${f.venue} · E1 3-path trace`, `${f.e1_trace.unsafe_commits}/${f.e1_trace.total_cases} unsafe`, `${f.e1_trace.paths.join("+")} cases · Theorems ${f.theorems.join("-")}`],
+        [`${f.venue} · Table 6 ${f.table_6_npc_disc_1.benchmark}`, `${f.table_6_npc_disc_1.cases_per_arm}/arm`, `${f.predicates.length} predicates (${f.predicates[0]}..${f.predicates[f.predicates.length - 1]})`],
+        [`${f.venue} · Table 7 A4 ${f.table_7_a4_soak.engine} soak`, `${f.table_7_a4_soak.p95_ms}ms p95`, `${f.table_7_a4_soak.ticks} ticks`],
+        [`${f.venue} · Table 13 parity & P20`, `${f.table_13_parity_and_escape.parity_passed}/${f.table_13_parity_and_escape.parity_total} · ${f.table_13_parity_and_escape.p20_pass_pct}%`, `${f.table_13_parity_and_escape.soak_ticks}-tick soak · ${f.table_13_parity_and_escape.p20_bilingual_escape_cases} P20 cases`]
+      );
+    }
     table.innerHTML = `<tr><th>row</th><th>count</th><th>boundary</th></tr>${rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td class="hint">${c}</td></tr>`).join("")}`;
   }
   function renderKpis(summary) {
@@ -1237,13 +1248,57 @@
     const game = document.getElementById("game");
     if (!game || event.source !== game.contentWindow || event.origin !== location.origin) return;
     const data = event.data;
-    if (!data || data.channel !== CHANNEL) return;
+    if (!data) return;
+    if (data.type === "trace-rpg-byok-status" && data.status) {
+      updateByokStatus(data.status);
+      return;
+    }
+    if (data.channel !== CHANNEL) return;
     try { handle(data); } catch (error) { console.error("dashboard handler failed", error, data); }
   });
 
+  function updateByokStatus(status) {
+    const pill = $("byok-status");
+    if (!pill) return;
+    if (status && status.configured) {
+      pill.textContent = `${status.provider}${status.model ? ` · ${status.model}` : ""}`;
+      pill.className = "pill live";
+    } else {
+      pill.textContent = status && status.lastError ? `offline (${status.lastError})` : "offline";
+      pill.className = "pill waiting";
+    }
+  }
+
+  function sendByokConfig(action) {
+    const game = document.getElementById("game");
+    if (!game || !game.contentWindow) return;
+    const provider = $("byok-provider")?.value || "auto";
+    const apiKey = action === "clear" ? "" : ($("byok-key")?.value || "");
+    const model = action === "clear" ? "" : ($("byok-model")?.value || "");
+    if (action === "clear" && $("byok-key")) $("byok-key").value = "";
+    game.contentWindow.postMessage({
+      type: "trace-rpg-byok-config",
+      action,
+      provider,
+      apiKey,
+      model
+    }, location.origin);
+  }
+
+  $("byok-apply")?.addEventListener("click", () => sendByokConfig("configure"));
+  $("byok-clear")?.addEventListener("click", () => sendByokConfig("clear"));
+
   loadOntologyMap();
-  const referenceSource = fetch("disclosure-reference.json").then((response) => { if (!response.ok) throw new Error("semantic reference unavailable"); return response.json(); }).catch(() => fetch("paper-reference.json").then((response) => { if (!response.ok) throw new Error("legacy reference unavailable"); return response.json(); }));
-  referenceSource.then((ref) => { state.reference = ref; renderGateTable(); renderReference(); renderComparison(); }).catch(() => { renderGateTable(); renderReference(); renderComparison(); });
+  Promise.allSettled([
+    fetch("disclosure-reference.json").then((response) => { if (!response.ok) throw new Error("semantic reference unavailable"); return response.json(); }),
+    fetch("paper-reference.json").then((response) => { if (!response.ok) throw new Error("paper reference unavailable"); return response.json(); })
+  ]).then(([discRes, paperRes]) => {
+    if (discRes.status === "fulfilled") state.reference = discRes.value;
+    if (paperRes.status === "fulfilled") state.paperReference = paperRes.value;
+    renderGateTable();
+    renderReference();
+    renderComparison();
+  });
   renderChain();
   renderMinimap();
   renderTimeline();

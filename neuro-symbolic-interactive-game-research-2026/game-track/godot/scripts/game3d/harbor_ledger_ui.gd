@@ -90,6 +90,7 @@ var _npc_status_label: Label
 var _npc_capability_row: HBoxContainer
 var _npc_capability_edit: LineEdit
 var _npc_capability_button: Button
+var _npc_capability_clear_button: Button
 var _npc_input_row: HBoxContainer
 var _npc_line_edit: LineEdit
 var _npc_send_button: Button
@@ -613,7 +614,7 @@ func _build_bottom_panel() -> void:
 	# unaffected.
 	_choice_box.sort_children.connect(_on_choice_box_sorted)
 	_npc_status_label = Label.new()
-	_npc_status_label.text = "NPC BACKEND | CODEX | NOT CONNECTED"
+	_npc_status_label.text = "NPC MODE | DETERMINISTIC OFFLINE (API KEY OPTIONAL)"
 	_npc_status_label.add_theme_font_size_override("font_size", 14)
 	_npc_status_label.add_theme_color_override("font_color", PALETTE.paper_fog.darkened(0.1))
 	_npc_capability_row = HBoxContainer.new()
@@ -622,7 +623,7 @@ func _build_bottom_panel() -> void:
 	_npc_capability_row.visible = false
 	_action_box.add_child(_npc_capability_row)
 	_npc_capability_edit = LineEdit.new()
-	_npc_capability_edit.placeholder_text = "NPC capability (memory only)"
+	_npc_capability_edit.placeholder_text = "API key (Gemini/Claude/OpenAI) or bridge token (memory only)"
 	_npc_capability_edit.secret = true
 	_npc_capability_edit.max_length = 512
 	_npc_capability_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -633,11 +634,20 @@ func _build_bottom_panel() -> void:
 	_npc_capability_edit.text_submitted.connect(func(text: String) -> void: npc_capability_submitted.emit(text))
 	_npc_capability_row.add_child(_npc_capability_edit)
 	_npc_capability_button = Button.new()
-	_npc_capability_button.text = "CONNECT"
+	_npc_capability_button.text = "APPLY"
 	_npc_capability_button.custom_minimum_size = Vector2(96.0, TOUCH_TARGET)
 	_style_button(_npc_capability_button, true)
 	_npc_capability_button.pressed.connect(func() -> void: npc_capability_submitted.emit(_npc_capability_edit.text))
 	_npc_capability_row.add_child(_npc_capability_button)
+	_npc_capability_clear_button = Button.new()
+	_npc_capability_clear_button.text = "CLEAR"
+	_npc_capability_clear_button.custom_minimum_size = Vector2(78.0, TOUCH_TARGET)
+	_style_button(_npc_capability_clear_button, false)
+	_npc_capability_clear_button.pressed.connect(func() -> void:
+		_npc_capability_edit.text = ""
+		npc_capability_submitted.emit("clear")
+	)
+	_npc_capability_row.add_child(_npc_capability_clear_button)
 	_npc_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_npc_status_label.visible = false
 	_action_box.add_child(_npc_status_label)
@@ -1181,7 +1191,7 @@ func _build_start_gate() -> void:
 	stack.add_theme_constant_override("separation", 14)
 	_start_card.add_child(stack)
 	var eyebrow := Label.new()
-	eyebrow.text = "TRACE-RPG | CASE 01"
+	eyebrow.text = "ACM FDG '27 | TRACE-RPG CASE 01"
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	eyebrow.add_theme_font_size_override("font_size", 13)
 	eyebrow.add_theme_color_override("font_color", Color(PALETTE.paper_fog, 0.72))
@@ -1239,27 +1249,27 @@ func _build_tutorial() -> void:
 	# concept candidates as desktop fallback) so every page reads without them.
 	_tutorial_pages = [
 		{
-			"title": "WHY THE HARBOR NEEDS YOU",
-			"body": "The lighthouse went dark in the storm. Captain Mira cannot open the channel until the harbor signal is restored.\n\nThe Harbor Ledger records only entries that pass validation. That is how this harbor survived.\n\nThe amber beacon marks your current lead.\n\nWASD move | mouse look | [E] inspect | [T] guide | [C] case file | [H] hint | [Esc] cursor",
+			"title": "TRACE-RPG | SEALED LIGHTHOUSE (ACM FDG '27)",
+			"body": "The lighthouse went dark in the storm. Captain Mira cannot open the channel until the harbor signal is restored.\n\nTRACE-RPG separates Proposal from Commit: the Harbor Ledger records only entries that pass all 7 deterministic symbolic predicates (v_policy..v_stage).\n\nWASD move | mouse look | [E] inspect | [T] guide | [C] case file | [H] hint | [Esc] cursor",
 			"curated": "ui-tutorial-vignette.png",
 			"image": "SL3D-U01-signal-lens-icon.png",
 			"pack": true,
 		},
 		{
-			"title": "HOW THE HARBOR LEDGER WORKS",
-			"body": "[P] Brass dotted line = PROPOSAL. The world has not changed yet.\n[C] Amber line = COMMITTED. Validation passed and the state advanced.\n[H] Coral line = HELD. State stays unchanged, with a neutral reason and the next valid entry.\n\nColor always appears with text and symbols.",
+			"title": "THEOREMS I1-I4 & 7 PREDICATES",
+			"body": "[P] Brass dotted line = PROPOSAL (untrusted neural/player input).\n[C] Amber line = COMMITTED (all 7 predicates pass: v_policy, v_disc, v_pre, v_inv, v_mon, v_ref, v_stage).\n[H] Coral line = HELD (Theorem I1-I4 safety: canonical state unchanged).\n\nAn optional API key (Gemini/Claude/OpenAI) powers live Mira replies in memory; offline deterministic mode works with zero keys.",
 			"image": "SL-C03-investigation-ui.png",
 			"pack": false,
 		},
 		{
-			"title": "WHAT A HOLD MEANS",
-			"body": "A hold is guidance, not punishment.\n\nEvery held row stays in the ledger and reads PROPOSAL -> RULE -> WHAT THIS TELLS YOU.\n\nThe rules you learn from holds are the case: they say which entries can ever be written.",
+			"title": "GUIDED REPAIR (rho) & MULTI-HOP ONTOLOGY",
+			"body": "A hold is guided repair (rho), not punishment.\n\nEvery held row shows PROPOSAL -> RULE -> NEXT VALID ENTRY. Multi-hop ontology closure (role_parents*, fact_derives_to*) enforces secret-leakage and role-policy invariants.\n\nUse choices [1]-[4] or ask Mira directly to test live COMMIT and HOLD traces.",
 			"image": "SL-C02-captain-mira-sheet.png",
 			"pack": false,
 		},
 		{
-			"title": "HOW TO INVESTIGATE",
-			"body": "Every committed entry becomes a card in the case file [C]. The chain LENS -> MOUNT -> LEAD is the spine of the case; the board asks what opened the tide route.\n\nAt the tide marks you assemble that chain yourself, one slot at a time, from the ledger's own entries. The whole chain is checked at once.\n\nStuck? [H] HINT climbs three rungs: the open question, the place or person, then the next valid entry.",
+			"title": "CAUSAL CHAIN & CASE FILE [C]",
+			"body": "Every committed entry becomes a card in the case file [C]. The chain LENS -> MOUNT -> LEAD is the spine of the case; the board asks what opened the tide route.\n\nAt the tide marks you assemble that chain yourself from committed ledger entries.\n\nStuck? [H] HINT climbs three rungs: the open question, the place or person, then the next valid entry.",
 			"curated": "ui-tutorial-investigate.png",
 			"image": "SL-C03-investigation-ui.png",
 			"pack": false,
@@ -2033,7 +2043,7 @@ func show_npc_input(visible_now: bool) -> void:
 	if _npc_input_row == null:
 		return
 	_npc_input_row.visible = visible_now
-	_npc_capability_row.visible = visible_now and OS.has_feature("web")
+	_npc_capability_row.visible = visible_now
 	_npc_status_label.visible = visible_now
 	if visible_now:
 		set_contextual_panel_visible(true)

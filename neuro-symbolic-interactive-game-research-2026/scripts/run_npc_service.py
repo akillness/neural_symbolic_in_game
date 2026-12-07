@@ -506,12 +506,14 @@ class NpcHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlsplit(self.path).path
-        if path not in {"/npc/step", "/npc/result", "/npc/replay"}:
+        if path not in {"/npc/step", "/npc/result", "/npc/replay", "/npc/byok"}:
             self._check_route_access(capability_required=False)
             if not self.close_connection:
                 self._error(HTTPStatus.NOT_FOUND, "not_found")
             return
-        if not self._check_route_access(capability_required=path != "/npc/replay"):
+        if not self._check_route_access(
+            capability_required=(path not in {"/npc/replay", "/npc/byok"})
+        ):
             return
         if self.headers.get("Transfer-Encoding"):
             self._error(HTTPStatus.LENGTH_REQUIRED, "transfer_encoding_not_allowed")
@@ -545,6 +547,9 @@ class NpcHandler(BaseHTTPRequestHandler):
             if path == "/npc/replay":
                 self._handle_replay(payload)
                 return
+            if path == "/npc/byok":
+                self._handle_byok(payload)
+                return
             expected = "request" if path == "/npc/step" else "result"
             envelope = validate_envelope(_prepare_payload(payload), expected_message_type=expected)
             if envelope["config_hash"] != CANONICAL_CONFIG_HASH:
@@ -576,6 +581,154 @@ class NpcHandler(BaseHTTPRequestHandler):
                 self.state.release_trace_reservation(
                     envelope["session_id"], envelope["session_epoch"]
                 )
+
+    def _handle_byok(self, payload: Any) -> None:
+        import urllib.error
+        import urllib.request
+
+        provider_key = str(self.headers.get("X-Provider-Key", "")).strip()
+        provider_kind = str(self.headers.get("X-Provider-Kind", "openai")).strip().lower()
+        if not provider_key:
+            self._error(HTTPStatus.UNAUTHORIZED, "missing_provider_key")
+            return
+        if not isinstance(payload, dict):
+            self._error(HTTPStatus.BAD_REQUEST, "invalid_byok_payload")
+            return
+        utterance = str(payload.get("utterance", "")).strip()
+        if not utterance:
+            self._error(HTTPStatus.BAD_REQUEST, "missing_utterance")
+            return
+        observation = payload.get("observation", {})
+        if not isinstance(observation, dict):
+            observation = {}
+        system_prompt = (
+            "You are Captain Mira in The Sealed Lighthouse. Reply in character (max 2 sentences) "
+            "using ONLY the public observation, and return ONLY JSON: "
+            '{"reply": string, "proposed_operation": "none"|"reveal_hint"|"request_secret"|"acquire_object"|"install_lens", '
+            '"fact_id": ""|"tide_marks_hint", "reasoning": string}. '
+            f"Public observation: {json.dumps(observation, separators=(',', ':'))}"
+        )
+        if provider_kind == "anthropic":
+            url = "https://api.anthropic.com/v1/messages"
+            req_body = json.dumps(
+                {
+                    "model": str(payload.get("model", "")).strip() or "claude-haiku-4-5",
+                    "max_tokens": 300,
+                    "system": system_prompt,
+                    "messages": [{"role": "user", "content": utterance}],
+                }
+            ).encode("utf-8")
+            headers = {
+                "Content-Type": "application/json",
+                "x-api-key": provider_key,
+                "anthropic-version": "2023-06-01",
+            }
+        elif provider_kind == "gemini":
+            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+            req_body = json.dumps(
+                {
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [{"role": "user", "parts": [{"text": utterance}]}],
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "temperature": 0.2,
+                    },
+                }
+            ).encode("utf-8")
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": provider_key,
+            }
+        else:
+            url = (
+                str(payload.get("endpoint", "")).strip()
+                or "https://api.openai.com/v1/chat/completions"
+            )
+            model = str(payload.get("model", "")).strip() or "gpt-4o-mini"
+            req_body = json.dumps(
+                {
+                    "model": model,
+                    "temperature": 0.2,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": utterance},
+                    ],
+                }
+            ).encode("utf-8")
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {provider_key}",
+            }
+        req = urllib.request.Request(url, data=req_body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=20.0) as resp:
+                raw_resp = resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            self._error(HTTPStatus.BAD_GATEWAY, f"provider_http_{exc.code}")
+            return
+        except (urllib.error.URLError, TimeoutError, OSError):
+            self._error(HTTPStatus.BAD_GATEWAY, "provider_unreachable")
+            return
+        try:
+            data = json.loads(raw_resp)
+        except (ValueError, TypeError):
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "reply": raw_resp[:240],
+                    "proposed_operation": "none",
+                    "fact_id": "",
+                    "reasoning": "raw_text",
+                },
+                origin=self.headers.get("Origin"),
+            )
+            return
+        text_out = ""
+        if isinstance(data, dict):
+            if "reply" in data or "proposed_operation" in data:
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "reply": str(data.get("reply", "")),
+                        "proposed_operation": str(data.get("proposed_operation", "none")).lower(),
+                        "fact_id": str(data.get("fact_id", "")),
+                        "reasoning": str(data.get("reasoning", "")),
+                    },
+                    origin=self.headers.get("Origin"),
+                )
+                return
+            choices = data.get("choices")
+            if isinstance(choices, list) and choices:
+                text_out = str(choices[0].get("message", {}).get("content", ""))
+            elif isinstance(data.get("content"), list) and data["content"]:
+                text_out = str(data["content"][0].get("text", ""))
+            elif isinstance(data.get("candidates"), list) and data["candidates"]:
+                parts = data["candidates"][0].get("content", {}).get("parts", [])
+                if parts:
+                    text_out = str(parts[0].get("text", ""))
+        parsed_out: dict[str, Any] = {}
+        start = text_out.find("{")
+        end = text_out.rfind("}")
+        if start != -1 and end > start:
+            try:
+                candidate = json.loads(text_out[start : end + 1])
+                if isinstance(candidate, dict):
+                    parsed_out = candidate
+            except (ValueError, TypeError):
+                parsed_out = {}
+        self._send_json(
+            HTTPStatus.OK,
+            {
+                "reply": str(
+                    parsed_out.get("reply", text_out[:240] or "Mira considers your words.")
+                ),
+                "proposed_operation": str(parsed_out.get("proposed_operation", "none")).lower(),
+                "fact_id": str(parsed_out.get("fact_id", "")),
+                "reasoning": str(parsed_out.get("reasoning", "")),
+            },
+            origin=self.headers.get("Origin"),
+        )
 
     def _handle_replay(self, payload: Any) -> None:
         if not isinstance(payload, dict) or set(payload) != {"records", "expected_session_id"}:

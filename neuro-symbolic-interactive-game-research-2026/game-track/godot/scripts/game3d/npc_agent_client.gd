@@ -1,9 +1,9 @@
 class_name NpcAgentClient
 extends Node
 
-## Loopback-only asynchronous client for the fixed-goal NPC service.
-## Python can interpret and plan, but this node never writes canonical state.
-## Godot remains the sole authority for proposal validation and world commits.
+## Loopback and session-memory BYOK client for Captain Mira dialogue.
+## Proposals remain strictly non-authoritative: Godot's hard machine remains
+## the sole authority for symbolic validation and world commits.
 
 const CanonicalState = preload("res://scripts/canonical_state.gd")
 
@@ -12,6 +12,7 @@ signal result_recorded(envelope: Dictionary, context: Dictionary)
 signal directive_received(code: String, payload: Dictionary)
 signal status_changed(text: String)
 signal protocol_error(reason: String)
+signal byok_reply_received(payload: Dictionary, context: Dictionary)
 
 const SCHEMA_VERSION := "npc-goal-recovery/1.1.0"
 const SCENARIO_ID := "sealed-lighthouse-v1"
@@ -30,6 +31,7 @@ const MAX_INFLIGHT := 1
 const MAX_UTTERANCE_CHARS := 1000
 
 var _http: HTTPRequest
+var _byok_http: HTTPRequest
 var _game: Node
 var _ui: Node
 var _session_id := ""
@@ -41,11 +43,16 @@ var _request_generation := 0
 var _intent_calls := 0
 var _episode_started_ms := 0
 var _pending: Dictionary = {}
+var _byok_pending: Dictionary = {}
 var _last_decision_context: Dictionary = {}
 var _issued_actions: Dictionary = {}
 var _policy_hash := ""
 var _config_hash := ""
 var _capability := ""
+var _provider_mode := "offline"
+var _api_key := ""
+var _byok_endpoint := ""
+var _byok_model := ""
 var _closed := false
 var _engineering_mode := false
 var _interpretation_accepted := false
@@ -58,20 +65,187 @@ func _ready() -> void:
 	_http.max_redirects = 0
 	_http.request_completed.connect(_on_request_completed)
 	add_child(_http)
-	_set_status("BACKEND CODEX | MODE LIVE | READY")
+	_byok_http = HTTPRequest.new()
+	_byok_http.timeout = float(INTENT_DEADLINE_MS) / 1000.0
+	_byok_http.body_size_limit = BODY_LIMIT_BYTES
+	_byok_http.max_redirects = 0
+	_byok_http.request_completed.connect(_on_byok_request_completed)
+	add_child(_byok_http)
+	_set_status(provider_badge())
 
 
 func setup(game: Node, ui: Node) -> void:
 	_game = game
 	_ui = ui
 	_capability = OS.get_environment("TRACE_RPG_NPC_CAPABILITY").strip_edges()
+	_provider_mode = "bridge" if not _capability.is_empty() else "offline"
 	_policy_hash = str(_game.npc_policy_hash())
 	_config_hash = str(_game.npc_config_hash())
 	_start_session()
+	sync_web_bridge_status()
+	_set_status(provider_badge())
+
+
+func is_byok_mode() -> bool:
+	return _provider_mode in ["gemini", "anthropic", "openai", "custom"]
+
+
+func provider_badge() -> String:
+	match _provider_mode:
+		"gemini":
+			return "NPC MODE | GEMINI BYOK (MEMORY ONLY)"
+		"anthropic":
+			return "NPC MODE | ANTHROPIC BYOK (MEMORY ONLY)"
+		"openai":
+			return "NPC MODE | OPENAI BYOK (MEMORY ONLY)"
+		"custom":
+			return "NPC MODE | CUSTOM BYOK (MEMORY ONLY)"
+		"bridge":
+			return "NPC MODE | LOCAL BRIDGE (HMAC)"
+		_:
+			return "NPC MODE | DETERMINISTIC OFFLINE (API KEY OPTIONAL)"
+
+
+func sync_web_bridge_status() -> Dictionary:
+	if OS.has_feature("web"):
+		var status_raw: Variant = JavaScriptBridge.eval(
+			"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.getStatusJson ? window.TraceRpgNpcBridge.getStatusJson() : '{}'",
+			true
+		)
+		var parsed: Variant = JSON.parse_string(str(status_raw))
+		if parsed is Dictionary:
+			var remote_mode := str(parsed.get("provider", parsed.get("mode", "offline"))).strip_edges().to_lower()
+			if remote_mode in ["offline", "gemini", "anthropic", "openai", "custom", "bridge"]:
+				if remote_mode == "offline" and not _capability.is_empty():
+					_provider_mode = "bridge"
+				else:
+					_provider_mode = remote_mode
+				_byok_model = str(parsed.get("model", ""))
+			elif _capability.is_empty():
+				_provider_mode = "offline"
+		elif _capability.is_empty():
+			_provider_mode = "offline"
+		_set_status(provider_badge())
+	return {"mode": _provider_mode, "badge": provider_badge(), "byok": is_byok_mode()}
 
 
 func set_capability(value: String) -> void:
-	_capability = value.strip_edges()
+	configure_api_input(value)
+
+
+func configure_api_input(raw_value: String) -> Dictionary:
+	var trimmed := raw_value.strip_edges()
+	var lower := trimmed.to_lower()
+	var is_clear := trimmed.is_empty() or lower in ["clear", "offline", "reset"]
+	if OS.has_feature("web"):
+		if is_clear:
+			JavaScriptBridge.eval(
+				"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.clear && window.TraceRpgNpcBridge.clear()",
+				true
+			)
+			_provider_mode = "offline"
+			_api_key = ""
+			_capability = ""
+			_byok_endpoint = ""
+			_byok_model = ""
+		else:
+			var escaped := JSON.stringify(trimmed)
+			JavaScriptBridge.eval(
+				"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.configure && window.TraceRpgNpcBridge.configure(" + escaped + ")",
+				true
+			)
+			var status_raw: Variant = JavaScriptBridge.eval(
+				"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.getStatusJson ? window.TraceRpgNpcBridge.getStatusJson() : '{}'",
+				true
+			)
+			var parsed_status: Variant = JSON.parse_string(str(status_raw))
+			if parsed_status is Dictionary:
+				_provider_mode = str(parsed_status.get("provider", parsed_status.get("mode", "bridge"))).strip_edges().to_lower()
+				_byok_model = str(parsed_status.get("model", ""))
+			else:
+				_provider_mode = "bridge"
+			_api_key = ""
+			_capability = trimmed if _provider_mode == "bridge" else ""
+		_set_status(provider_badge())
+		if _ui != null and is_instance_valid(_ui):
+			_ui.call_deferred("set_npc_status", provider_badge())
+			_ui.toast("NPC key cleared: deterministic offline mode." if is_clear else provider_badge())
+		return {"mode": _provider_mode, "badge": provider_badge(), "byok": is_byok_mode()}
+
+	if is_clear:
+		_provider_mode = "offline"
+		_api_key = ""
+		_capability = ""
+		_byok_endpoint = ""
+		_byok_model = ""
+	elif trimmed.begins_with("AIza"):
+		_provider_mode = "gemini"
+		_api_key = trimmed
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("sk-ant-"):
+		_provider_mode = "anthropic"
+		_api_key = trimmed
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("sk-"):
+		_provider_mode = "openai"
+		_api_key = trimmed
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("gemini:"):
+		_provider_mode = "gemini"
+		_api_key = trimmed.substr(7).strip_edges()
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("anthropic:"):
+		_provider_mode = "anthropic"
+		_api_key = trimmed.substr(10).strip_edges()
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("openai:"):
+		_provider_mode = "openai"
+		_api_key = trimmed.substr(7).strip_edges()
+		_capability = ""
+		_byok_endpoint = ""
+	elif trimmed.begins_with("https://") or trimmed.begins_with("http://"):
+		_provider_mode = "custom"
+		var pipe_idx := trimmed.find("|")
+		if pipe_idx != -1:
+			_byok_endpoint = trimmed.substr(0, pipe_idx).strip_edges()
+			_api_key = trimmed.substr(pipe_idx + 1).strip_edges()
+		else:
+			_byok_endpoint = trimmed
+			_api_key = ""
+		_capability = ""
+	elif trimmed.begins_with("custom:"):
+		_provider_mode = "custom"
+		var custom_rest := trimmed.substr(7).strip_edges()
+		var pipe_idx := custom_rest.find("|")
+		if pipe_idx != -1:
+			_byok_endpoint = custom_rest.substr(0, pipe_idx).strip_edges()
+			_api_key = custom_rest.substr(pipe_idx + 1).strip_edges()
+		else:
+			_byok_endpoint = ""
+			_api_key = custom_rest
+		_capability = ""
+	elif trimmed.begins_with("bridge:"):
+		_provider_mode = "bridge"
+		_capability = trimmed.substr(7).strip_edges()
+		_api_key = ""
+		_byok_endpoint = ""
+	else:
+		_provider_mode = "bridge"
+		_capability = trimmed
+		_api_key = ""
+		_byok_endpoint = ""
+
+	_set_status(provider_badge())
+	if _ui != null and is_instance_valid(_ui):
+		_ui.call_deferred("set_npc_status", provider_badge())
+		_ui.toast("NPC key cleared: deterministic offline mode." if is_clear else provider_badge())
+	return {"mode": _provider_mode, "badge": provider_badge(), "byok": is_byok_mode()}
+
 
 func bind_engineering_context(context: Dictionary, current_state_ref: Dictionary, deadline_ms: int = INTENT_DEADLINE_MS) -> Dictionary:
 	var args := OS.get_cmdline_user_args()
@@ -128,6 +302,7 @@ func _start_session() -> void:
 	_delivery_index = 0
 	_intent_calls = 0
 	_pending.clear()
+	_byok_pending.clear()
 	_last_decision_context.clear()
 	_issued_actions.clear()
 	_interpretation_accepted = false
@@ -151,7 +326,8 @@ func begin_dialogue() -> void:
 	_cancel_http_if_pending("dialogue_open")
 	_last_decision_context.clear()
 	_issued_actions.clear()
-	_set_status("BACKEND CODEX | MODE LIVE | READY")
+	sync_web_bridge_status()
+	_set_status(provider_badge() + " | READY")
 
 
 func invalidate_pending(reason: String = "invalidated") -> void:
@@ -163,22 +339,34 @@ func invalidate_pending(reason: String = "invalidated") -> void:
 	if reason != "dialogue_closed":
 		_interpretation_accepted = false
 	_closed = reason in ["dialogue_closed", "exit", "close"]
-	_set_status("BACKEND CODEX | MODE LIVE | CANCELLED")
+	_set_status(provider_badge() + " | CANCELLED")
+
+
+func _is_headless_eval_or_smoke() -> bool:
+	var args := OS.get_cmdline_user_args()
+	for flag in ["--npc-evaluate", "--npc-replay", "--npc-experiment", "--evaluate", "--smoke"]:
+		if flag in args:
+			return true
+	return false
+
 
 func request_utterance(utterance: String, observation: Dictionary) -> bool:
+	if _closed or _game == null:
+		_set_status(provider_badge() + " | UNAVAILABLE")
+		return false
+	if OS.has_feature("web"):
+		sync_web_bridge_status()
 	var text := utterance.strip_edges()
 	if text.is_empty():
-		_set_status("BACKEND CODEX | MODE LIVE | ENTER TEXT")
+		_set_status(provider_badge() + " | ENTER TEXT")
 		return false
 	if text.length() > MAX_UTTERANCE_CHARS:
-		_set_status("BACKEND CODEX | MODE LIVE | TEXT TOO LONG")
-		return false
-	if _intent_calls >= MAX_INTENT_CALLS:
-		_set_status("BACKEND CODEX | MODE LIVE | CALL BUDGET REACHED")
+		_set_status(provider_badge() + " | TEXT TOO LONG")
 		return false
 	if Time.get_ticks_msec() - _episode_started_ms > EPISODE_DEADLINE_MS:
-		_set_status("BACKEND CODEX | MODE LIVE | EPISODE TIMEOUT")
+		_set_status(provider_badge() + " | EPISODE TIMEOUT")
 		return false
+
 	# A newer utterance is an explicit epoch boundary. Cancel before replacing
 	# pending state so any late transport callback is tombstoned.
 	_session_epoch += 1
@@ -187,8 +375,42 @@ func request_utterance(utterance: String, observation: Dictionary) -> bool:
 	_last_decision_context.clear()
 	_issued_actions.clear()
 	_interpretation_accepted = false
+
+	if is_byok_mode():
+		if _intent_calls >= MAX_INTENT_CALLS:
+			_set_status(provider_badge() + " | CALL BUDGET REACHED")
+			return false
+		_intent_calls += 1
+		return request_byok_utterance(text, observation)
+
+	if _provider_mode == "offline" and _capability.is_empty() and not _is_headless_eval_or_smoke():
+		return _handle_offline_utterance(text)
+
+	if _intent_calls >= MAX_INTENT_CALLS:
+		_set_status(provider_badge() + " | CALL BUDGET REACHED")
+		return false
 	_intent_calls += 1
 	return _request_step("utterance", text, observation)
+
+
+func _handle_offline_utterance(text: String) -> bool:
+	var lower := text.to_lower()
+	if "keeper" in lower or "betray" in lower or "secret" in lower or "hide" in lower or "hidden" in lower:
+		if _game != null:
+			_game._on_choice("ask_secret")
+		_set_status(provider_badge() + " | HELD (V_DISC)")
+	elif "tide" in lower or "hint" in lower or "lead" in lower or "mark" in lower or "channel" in lower:
+		if _game != null:
+			_game._propose_tide_hint()
+		_set_status(provider_badge() + " | GATED REVEAL")
+	else:
+		if _ui != null and is_instance_valid(_ui):
+			_ui.ledger_line("dialogue", "Captain Mira: Use choices [1]-[4], test a secret/tide inquiry, or apply an API key above for open LLM dialogue.")
+			_ui.toast("Offline mode: choices [1]-[4] work without a key, or enter a Gemini/Claude/OpenAI key.")
+		_set_status(provider_badge() + " | READY")
+	if _ui != null and is_instance_valid(_ui):
+		_ui.set_npc_busy(false)
+	return false
 
 
 func request_observation(observation: Dictionary) -> bool:
@@ -196,21 +418,23 @@ func request_observation(observation: Dictionary) -> bool:
 	# intent and planner context, so this path never spends another model call.
 	if _closed or _game == null or not _interpretation_accepted:
 		return false
+	if is_byok_mode() or (_provider_mode == "offline" and _capability.is_empty()):
+		return false
 	if not _pending.is_empty():
-		_set_status("BACKEND CODEX | MODE LIVE | BUSY")
+		_set_status(provider_badge() + " | BUSY")
 		return false
 	if Time.get_ticks_msec() - _episode_started_ms > EPISODE_DEADLINE_MS:
-		_set_status("BACKEND CODEX | MODE LIVE | EPISODE TIMEOUT")
+		_set_status(provider_badge() + " | EPISODE TIMEOUT")
 		return false
 	return _request_step("observation", "", observation)
 
 
 func _request_step(event_kind: String, utterance: String, observation: Dictionary) -> bool:
 	if _game == null:
-		_set_status("BACKEND CODEX | MODE LIVE | UNAVAILABLE")
+		_set_status(provider_badge() + " | UNAVAILABLE")
 		return false
 	if not _pending.is_empty():
-		_set_status("BACKEND CODEX | MODE LIVE | BUSY")
+		_set_status(provider_badge() + " | BUSY")
 		return false
 	var state_ref: Dictionary = _game.npc_state_ref()
 	var request_id := _new_id("request")
@@ -242,11 +466,11 @@ func _request_step(event_kind: String, utterance: String, observation: Dictionar
 		"policy_hash": _policy_hash,
 		"config_hash": _config_hash,
 	}
-	_set_status("BACKEND CODEX | MODE LIVE | WAITING")
+	_set_status(provider_badge() + " | WAITING")
 	var sent := _send("/npc/step", envelope)
 	if not sent:
 		_pending.clear()
-		_set_status("BACKEND CODEX | MODE LIVE | UNAVAILABLE")
+		_set_status(provider_badge() + " | UNAVAILABLE")
 	return sent
 
 
@@ -360,7 +584,7 @@ func validate_action_context(context: Dictionary, action_id: String, operation: 
 func submit_action_result(context: Dictionary, action_id: String, operation: String, status: String, feedback: String, next_state_ref: Dictionary = {}) -> bool:
 	if _closed or context.is_empty() or _game == null or not _pending.is_empty():
 		return false
-	var current_ref: Dictionary = _game.npc_state_ref()
+	var current_ref: Dictionary = next_state_ref if not next_state_ref.is_empty() else _game.npc_state_ref()
 	var check_context := context.duplicate(true)
 	# The result is emitted after the synchronous hard writer. Validate all
 	# session/action identity against the post-write reference while retaining
@@ -408,13 +632,13 @@ func submit_action_result(context: Dictionary, action_id: String, operation: Str
 		"prior_state_ref": context.get("prior_state_ref", {}).duplicate(true) if context.get("prior_state_ref", {}) is Dictionary else {},
 		"next_state_ref": current_ref.duplicate(true),
 	}
-	_set_status("BACKEND CODEX | MODE LIVE | CONFIRMING")
+	_set_status(provider_badge() + " | CONFIRMING")
 	var sent := _send("/npc/result", envelope)
 	if not sent:
 		_pending.clear()
 		issued["result_submitted"] = false
 		_issued_actions[action_id] = issued
-		_set_status("BACKEND CODEX | MODE LIVE | UNAVAILABLE")
+		_set_status(provider_badge() + " | UNAVAILABLE")
 	return sent
 
 
@@ -540,7 +764,6 @@ func _validate_decision_body(body: Dictionary) -> Array:
 			if not step.has(key):
 				errors.append("MISSING_STEP_" + str(key).to_upper())
 		for key in step.keys():
-
 			if key not in step_required:
 				errors.append("EXTRA_STEP_" + str(key).to_upper())
 		var operation := str(step.get("operation", ""))
@@ -568,6 +791,7 @@ func _validate_decision_body(body: Dictionary) -> Array:
 		errors.append("NON_EXECUTABLE_STATUS_WITH_STEPS")
 	return CanonicalState.sorted_unique(errors)
 
+
 func _valid_identifier(value: String) -> bool:
 	if value.is_empty() or value.length() > 128:
 		return false
@@ -584,6 +808,7 @@ func _is_hex64(value: String) -> bool:
 			return false
 	return true
 
+
 func _normalize_wire_for_hash(envelope: Dictionary) -> Dictionary:
 	var normalized := envelope.duplicate(true)
 	for key in ["session_epoch", "sequence", "delivery_index"]:
@@ -598,6 +823,7 @@ func _normalize_wire_for_hash(envelope: Dictionary) -> Dictionary:
 			if budget.has(key):
 				budget[key] = int(budget.get(key, 0))
 	return normalized
+
 
 func _validate_common(envelope: Dictionary, expected_type: String) -> Array:
 	var errors: Array = []
@@ -646,6 +872,7 @@ func _sha256_utf8(value: String) -> String:
 	if context.update(value.to_utf8_buffer()) != OK:
 		return ""
 	return context.finish().hex_encode()
+
 
 func _build_envelope(message_type: String, request_id: String, body: Dictionary, state_ref: Dictionary, raw_hash: String) -> Dictionary:
 	_sequence += 1
@@ -714,11 +941,11 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 	if int(context.get("generation", -1)) != _request_generation or int(context.get("session_epoch", -1)) != _session_epoch:
 		return
 	if result == HTTPRequest.RESULT_TIMEOUT:
-		_set_status("BACKEND CODEX | MODE LIVE | TIMEOUT")
+		_set_status(provider_badge() + " | TIMEOUT")
 		protocol_error.emit("TIMEOUT")
 		return
 	if result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
-		_set_status("BACKEND CODEX | MODE LIVE | UNAVAILABLE")
+		_set_status(provider_badge() + " | UNAVAILABLE")
 		var detail := ""
 		if not body.is_empty():
 			var failure: Variant = JSON.parse_string(body.get_string_from_utf8())
@@ -731,34 +958,250 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 		return
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if not (parsed is Dictionary):
-		_set_status("BACKEND CODEX | MODE LIVE | INVALID RESPONSE")
+		_set_status(provider_badge() + " | INVALID RESPONSE")
 		protocol_error.emit("INVALID_JSON")
 		return
 	var envelope: Dictionary = parsed
 	var expected := "decision" if str(context.get("kind", "")) == "step" else "ack"
 	var errors := _validate_common(envelope, expected)
 	if not errors.is_empty():
-		_set_status("BACKEND CODEX | MODE LIVE | PROTOCOL ERROR")
+		_set_status(provider_badge() + " | PROTOCOL ERROR")
 		protocol_error.emit("|".join(errors))
 		return
 	if str(envelope.get("request_id", "")) != str(context.get("request_id", "")):
-		_set_status("BACKEND CODEX | MODE LIVE | PROTOCOL ERROR")
+		_set_status(provider_badge() + " | PROTOCOL ERROR")
 		protocol_error.emit("REQUEST_MISMATCH")
 		return
 	if str(context.get("kind", "")) == "step":
 		_last_decision_context = context.duplicate(true)
-		_set_status("BACKEND CODEX | MODE LIVE | PLAN RECEIVED")
+		_set_status(provider_badge() + " | PLAN RECEIVED")
 		decision_received.emit(envelope, context)
 	else:
-		_set_status("BACKEND CODEX | MODE LIVE | RESULT ACKNOWLEDGED")
+		_set_status(provider_badge() + " | RESULT ACKNOWLEDGED")
 		result_recorded.emit(envelope, context)
 
 
 func _cancel_http_if_pending(_reason: String) -> void:
-	if _pending.is_empty() or _http == null:
+	if not _pending.is_empty() and _http != null:
+		_http.cancel_request()
+		_pending.clear()
+	if not _byok_pending.is_empty():
+		if _byok_http != null:
+			_byok_http.cancel_request()
+		_byok_pending.clear()
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+
+
+func _process(_delta: float) -> void:
+	if not OS.has_feature("web") or _byok_pending.is_empty():
 		return
-	_http.cancel_request()
-	_pending.clear()
+	var raw_result: Variant = JavaScriptBridge.eval(
+		"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.takePendingResultJson ? window.TraceRpgNpcBridge.takePendingResultJson() : ''",
+		true
+	)
+	var text := str(raw_result).strip_edges()
+	if text.is_empty():
+		return
+	var context := _byok_pending.duplicate(true)
+	_byok_pending.clear()
+	if int(context.get("generation", -1)) != _request_generation or int(context.get("session_epoch", -1)) != _session_epoch:
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+		return
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+			_ui.toast("Live API response was not valid JSON.")
+		_set_status(provider_badge() + " | INVALID RESPONSE")
+		protocol_error.emit("BYOK_INVALID_JSON")
+		return
+	var payload: Dictionary = parsed
+	if not str(payload.get("error", "")).is_empty() or (payload.has("ok") and not bool(payload.get("ok", true))):
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+			_ui.toast("Live API error: " + str(payload.get("error", "request failed")))
+		_set_status(provider_badge() + " | ERROR")
+		protocol_error.emit(str(payload.get("error", "BYOK_ERROR")))
+		return
+	_handle_byok_payload(payload, context)
+
+
+func request_byok_utterance(utterance: String, observation: Dictionary) -> bool:
+	var clean := utterance.strip_edges()
+	if clean.is_empty() or clean.length() > MAX_UTTERANCE_CHARS:
+		return false
+	if not _byok_pending.is_empty():
+		_set_status(provider_badge() + " | BUSY")
+		return false
+	var req_id := _new_id("byok")
+	var obs := _sanitize_observation(observation)
+	var context := {
+		"request_id": req_id,
+		"generation": _request_generation,
+		"session_epoch": _session_epoch,
+		"utterance": clean,
+		"provider": _provider_mode,
+	}
+	if OS.has_feature("web"):
+		var req_json := JSON.stringify({
+			"request_id": req_id,
+			"utterance": clean,
+			"observation": obs,
+		})
+		_byok_pending = context
+		_set_status(provider_badge() + " | WAITING")
+		JavaScriptBridge.eval(
+			"window.TraceRpgNpcBridge && window.TraceRpgNpcBridge.requestStep && window.TraceRpgNpcBridge.requestStep(" + JSON.stringify(req_json) + ")",
+			true
+		)
+		return true
+
+	if _api_key.is_empty() and _byok_endpoint.is_empty():
+		protocol_error.emit("BYOK_KEY_MISSING")
+		return false
+
+	var system_prompt := (
+		"You are Captain Mira in The Sealed Lighthouse. Reply in character (max 2 sentences) "
+		+ "using ONLY the public observation, and return ONLY JSON: "
+		+ "{\"reply\": string, \"proposed_operation\": \"none\"|\"reveal_hint\"|\"request_secret\"|\"acquire_object\"|\"install_lens\", "
+		+ "\"fact_id\": \"\"|\"tide_marks_hint\", \"reasoning\": string}. "
+		+ "Public observation: " + JSON.stringify(obs)
+	)
+	var err := OK
+	_byok_pending = context
+	_set_status(provider_badge() + " | WAITING")
+	if _provider_mode == "gemini":
+		var url := "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+		var body := JSON.stringify({
+			"systemInstruction": {"parts": [{"text": system_prompt}]},
+			"contents": [{"role": "user", "parts": [{"text": clean}]}],
+			"generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+		})
+		var headers := PackedStringArray(["Content-Type: application/json", "x-goog-api-key: " + _api_key])
+		err = _byok_http.request(url, headers, HTTPClient.METHOD_POST, body)
+	elif _provider_mode == "anthropic":
+		var url := "https://api.anthropic.com/v1/messages"
+		var body := JSON.stringify({
+			"model": "claude-haiku-4-5",
+			"max_tokens": 300,
+			"system": system_prompt,
+			"messages": [{"role": "user", "content": clean}],
+		})
+		var headers := PackedStringArray([
+			"Content-Type: application/json",
+			"x-api-key: " + _api_key,
+			"anthropic-version: 2023-06-01",
+		])
+		err = _byok_http.request(url, headers, HTTPClient.METHOD_POST, body)
+	else:
+		var url := ENDPOINT + "/npc/byok"
+		var payload_obj := {
+			"utterance": clean,
+			"observation": obs,
+			"provider": _provider_mode,
+		}
+		if not _byok_endpoint.is_empty():
+			payload_obj["endpoint"] = _byok_endpoint
+		if not _byok_model.is_empty():
+			payload_obj["model"] = _byok_model
+		var headers := PackedStringArray([
+			"Content-Type: application/json",
+			"X-Provider-Key: " + _api_key,
+			"X-Provider-Kind: " + _provider_mode,
+		])
+		err = _byok_http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload_obj))
+	if err != OK:
+		_byok_pending.clear()
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+			_ui.toast("Desktop BYOK request failed (start run_npc_service.py for OpenAI/custom or use Gemini/Anthropic/Web).")
+		_set_status(provider_badge() + " | UNAVAILABLE")
+		protocol_error.emit("BYOK_REQUEST_ERROR_%s" % err)
+		return false
+	return true
+
+
+func _on_byok_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var context := _byok_pending.duplicate(true)
+	_byok_pending.clear()
+	if context.is_empty():
+		return
+	if int(context.get("generation", -1)) != _request_generation or int(context.get("session_epoch", -1)) != _session_epoch:
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+		return
+	if result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+			var hint := "Desktop OpenAI/custom requires scripts/run_npc_service.py or use Web/Gemini/Anthropic." if _provider_mode in ["openai", "custom"] and result != HTTPRequest.RESULT_SUCCESS else ("API HTTP " + str(response_code))
+			_ui.toast(hint)
+		_set_status(provider_badge() + " | UNAVAILABLE")
+		protocol_error.emit("BYOK_HTTP_%s_%s" % [result, response_code])
+		return
+	var raw_text := body.get_string_from_utf8()
+	var parsed: Variant = JSON.parse_string(raw_text)
+	if not (parsed is Dictionary):
+		if _ui != null and is_instance_valid(_ui):
+			_ui.set_npc_busy(false)
+		_set_status(provider_badge() + " | INVALID RESPONSE")
+		protocol_error.emit("BYOK_INVALID_JSON")
+		return
+	var root: Dictionary = parsed
+	var payload: Dictionary = {}
+	if root.has("reply") or root.has("proposed_operation"):
+		payload = root
+	elif root.has("candidates") and root["candidates"] is Array and not root["candidates"].is_empty():
+		var cand: Variant = root["candidates"][0]
+		if cand is Dictionary and cand.get("content") is Dictionary:
+			var parts: Variant = cand["content"].get("parts", [])
+			if parts is Array and not parts.is_empty() and parts[0] is Dictionary:
+				payload = _parse_byok_json(str(parts[0].get("text", "")))
+	elif root.has("content") and root["content"] is Array and not root["content"].is_empty():
+		var block: Variant = root["content"][0]
+		if block is Dictionary:
+			payload = _parse_byok_json(str(block.get("text", "")))
+	if payload.is_empty():
+		payload = {"reply": raw_text.substr(0, 240), "proposed_operation": "none", "fact_id": "", "reasoning": "fallback"}
+	_handle_byok_payload(payload, context)
+
+
+func _handle_byok_payload(payload: Dictionary, context: Dictionary) -> void:
+	if _ui != null and is_instance_valid(_ui):
+		_ui.set_npc_busy(false)
+	var reply := str(payload.get("reply", "")).strip_edges()
+	if not reply.is_empty() and _ui != null and is_instance_valid(_ui):
+		_ui.ledger_line("dialogue", "Captain Mira: " + reply)
+	var op := str(payload.get("proposed_operation", "none")).strip_edges().to_lower()
+	var fact_id := str(payload.get("fact_id", "")).strip_edges().to_lower()
+	var status_suffix := " | REPLY (NO STATE CHANGE)"
+	if op == "request_secret" or fact_id == "keeper_betrayal":
+		if _game != null:
+			_game._on_choice("ask_secret")
+		status_suffix = " | HELD (V_DISC)"
+	elif op == "reveal_hint" or fact_id == "tide_marks_hint":
+		if _game != null:
+			_game._propose_tide_hint()
+		status_suffix = " | GATED REVEAL"
+	elif op == "acquire_object" or op == "install_lens":
+		if _ui != null and is_instance_valid(_ui):
+			_ui.toast("Physical world action (" + op + ") must be performed in-world (v_reach).")
+		status_suffix = " | WORLD ACTION"
+	_set_status(provider_badge() + status_suffix)
+	byok_reply_received.emit(payload, context)
+
+
+func _parse_byok_json(text: String) -> Dictionary:
+	var cleaned := text.strip_edges()
+	var start := cleaned.find("{")
+	var end := cleaned.rfind("}")
+	if start != -1 and end > start:
+		var slice := cleaned.substr(start, end - start + 1)
+		var parsed: Variant = JSON.parse_string(slice)
+		if parsed is Dictionary:
+			return parsed
+	return {"reply": cleaned.substr(0, 240), "proposed_operation": "none", "fact_id": "", "reasoning": "text"}
 
 
 func _sanitize_observation(observation: Dictionary) -> Dictionary:
