@@ -560,7 +560,15 @@ def compact_architecture_svg() -> str:
     row1, row2, row3 = 140, 365, 590
     for x, box_width, accent, title_value, body_lines, fill, dashed in (
         (20, 270, GRAY, "LLM PROPOSER", ("any model / tier", "raw model output"), PALE_GRAY, True),
-        (362, 270, BLUE, "STRICT PARSER", ("type-strict JSON", "known keys only"), PALE_BLUE, False),
+        (
+            362,
+            270,
+            BLUE,
+            "STRICT PARSER",
+            ("type-strict JSON", "known keys only"),
+            PALE_BLUE,
+            False,
+        ),
         (
             662,
             294,
