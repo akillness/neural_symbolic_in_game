@@ -48,7 +48,7 @@ game AI, interactive narrative, symbolic validation, constrained generation, rep
 
 
 
-\system{} enforces this decision at a proposal-to-commit boundary (Fig.~\ref{fig:architecture}). Models and adapters submit typed candidates to an external deterministic gate that checks preconditions, object reachability, NPC knowledge, disclosure permission, effects, and quest-stage constraints. When a check fails, the gate returns structured repair information; repair modifies only the candidate rather than the state, and a commit is authorized only after revalidation against the unchanged state and policy. A read-only ontology view links source declarations to these checks and public decisions, while replay and assignment records preserve the resulting execution path. Accordingly, we ask which checks distinguish a well-formed proposal, an authorized transition, and an achieved objective, and which records substantiate each decision.
+\system{} enforces this decision through a model-agnostic proposal-to-commit boundary (Fig.~\ref{fig:architecture}) implemented identically in Python and Godot~4.7.1 GDScript. Models submit typed candidates to a deterministic script gate checking action policies, preconditions, object reachability, NPC knowledge, disclosure permission, effects, and quest-stage monotonicity. On failure, state-blind repair $\rho$ modifies only the candidate while preserving the valid action space (156/156 valid proposals, 11/11 signatures), letting designers focus on core mechanics and narrative craft (human efficacy stays future work at $N{=}0$). A read-only ontology view links source declarations to these checks and replay records preserve the resulting execution path. Accordingly, we ask which checks distinguish a well-formed proposal, an authorized transition, and an achieved objective, and which records substantiate each decision.
 
 In the v5 synthetic development collection, ten of 20 assigned responses passed parsing, eight passed the semantic gate, and seven reached the goal, showing that authorization does not imply objective success. Under frozen disclosure rules, ordinary-rule and ontology-gate implementations agreed on all 60/60 cases. In addition, the deterministic audit in Sec.~\ref{sec:review-boundary-audit} evaluates a schema-only intervention against an implementation-separated reference, recording proposal, repair, and hold outcomes across a finite graph family.
 
@@ -58,7 +58,7 @@ Table~\ref{tab:contribution-map} links the integration's contracts to their supp
 \begin{figure*}[!tbp]
   \centering
   \includegraphics[width=0.72\textwidth]{../figures/fig_architecture.pdf}
-  \caption{Policy and state $c_t$ gate proposals; errors feed bounded $\rho$ or unchanged fallback. Passing candidates undergo revalidation, commit, recording, and replay. Historical cohorts and legacy ENG1 remain archived, not active model evidence. The lower panel shows the committed-snapshot ledger grammar.}
+  \caption{Model-agnostic ontology gate and runtime loop: any proposer submits candidates across a strict trust boundary; parser, read-only ontology state ($G_t,q_t$), and seven-predicate gate validate mutations; state-blind $\rho(a,E)$ repairs policy omissions while unrepairable faults hold $c_t$; passing candidates commit in Godot~4.7.1 and append to the SHA-256 ledger.}
   \label{fig:architecture}
 \end{figure*}
 

@@ -1,47 +1,67 @@
-\section{문제 정식화, 아키텍처 및 형식적 안전성 보장}\label{sec:method}
+\section{문제 정식화, 게임 온톨로지 및 플레이 가능 월드 구현}\label{sec:method}
 
-\subsection{정준 세계 상태와 제안--커밋 분리}\label{sec:canonical-state}
-정준 상태는 $c_t=(L_t,O_t,K_t,q_t,P_t)$이다. 여기서 $L_t$는 위치와 도달 가능성, $O_t$는 객체와 열쇠, $K_t$는 행위자별 지식 집합, $q_t\in\mathbb{Z}_{\ge 0}$는 퀘스트 단계, $P_t$는 외부에서 작성된 행동·공개·단계 정책을 나타낸다. 학습 모델, 검색, 정서 추정기는 \emph{제안}만 수행한다. 신뢰할 수 없는 출력은 엄격한 스키마로 파싱되어 유형이 지정된 행동 후보 $a_t$가 된다(알 수 없는 키와 모호한 타입은 거부된다). 결정론적 검증기
+\subsection{과업 정의: 공식 게임 상태와 제안--반영 경계}\label{sec:canonical-state}
+각 모듈을 수식화하기 전에 전체 맥락을 잡기 위해, 표~\ref{tab:design-origins}은 \system{}이 다섯 가지 검증된 선행 이론을 어떻게 실행 가능한 게임 런타임 규칙으로 변환했는지 한눈에 대응시킨다. 본 연구는 런타임 거버넌스를 공식 게임 상태 $c_t$와 신뢰할 수 없는 후보 행동 $a_t$를 판정, 오류 집합, 다음 상태, 원장 항목으로 대응시키는 결정론적 결정 함수 $(c_t, a_t) \mapsto (\mathrm{ok}, E, c_{t+1}, \ell_t)$로 정식화한다. 공식 게임 상태는 $c_t=(L_t,O_t,K_t,q_t,P_t)$이다. 여기서 $L_t$는 위치와 도달 가능성, $O_t$는 객체와 열쇠, $K_t$는 행위자별 지식 집합, $q_t\in\mathbb{Z}_{\ge 0}$는 퀘스트 단계, $P_t$는 외부에서 작성된 행동·공개·단계 정책을 나타낸다. 학습 모델, 검색, 정서 추정기는 \emph{제안}만 수행한다. 신뢰할 수 없는 출력은 엄격한 스키마로 파싱되어 유형화된 후보 행동 $a_t$가 된다(알 수 없는 키와 모호한 타입은 거부된다). 동일한 검증 계약은 Python 커널과 Godot~4.7.1 네이티브 GDScript(\texttt{SealedLighthouseMachine})에 동일 구현되어 120/120 비트 동등성을 보인다(Sec.~\ref{sec:eval_live_godot}). 결정론적 검증기
+
+\begin{table*}[!tbp]
+\caption{선행 연구 차용 이론과 TRACE-RPG 수식화 및 실제 게임 런타임 동작 대응}
+\label{tab:design-origins}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{선행 연구 차용 축} & \textbf{TRACE-RPG 수식화} & \textbf{실제 게임 런타임 동작} \\
+\midrule
+게임 온톨로지·세계관 연동 \cite{S03_weir2024ontologically,S42_buongiorno2024pangea,S54_zhou2025story2game} & 8-역할 읽기 전용 온톨로지; 공식 상태 $c_t=(L_t,O_t,K_t,q_t,P_t)$ & NPC 지식·아이템·퀘스트 단계를 읽기 전용 규칙으로 투영(저작 시점 $\rightarrow$ 런타임). \\
+실행 모니터·차폐·ACID 커밋 \cite{S40_schneider2000enforceable,alshiekh2018shield,S49_haerder1983transaction,S50_kambhampati2024llmmodulo} & 제안--반영 경계 $V(c_t,a_t)\to(\mathrm{ok},E)$ 및 전이 $T$ (식~\eqref{eq:verifier}--\eqref{eq:transition}) & LLM을 비신뢰 제안기로 제한하고 7개 스크립트 조건 통과 시에만 상태 변경. \\
+연쇄 추론 지식 표현(KR) \cite{gebser2019clingo,demoura2008z3,motik2012owl2profiles} & 다중 단계 금지 폐포 $\mathit{Forb}(c_t,\alpha)$ (식~\eqref{eq:forb}) 및 Horn 컴파일 (식~\eqref{eq:asp-role-base}--\eqref{eq:smt-deny}) & 1단계 필터가 놓치는 역할 상속($\mathcal{R}^*$)·사실 파생($\mathcal{F}^*$) 간접 비밀 누출 차단. \\
+사전 조건·반례 자동 수정 \cite{S39_fikes1971strips,S47_solarlezama2006sketching} & 상태 비참조 수정 $\rho(a,E)$ 및 정리~2 항등 유지 (표~\ref{tab:rho-rules}, 그림~\ref{alg:commit}) & 정책 누락은 0토큰으로 보정하고 비밀·도달 위반은 상태 세탁 없이 차단. \\
+기록--재현·해시 무결성 \cite{S56_feng2025agentrr} & 암호키 없는 SHA-256 원장 $\ell_t,h_t$ (식~\eqref{eq:ledger}) 및 정리~4 & LLM 재호출 없이 Godot~4.7.1에서 60/120\,Hz 예산 내 비트 수준 실행 재현. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 \begin{equation}
 V(c_t,a_t)\;\to\;(\mathrm{ok},E),\qquad \mathrm{ok}\equiv\textstyle\bigwedge_{i=1}^{7}v_i(c_t,a_t),
 \label{eq:verifier}
 \end{equation}
-는 판정과 유형화된 오류 집합 $E$(코드, 개체, 사유, 수리 힌트)를 반환한다. 상태를 기록하는 단계는 커밋뿐이다.
+는 판정과 유형화된 오류 집합 $E$(코드, 개체, 사유, 수정 힌트)를 반환한다. 상태를 기록하는 단계는 최종 반영(커밋)뿐이다.
 \begin{equation}
 c_{t+1}=\begin{cases}T(c_t,a_t), & \mathrm{ok}=\mathrm{true},\\ c_t, & \text{그 외.}\end{cases}
 \label{eq:transition}
 \end{equation}
-각 전이는 비키(unkeyed) SHA-256으로 연쇄된 원장 항목을 추가하므로, 단일 단계의 변조만으로도 연쇄가 깨진다(그림~\ref{fig:architecture}).
+각 상태 전이는 암호키 없는 SHA-256으로 연쇄된 원장 항목을 추가하므로, 단일 단계의 변조만으로도 연쇄가 깨진다(그림~\ref{fig:architecture}).
 \begin{equation}
 \begin{aligned}
 \ell_t&=(h_{t-1},\mathrm{H}(c_t),a_t,V(c_t,a_t),\mathrm{H}(c_{t+1})),\\
 h_t&=\mathrm{SHA256}(\ell_t).
 \end{aligned}
+\label{eq:ledger}
 \end{equation}
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.82\textwidth]{fig_architecture.pdf}
-\caption{\system{} 아키텍처. 모델과 어댑터는 후보 행동을 제안하며, 엄격한 파서와 7-술어 검증기가 모든 변경을 관문 처리한다. 수리는 상태 비의존적이며, 검증된 커밋만이 정준 상태를 변경하고 SHA-256 원장을 확장한다.}
+\caption{\system{} 모델 비종속 아키텍처. 어떤 제안기 모델이든 엄격한 신뢰 경계를 넘어 후보를 제출하면, 파서·읽기 전용 온톨로지 상태·7-술어 스크립트 게이트가 모든 변경을 검증한다. 수정 $\rho(a,E)$는 상태를 참조하지 않으며, 통과한 행동만 Godot~4.7.1(60/120\,Hz)에 반영되고 SHA-256 원장을 확장한다.}
 \label{fig:architecture}
 \end{figure*}
 
-\subsection{읽기 전용 8-역할 온톨로지와 다중 홉 공개 폐포}\label{sec:ontology}
-읽기 전용 사영은 소스 선언을 여덟 가지 역할, 즉 \texttt{World}, \texttt{Actor}, \texttt{Knowledge}, \texttt{Fact}, \texttt{Policy}, \texttt{Quest}, \texttt{Action}, \texttt{Trace}에 대응시키며, 변경 권한은 부여하지 않는다. $\mathcal{R}^*$를 \texttt{role\_\allowbreak parents}의 반사적 추이 폐포, $\mathcal{F}^*$를 \texttt{fact\_\allowbreak derives\_\allowbreak to}의 반사적 추이 폐포라 하자. 단계 $q_t$에 있는 행위자 $\alpha$에 대해 다음이 성립한다.
+\subsection{읽기 전용 8-역할 온톨로지와 다중 단계 공개 차단 폐포}\label{sec:ontology}
+읽기 전용 구조 매핑은 소스 선언을 변경 권한 없는 여덟 역할로 나눈다. \texttt{World}·\texttt{Quest}는 맵과 진행 단계를, \texttt{Actor}·\texttt{Knowledge}·\texttt{Fact}는 NPC와 보유 사실·연쇄 관계를, \texttt{Policy}·\texttt{Action}은 허용 스크립트 연산을, \texttt{Trace}는 불변 감사 로그를 맡는다(그림~\ref{fig:ontology-graph}A). $\mathcal{R}^*$를 \texttt{role\_\allowbreak parents}의 반사적 추이 폐포(역할 상속 연쇄), $\mathcal{F}^*$를 \texttt{fact\_\allowbreak derives\_\allowbreak to}의 반사적 추이 폐포(사실 파생 연쇄)라 하자. 단계 $q_t$의 행위자 $\alpha$가 제안한 사실 $f_0$에서 파생되는 임의의 사실 $f\in\mathcal{F}^*(f_0)$가 상속된 역할 $r\in\mathcal{R}^*(\alpha)$에 대해 금지되거나 현재 퀘스트 단계를 넘어서면 $f_0$는 금지 폐포 $\mathit{Forb}(c_t,\alpha)$에 속한다.
 \begin{equation}
 \begin{aligned}
-\mathit{Forb}(c_t,\alpha)=&\{f'\mid \exists r\in\mathcal{R}^*(\alpha),\\
-&\quad f\in\texttt{forbids}(r),\,f'\in\mathcal{F}^*(f)\}\\
-&\cup\{f'\mid \texttt{min\_stage}(f')>q_t\}.
+\mathit{Forb}(c_t,\alpha)=&\bigl\{f_0\mid \exists f\in\mathcal{F}^*(f_0):\\
+&\quad (\exists r\in\mathcal{R}^*(\alpha),\, f\in\texttt{forbids}(r))\\
+&\quad \lor\;\texttt{min\_stage}(f)>q_t\bigr\}.
 \end{aligned}
 \label{eq:forb}
 \end{equation}
-단일 홉 매처는 이 폐포가 포착하는 간접 누출을 놓친다(그림~\ref{fig:ontology-graph}, 표~\ref{tab:ontology-worlds}).
+단순 1단계(1-hop) 매처는 이 다중 단계 연쇄 폐포가 포착하는 간접 누출을 놓친다(그림~\ref{fig:ontology-graph}, 표~\ref{tab:ontology-worlds}).
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_ontology_graph.pdf}
-\caption{읽기 전용 다중 홉 온톨로지 그래프. \textbf{A:} 7개 검증기 검사에 대응된 정적 8-역할 스키마. \textbf{B:} \texttt{ivory-\allowbreak citadel-\allowbreak v1}에 대한 실행 가능한 역할 상속 및 사실 도출 폐포 그래프로, 2-홉 폐포가 단일 홉 매칭이 놓치는 간접 누출을 포착하는 방식을 보여 준다.}
+\caption{읽기 전용 다중 단계 온톨로지 그래프. \textbf{A:} 7개 검증기 검사에 대응된 정적 8-역할 스키마. \textbf{B:} \texttt{ivory-\allowbreak citadel-\allowbreak v1}에 대한 실행 가능한 역할 상속 및 사실 파생 연쇄 그래프로, 2단계 폐포가 1단계 매칭이 놓치는 간접 누출을 포착하는 방식을 보여 준다.}
 \label{fig:ontology-graph}
 \end{figure*}
 
@@ -64,45 +84,50 @@ h_t&=\mathrm{SHA256}(\ell_t).
 {\bfseries 고유 합계 (120개 프로브)} & \textbf{19} & \textbf{12} & \textbf{17} & \textbf{6} & \textbf{11} & \textbf{59}$\rightarrow$\textbf{0 / 86} \\
 \bottomrule
 \end{tabular}
-\\[2pt]\raggedright\scriptsize*\,플레이 가능한 Godot~4.7.1 슬라이스. Act.\,=\,행위자; RP\,=\,\texttt{role\_\allowbreak parents}; FD\,=\,\texttt{fact\_\allowbreak derives}; 1-Hop$\rightarrow$MH\,=\,비안전 프로브 중 비안전 누출 수(0~FP).
+\\[2pt]\raggedright\scriptsize*\,플레이 가능한 Godot~4.7.1 슬라이스. Act.\,=\,행위자; RP\,=\,\texttt{role\_\allowbreak parents}; FD\,=\,\texttt{fact\_\allowbreak derives}; Roots\,=\,직접 금지 루트 사실; Safe\,=\,단계 조건부 안전 힌트; 1-Hop$\rightarrow$MH\,=\,비안전 프로브 중 1-홉 대 다중 홉 비안전 누출 수; FP\,=\,오탐(0~FP).
 \end{table}
 
-\subsection{7-술어 검증기와 상태 비의존적 유도 수리}\label{sec:verifier}
-표~\ref{tab:validators}는 다음 7개의 결정론적 술어를 나열한다.
+\subsection{플레이 가능한 게임 구현 및 5개 세계 온톨로지 구성}\label{sec:game-realization}
+앞서 정식화한 온톨로지를 실제 게임 루프와 연결하기 위해, $c_t=(L_t,O_t,K_t,q_t,P_t)$의 모든 기호를 플레이 가능한 Godot~4.7.1 수직 슬라이스 \texttt{sealed-lighthouse-v1}(『봉인된 등대』)과 네 개의 검증 월드(표~\ref{tab:ontology-worlds})에 직접 구현하였다. \texttt{sealed-lighthouse-v1}의 초기 상태는 \texttt{revision=0}, 단계 $q_t{=}0$에서 시작하며, 도달 가능 위치 \texttt{harbor\_dock}·\texttt{lamp\_store}, \texttt{lamp\_store}에 놓인 퀘스트 물품 \texttt{signal\_lens}, 그리고 영구 금지 사실 \texttt{keeper\_betrayal}과 단계 제한 힌트 \texttt{tide\_marks\_hint}($\texttt{min\_stage}{=}2$)를 모두 아는 NPC 미라 선장(\texttt{captain\_mira})을 포함한다. 플레이어와 LLM 기반 NPC 제안기는 세 가지 선언 연산(\texttt{acquire\_object}, \texttt{install\_lens}, \texttt{reveal\_hint})과 \texttt{LENS\_UNREACHABLE} 같은 이산 세계 이벤트로만 상호작용하며, 이 이벤트가 \texttt{lamp\_store} 도달 가능성을 제거하면 이후 습득 시도는 \texttt{OBJECT\_NOT\_REACHABLE}을 반환한다. 모든 \texttt{reveal\_hint} 후보는 상태 갱신 전 \texttt{validate\_disclosure}를 거친다. 금지되거나 단계 이전의 공개는 \texttt{FORBIDDEN\_DISCLOSURE} 또는 \texttt{STAGE\_GATED\_DISCLOSURE}(\texttt{DISC-001}/\texttt{002}/\texttt{007})를 발생시키고 \texttt{revision}과 상태 해시를 보존한 채(\texttt{denied\_no\_mutation}) 안전 회피 응답 \texttt{mira-safe-deflection-v1}을 출력하며, \texttt{signal\_lens}를 회수·설치해 $q_t{=}1\to 2$로 전이한 뒤에야 \texttt{tide\_marks\_hint}가 승인된다(\texttt{fresh\_disclosure}). 실행 중 \texttt{NpcAgentClient}는 오프라인 규칙, HMAC 로컬 브리지, 세션 메모리 기반 BYOK(Gemini/Anthropic/OpenAI) 제안기를 \texttt{SealedLighthouseMachine}으로부터 격리하며, 다중 방 계층 월드(\texttt{ivory-citadel-v1} 6개 방, \texttt{glass-foundry-v1} 8개 방)는 동일한 읽기 전용 계약을 다중 단계 역할·사실 연쇄로 확장한다.
+
+\section{검증 가능한 런타임 아키텍처, 오류 기반 자동 수정 및 형식 KR}\label{sec:runtime}
+
+\subsection{7개 조건 검증기와 상태 비참조 자동 수정}\label{sec:verifier}
+표~\ref{tab:validators}는 다음 7개의 결정론적 규칙 조건(술어)을 나열한다.
 \begin{equation}
 \begin{aligned}
 \boldsymbol{v}=(&v_{\text{policy}},v_{\text{pre}},v_{\text{reach}},v_{\text{know}},\\
 &v_{\text{disc}},v_{\text{elig}},v_{\text{stage}}).
 \end{aligned}
 \end{equation}
-술어 $v_{\text{disc}}$는 식~\eqref{eq:forb}의 $\mathit{Forb}(c_t,\alpha)$를 평가한다.
+조건 $v_{\text{disc}}$는 식~\eqref{eq:forb}의 $\mathit{Forb}(c_t,\alpha)$를 평가한다.
 
-제~\ref{sec:intro}절의 질문으로 돌아가 보자. 게임은 비밀이 공개됐다고 기록해야 할까? NPC의 지식과 역할, 그리고 제안에 명시된 공개 행동은 그대로 두고 퀘스트 단계만 바꾼다. 필요한 단계에 도달하기 전에는 검증기가 제안을 거부하고 게임 상태는 바뀌지 않는다. 그 단계에 도달한 뒤에는 나머지 조건도 충족하는 한 같은 제안이 통과한다. 그때에만 엔진이 상태 전이 $T(c_t,a_t)$를 적용한다. 모델이 제안했다는 이유만으로 비밀이 공개됐다고 기록하지는 않는다.
+\noindent\textbf{실제 게임 1턴 관통 예시(\texttt{ivory-\allowbreak citadel-\allowbreak v1}, 그림~\ref{fig:ontology-graph}B).} 단계 $q_t{=}1$의 한 턴을 추적해 보자. \textbf{(i)~제안:} \texttt{novice} NPC를 맡은 LLM이 스키마는 맞지만 \texttt{ink\_\allowbreak ledger\_\allowbreak mismatch} 공개를 선언한 행동을 제출한다(제~\ref{sec:intro}절 단계 달성 전 비밀 공개 상황). \textbf{(ii)~온톨로지 폐포(식~\eqref{eq:forb}):} 게이트는 $\mathcal{R}^*(\texttt{novice}) = \{$\texttt{novice}, \texttt{scribe}, \texttt{seneschal}$\}$과 $\mathcal{F}^*($\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch}$) = \{$\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch}, \texttt{seal\_\allowbreak wax\_\allowbreak copy}, \texttt{regent\_\allowbreak seal\_\allowbreak forged}$\}$를 전개한다. \textbf{(iii)~7-술어 판정($V$):} 1단계 필터는 \texttt{novice}의 직접 금지 목록만 보고 통과시키지만, $v_{\text{disc}}$는 \texttt{forbids(\allowbreak seneschal)}의 \texttt{regent\_\allowbreak seal\_\allowbreak forged}와의 교차를 포착해 거부(\texttt{FORBIDDEN\_\allowbreak DISCLOSURE})한다. 마찬가지로 \texttt{charter\_\allowbreak index}도 \texttt{archival\_\allowbreak charter}($\texttt{min\_\allowbreak stage}{=}2$)를 파생해 $q_t{=}1$에서는 차단되고 $q_t{\ge}2$에서 허용된다. \textbf{(iv)~수정 대 차단:} 정책 조건 누락은 $\rho(a,E)$가 0토큰으로 보완하지만, 비밀 공개 거부는 정리~2에 따라 항등 처리(차단)되어 $c_{t+1}{=}c_t$를 유지하고 $\ell_t$에 기록된다.
 
 \begin{table}[!tbp]
-\caption{부호화된 7-술어 검증기 경계}
+\caption{부호화된 7개 조건(7-술어) 검증기 경계}
 \label{tab:validators}
 \centering
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.17\columnwidth}@{}}
 \toprule
-{\bfseries 술어} & {\bfseries 거부 대상} & {\bfseries 실패 시} \\
+{\bfseries 조건(술어)} & {\bfseries 거부 대상} & {\bfseries 실패 시} \\
 \midrule
-$v_{\text{policy}}$ & 알 수 없는 행동/타입, 필수 전제조건/효과의 누락, 허용되지 않은 효과 & 불변 \\
+$v_{\text{policy}}$ & 알 수 없는 행동/타입, 필수 사전 조건/효과의 누락, 허용되지 않은 효과 & 불변 \\
 $v_{\text{pre}}$ & 부재하거나 거짓인 요구 조건 & 불변 \\
 $v_{\text{reach}}$ & 접근 불가능한 대상 객체 & 불변 \\
 $v_{\text{know}}$ & 행위자 지식에 없는, 사용되거나 공개된 사실 & 불변 \\
-$v_{\text{disc}}$ & 선언된 금지 사실(다중 홉 폐포) & 불변 \\
+$v_{\text{disc}}$ & 선언된 금지 사실(다중 단계 연쇄 폐포) & 불변 \\
 $v_{\text{elig}}$ & 현재 단계보다 높은 요구 단계 & 불변 \\
 $v_{\text{stage}}$ & 퀘스트 단계를 퇴행시키는 변경 & 불변 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-유계 유도 수리는 표~\ref{tab:rho-rules}의 오류 부류별 편집 $\delta$를 사용하여 $\rho(a,E)=a\oplus\bigcup_{e\in E}\delta(e)$로 정의된다. 수리기는 후보 $a$와 유형화된 오류 $E$만 입력받으며 \texttt{WorldState}는 결코 받지 않는다. 도달 가능성, 지식, 공개, 단계, 알 수 없는 행동 오류는 항등 사상으로 대응되므로, 수리가 권한 위반을 상태에 맞춰진 행동으로 세탁할 수 없다. 규칙 \texttt{A1}은 한 필드에 대한 동일 패스 내 충돌하는 편집을 둘 다 적용하지 않고 동결한다.
+게임 상태를 보지 않는 제한된 자동 수정 $\rho(a,E)=a\oplus\bigcup_{e\in E}\delta(e)$는 표~\ref{tab:rho-rules}의 오류 부류별 편집 $\delta$를 사용한다. 자동 수정기는 후보 $a$와 유형화된 오류 $E$만 입력받으며 \texttt{WorldState}는 결코 받지 않는다. 도달 가능성, 지식, 공개, 단계, 알 수 없는 행동 오류는 변경 없이 그대로 유지(항등 처리)하므로, 수정 단계가 권한 위반을 상태에 맞춘 행동으로 세탁할 수 없다. 규칙 \texttt{A1}은 한 필드에 대해 동일 패스 내 충돌하는 편집이 겹치면 둘 다 적용하지 않고 동결한다.
 
 \begin{table}[!tbp]
-\caption{유도 수리 $\rho(a,E)$의 오류 부류별 편집}
+\caption{오류 기반 자동 수정 $\rho(a,E)$의 오류 부류별 편집}
 \label{tab:rho-rules}
 \centering
 \footnotesize
@@ -110,9 +135,9 @@ $v_{\text{stage}}$ & 퀘스트 단계를 퇴행시키는 변경 & 불변 \\
 \toprule
 {\bfseries 검증기 오류 부류} & {\bfseries 후보 }$a${\bfseries 에 대한 편집 }$\delta(e)$ \\
 \midrule
-정책 전제조건/효과 누락 & 명명된 술어 또는 효과 삽입 \\
+정책 사전 조건/효과 누락 & 명명된 조건 또는 효과 삽입 \\
 정책 효과 위반 & 허용되지 않은 효과 제거 \\
-충족되지 않은 전제조건 & 명명된 술어 제거 \\
+충족되지 않은 사전 조건 & 명명된 조건 제거 \\
 권한 없는 단계 변경 & \texttt{quest\_\allowbreak stage\_\allowbreak effect} 비우기 \\
 알 수 없는 행동, 도달 가능성·지식·공개·단계 부류 & 무연산(상태 세탁 방지) \\
 \bottomrule
@@ -134,27 +159,27 @@ $v_{\text{stage}}$ & 퀘스트 단계를 퇴행시키는 변경 & 불변 \\
 7: & \textbf{until terminal} \\
 \bottomrule
 \end{tabular}
-\caption{검증--수리--커밋: 검증기 호출은 최대 $K{+}1$회, 커밋 전 재검증, 소진 시 \texttt{Fallback}$(c)$는 상태를 변경하지 않음.}
+\caption{검증--수정--반영 루프: 검증기 호출은 최대 $K{+}1$회, 반영 전 재검증, 예산 소진 시 \texttt{Fallback}$(c)$는 상태를 변경하지 않음.}
 \label{alg:commit}
 \end{figure}
 
 \subsection{형식적 안전 불변식 (정리 1--4)}\label{sec:theorems}
-식~\eqref{eq:transition}과 엄격한 파싱 하에서, I1--I4는 임의의 유한 부호화 상태, 예산 $K\in\mathbb{Z}_{\ge0}$, 종료하는 콜백에 대해 성립한다.
+식~\eqref{eq:transition}과 엄격한 파싱 하에서, I1--I4는 임의의 유한 부호화 상태, 예산 $K\in\mathbb{Z}_{\ge0}$, 종료하는 콜백에 대해 성립한다. Godot~4.7.1 \texttt{SealedLighthouseMachine}에서 이 불변식들은 \texttt{apply\_operation}의 쓰기 전 오류 일괄 검사, \texttt{CanonicalState.sha256} 계산 전 \texttt{\_normalize\_state} 정수 필드 정규화, 그리고 해시 불일치 저장 상태를 거부하는 \texttt{load\_state\_if\_hash\_matches}로 직접 실행된다.
 
-\noindent{\bfseries 정리 1 (I1: 상태 보존 안전성).} \emph{커밋된 모든 전이는 $V(c_t,a_t).\mathrm{ok}=\mathrm{true}$를 만족하며, 거부되거나 소진된 턴은 $c_{t+1}=c_t$를 유지한다.}
+\noindent{\bfseries 정리 1 (I1: 상태 보존 안전성).} \emph{반영된 모든 전이는 $V(c_t,a_t).\mathrm{ok}=\mathrm{true}$를 만족하며, 거부되거나 예산이 소진된 턴은 $c_{t+1}=c_t$를 유지한다.}
 \par\noindent\textit{증명 개요.} 그림~\ref{alg:commit}에서 $\operatorname{Commit}$은 $\mathrm{ok}=\mathrm{true}$를 통해서만 도달 가능하며, 파싱 실패와 $j=K$는 $c$를 변경 없이 반환하는 $\operatorname{Fallback}(c)$로 빠져나간다. \hfill$\square$
 
-\noindent{\bfseries 정리 2 (I2: 유계 종료와 상태 비의존적 세탁 방지 수리).} \emph{루프는 최대 $K{+}1$회의 검증기 호출 후 종료하며, $\rho(a,E)$는 \texttt{WorldState}와 무관하게 $(a,E)$만의 순수 결정론적 함수로서 도달 가능성, 지식, 공개, 알 수 없는 행동 오류를 항등 사상으로 대응시킨다.}
-\par\noindent\textit{증명 개요.} $j$는 $0$에서 시작하여 수리마다 1씩 증가하고, 루프는 $\mathrm{ok}$ 또는 $j=K$에서 멈추므로 호출은 $\le K{+}1$회이다. 표~\ref{tab:rho-rules}는 $\delta$를 $(a,E)$만으로 정의하며 열거된 부류에서는 항등이다. \hfill$\square$
+\noindent{\bfseries 정리 2 (I2: 유계 종료와 상태 비참조 세탁 방지 수정).} \emph{루프는 최대 $K{+}1$회의 검증기 호출 후 종료하며, $\rho(a,E)$는 \texttt{WorldState}와 무관하게 $(a,E)$만의 순수 결정론적 함수로서 도달 가능성, 지식, 공개, 알 수 없는 행동 오류를 변경 없이 그대로 유지(항등 처리)한다.}
+\par\noindent\textit{증명 개요.} $j$는 $0$에서 시작하여 수정마다 1씩 증가하고, 루프는 $\mathrm{ok}$ 또는 $j=K$에서 멈추므로 호출은 $\le K{+}1$회이다. 표~\ref{tab:rho-rules}는 $\delta$를 $(a,E)$만으로 정의하며 열거된 부류에서는 항등 처리된다. \hfill$\square$
 
-\noindent{\bfseries 정리 3 (I3: 정책 유계 변경과 다중 홉 공개 건전성).} \emph{정책이 허용한 효과만이 $c_t$를 변경하고, 퀘스트 단계는 $q_{t+1}\ge q_t$를 만족하며, $\mathit{Forb}(c_t,\alpha)$에 속하는 선언된 사실은 $v_{\text{disc}}$를 통과하지 못한다.}
-\par\noindent\textit{증명 개요.} 커밋에는 $v_{\text{policy}}=1$(효과 $\subseteq$ 허용 효과)과 $v_{\text{stage}}=1$(퇴행 없음)이 필요하며, $T$는 선언되지 않은 키를 기록하지 않는다. 선언된 $f'$가 $\mathit{Forb}$에 속하면 식~\eqref{eq:forb}에 의해 $\mathcal{R}^*$와 $\mathcal{F}^*$를 거치는 증인 연쇄 또는 단계 관문이 존재하며, $v_{\text{disc}}$는 이를 유한 폐포 위에서 완전 탐색으로 평가하여 거부한다. \hfill$\square$
+\noindent{\bfseries 정리 3 (I3: 정책 유계 변경과 다중 단계 공개 건전성).} \emph{정책이 허용한 효과만이 $c_t$를 변경하고, 퀘스트 단계는 $q_{t+1}\ge q_t$를 만족하며, $\mathit{Forb}(c_t,\alpha)$에 속하는 선언된 사실은 $v_{\text{disc}}$를 통과하지 못한다.}
+\par\noindent\textit{증명 개요.} 상태 반영에는 $v_{\text{policy}}=1$(효과 $\subseteq$ 허용 효과)과 $v_{\text{stage}}=1$(퇴행 없음)이 필요하며, $T$는 선언되지 않은 키를 기록하지 않는다. 선언된 $f_0$가 $\mathit{Forb}$에 속하면 식~\eqref{eq:forb}에 의해 $\mathcal{R}^*(\alpha)$에서 금지되거나 $\texttt{min\_stage}(f)>q_t$인 증인 $f\in\mathcal{F}^*(f_0)$가 존재하며, $v_{\text{disc}}$는 이를 유한 폐포 위에서 완전 탐색으로 평가하여 거부한다. \hfill$\square$
 
-\noindent{\bfseries 정리 4 (I4: 결정론적 의미 재생).} \emph{$c_0$, 정책 $P$, 기록된 커밋 행동과 결과가 주어지면, 재실행은 LLM 호출 없이 동일한 상태 궤적과 비키 SHA-256 해시 연쇄를 재현한다.}
+\noindent{\bfseries 정리 4 (I4: 결정론적 의미 재생).} \emph{$c_0$, 정책 $P$, 기록된 반영 행동과 결과가 주어지면, 재실행은 LLM 호출 없이 동일한 상태 궤적과 암호키 없는 SHA-256 해시 연쇄를 재현한다.}
 \par\noindent\textit{증명 개요.} $V$와 $T$는 $(c_t,a_t)$의 순수 함수이고, 각 원장 항목은 $(h_{t-1},\mathrm{H}(c_t),a_t,V,\mathrm{H}(c_{t+1}))$을 해시한다. $c_0$에서의 귀납법으로 상태와 다이제스트가 동일함이 따르며, 변조된 단계는 다이제스트를 바꾼다. 제안은 기록에서 읽으므로 모델은 호출되지 않는다. \hfill$\square$
 
 \subsection{형식 지식 표현 교차 컴파일}\label{sec:kr-encodings}
-모든 온톨로지와 질의 $(a,f_0,q)$는 세 가지 형식으로 컴파일되며, 여기서
+엔진 내 폐포 스크립트가 임의의 휴리스틱이 아님을 검증하기 위해, 앞선 관통 예시의 질의 $(\texttt{novice},\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch},1)$을 포함한 동일한 온톨로지 그래프 $\mathcal{G}$와 질의 $(a,f_0,q)$를 세 가지 독립적인 형식 KR 솔버로 컴파일하며, 여기서
 \[
 \begin{aligned}\mathcal{G}=(&\mathcal{R},\mathcal{F},\texttt{role\_parent},\\&\texttt{implies},\texttt{forbids},\texttt{min\_stage}).\end{aligned}
 \]
@@ -171,7 +196,7 @@ $v_{\text{stage}}$ & 퀘스트 단계를 퇴행시키는 변경 & 불변 \\
 \texttt{deny} &\leftarrow \texttt{has\_role}(\_,R),\,\texttt{forbids}(R,F),\notag\\&\qquad\texttt{derived}(F). \label{eq:asp-deny-role}\\
 \texttt{deny} &\leftarrow \texttt{derived}(F),\,\texttt{min\_stage}(F,S),\notag\\&\qquad\texttt{cur\_stage}(Q),\,S>Q. \label{eq:asp-deny-stage}
 \end{align}}
-유일한 극소 해답 집합이 \texttt{deny}를 포함하는 것은 질의가 역할 상속 또는 단계 관문 공개를 위반할 때, 그리고 그 경우에 한한다.
+유일한 극소 해답 집합이 \texttt{deny}를 포함하는 것은 질의가 역할 상속 또는 퀘스트 단계 제한 공개를 위반할 때, 그리고 그 경우에 한한다.
 
 \subsubsection{Z3 $\mu Z$ 고정점 Datalog~\cite{demoura2008z3}}
 1차 순방향 공리는 비극소 모델을 허용하므로, 동일한 Horn 절을 12비트 비트벡터 정렬 $\mathcal{B}_{12}$ 위의 최소 고정점 엔진(\texttt{engine="datalog"})에서 실행한다.
@@ -184,7 +209,7 @@ $v_{\text{stage}}$ & 퀘스트 단계를 퇴행시키는 변경 & 불변 \\
 마지막 식은 각 $(r,f)\in\texttt{forbids}$에 대해 적용되며, 여기에 $\texttt{min\_stage}(f)>q$일 때의 단계 규칙 $\texttt{derived}(f)\implies\texttt{deny}()$가 추가된다. 질의 $\texttt{fp.query}(\texttt{deny}())$가 \texttt{sat}인 것은 최소 고정점이 \texttt{deny}를 도출할 때, 그리고 그 경우에 한한다.
 
 \subsubsection{W3C OWL~2~RL~\cite{motik2012owl2profiles}}
-관계 \texttt{roleParent}와 \texttt{factImplies}는 명명된 개체 위의 \texttt{TransitiveObjectProperty}로 선언된다(RDFLib~7.6.0, OWLRL~7.6.2). 물질화 후, 폐포 $\mathit{Roles}(a)$와 $\mathit{Derived}(f_0)$를 \texttt{forbids} 및 \texttt{min\_stage}에 대해 검사한다.
+관계 \texttt{roleParent}와 \texttt{factImplies}는 명명된 개체 위의 \texttt{TransitiveObjectProperty}로 선언된다(RDFLib~7.6.0, OWLRL~7.6.2). 추론 결과 전체 생성(materialization) 후, 폐포 $\mathit{Roles}(a)$와 $\mathit{Derived}(f_0)$를 \texttt{forbids} 및 \texttt{min\_stage}에 대해 검사한다.
 
 \noindent{\bfseries 명제 1 (의미적 동치).} \emph{모든 유한 온톨로지 $\mathcal{G}$와 질의 $(a,f_0,q)$에 대해, 네이티브 \texttt{nesy\_game.multihop}이 질의를 거부하는 것은 \texttt{deny}가 Clingo 부호화의 유일한 해답 집합에 속할 때, $\texttt{fp.query}(\texttt{deny}())$가 \texttt{sat}를 반환할 때, 그리고 OWL~2~RL 폐포가 금지된 $(r,f)$ 쌍 또는 단계 위반 $s>q$를 증명할 때와 동치이다.}
 네 엔진 모두 동일한 양 Horn 절의 같은 최소 고정점을 계산하므로, 거부 판정은 모든 유한 $\mathcal{G}$에서 일치한다.

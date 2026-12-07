@@ -34,10 +34,10 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
-\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\history{Date of publication xxxx 00, 0000, date of current version December 6, 2026.}
 \doi{10.1109/ACCESS.2026.0000000}
 
-\title{TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--커밋 경계, 다중 홉 인식론적 폐포 및 결정론적 엔진 검증}
+\title{TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--반영(Commit) 경계, 다중 단계 연쇄 추론 차단 및 결정론적 엔진 검증}
 
 \author{\uppercase{Jangyoung Jeong}\authorrefmark{1}, \uppercase{Beom-Joo Seo}\authorrefmark{1}, \uppercase{Jongin Choi}\authorrefmark{2}, and \uppercase{Shinjin Kang}\authorrefmark{1}}
 \address[1]{홍익대학교 게임학부 (School of Games, Hongik University), 대한민국 세종 30016}
@@ -45,13 +45,13 @@
 \tfootnote{본 연구는 공공, 상업 또는 비영리 부문의 특정 연구비 지원 없이 수행되었다.}
 
 \markboth
-{Jeong et al.: TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--커밋 경계}
-{Jeong et al.: TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--커밋 경계}
+{Jeong et al.: TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--반영 경계}
+{Jeong et al.: TRACE-RPG: 뉴로-심볼릭 대화형 게임을 위한 검증 가능한 제안--반영 경계}
 
 \corresp{교신저자 (Corresponding author): 강신진 / Shinjin Kang (e-mail: directx@hongik.ac.kr).}
 
 \begin{abstract}
-플레이어가 퀘스트의 한 단계를 마치기 전과 후에 같은 비플레이어 캐릭터(NPC)에게 같은 비밀을 묻는다고 하자. NPC는 처음부터 답을 알지만, 게임 규칙은 그 단계를 마친 뒤에만 공개를 허용한다. 두 경우 모두 제안된 행동은 `비밀 공개'이므로, 형식만 검사해서는 언제 허용해야 하는지 구별할 수 없다. 본 연구에서는 행동을 제안하는 일과 그 행동을 게임 상태에 반영할 권한을 분리한 롤플레잉 게임용 뉴로-심볼릭 런타임 TRACE-RPG를 제시한다. 대규모 언어 모델은 정보 공개나 아이템 사용 같은 행동을 제안하고, 결정론적 검증기는 현재 게임 상태에서 그 행동이 규칙에 맞는지 판정한다. 정보 공개를 판정할 때는 역할 간 상속 관계와 사실 간 도출 관계를 따라가며, 직접 연결된 항목만 보면 놓치는 공개 제한도 확인한다. 결정론적 실험에서 동일한 행동 제안 416건에 두 검사 방식을 각각 적용했다. 형식만 검사했을 때는 규칙을 어긴 행동 260건이 게임 상태에 반영됐다. 게임 규칙까지 검사했을 때는 위반 행동이 한 건도 반영되지 않았고, 규칙에 맞는 제안은 모두 통과했다. 이 결과는 제안에 명시된 행동에 한정된다. NPC는 공개할 사실을 행동 제안에 명시하지 않고도 대사로 비밀을 드러낼 수 있다. 별도 실험에서는 모델을 다시 호출하지 않고 Godot 엔진에서 기록된 턴을 재생해 원래 결과가 재현되는지 확인했다.
+본 논문은 롤플레잉 게임에서 대규모 언어 모델(LLM)의 행동 제안과 공식 게임 상태 변경(커밋) 권한을 분리하는 모델 비종속 뉴로-심볼릭 런타임 TRACE-RPG를 제시한다. LLM 기반 비플레이어 캐릭터(NPC)를 실시간 게임 규칙에 연동하려면 구문 검증만으로는 충족할 수 없는 세 가지 요구사항이 발생한다. (1) 제안 행동은 동적 퀘스트 단계, 사전 조건, 객체 도달 가능성을 준수해야 하며, (2) 정보 공개는 1단계(1-hop) 검사가 놓치는 역할 상속과 사실 파생의 다중 단계 연쇄 제한까지 강제해야 하고, (3) 위반 제안은 상태 세탁 없이 수정·거부되며 실시간 60/120\,Hz 프레임 예산 내에서 결정론적으로 재현되어야 한다. TRACE-RPG는 게임 상태·규칙을 8-역할 읽기 전용 온톨로지로 구조화하고, Python과 Godot~4.7.1 GDScript에 동일 구현된 7-술어 스크립트 게이트, 상태 비참조 자동 수정, 암호키 없는 SHA-256 해시 체인 재현으로 이를 강제한다. 동일 제안 416건에서 스키마 검증만 적용하면 규칙 위반 변경 260건이 반영된 반면, TRACE-RPG는 위반 반영 0건, 유효 제안 156/156건(시그니처 11/11) 보존, 무토큰 자동 수정 128/260건을 달성하였다. 교차 솔버 컴파일은 Clingo, Z3, OWL~2~RL과 1,080개 사례에서 불일치 0건($\le$0.354\,ms)으로 일치하며 Z3·OWL~2~RL의 60\,Hz 절벽을 드러냈다. 실증에서 Claude~5.5 계층(105궤적)과 교차 계열 CLI 전반에서 무누출 15/15를 유지했고, 헤드리스 Godot~4.7.1은 21/21 에피소드, 120/120 동등성, 5,000틱 연속 구동을 비안전 반영 0건으로 재현했으며, 2단계 한·영 우회 선별은 97.17\% 정확도(오거부율 0/72)를 달성하였다. 보장은 선언 행동과 재현에 한정되며 인간 플레이어·저작자 평가는 향후 과제($N{=}0$)다.
 \end{abstract}
 
 \begin{keywords}
@@ -69,7 +69,7 @@ Answer set programming, deterministic replay, epistemic disclosure, formal verif
 \input{sections/ko/sec_05_discussion_conclusion_ko}
 
 \section*{감사의 글 및 연구 투명성 고지 (Acknowledgment)}
-저자들은 교차 솔버 및 엔진 수준 검증을 가능하게 한 오픈소스 Godot Engine, Clingo, Z3, RDFLib, OWLRL 프로젝트의 유지관리자들에게 감사를 표한다. \textbf{인공지능 활용 고지:} 대규모 언어 모델(직접 HTTPS API 기반 Anthropic Claude~5.5 Haiku, Sonnet, Opus 및 교차 패밀리 CLI 기준선 GPT-OSS~120B, Gemini~4~Hydrogen/3.8~Flash)은 제\ref{sec:method}--\ref{sec:eval_live}절의 검증 프로토콜 하에서 신뢰되지 않는 실험용 행동 제안기 및 2단계 텍스트 선별기로만 평가되었다. 원고 작성 과정에서 자동 언어 교정 및 LaTeX 조판 보조가 활용되었으나, 모든 형식 정의, 증명, 실험 프로토콜, 검증 스크립트 및 과학적 주장은 인간 저자들이 직접 작성하고 원시 추적 해시와 대조 검증하여 승인하였다. \textbf{이해충돌:} 저자들은 이해충돌이 없음을 선언한다. \textbf{데이터 및 코드 공개:} 모든 결정론적 검증 하네스, 5-월드 온톨로지 픽스처, Godot~4.7.1 장기 안정성 스크립트, 익명화 추적 스키마, \texttt{DATASHEET\_v6.md} 및 Croissant~1.0~v6 메타데이터 매니페스트(30/30 SHA-256 체크섬)는 동반 연구 아티팩트 저장소에 패키징되어 있으며, 인간 평가 패킷(\texttt{TR01--TR06})은 기관 심의 및 인간 참여자 수집 전까지 $N{=}0$으로 격리되어 있다.
+저자들은 교차 솔버 및 엔진 검증을 가능하게 한 Godot Engine, Clingo, Z3, RDFLib, OWLRL 유지관리자에게 감사드린다. \textbf{인공지능 활용 고지:} 대규모 언어 모델(직접 HTTPS API 기반 Anthropic Claude~5.5 \texttt{claude-\allowbreak haiku-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak opus-\allowbreak 5-\allowbreak 5} 및 교차 패밀리 CLI 기준선 \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5-\allowbreak medium}, \texttt{gpt-\allowbreak oss-\allowbreak 120b-\allowbreak medium}, \texttt{gemini-\allowbreak 4-\allowbreak hydrogen-\allowbreak medium}, \texttt{gemini-\allowbreak 3.8-\allowbreak flash-\allowbreak medium})은 제\ref{sec:method}--\ref{sec:eval_live}절 프로토콜 하에서 신뢰되지 않는 제안기·2단계 선별기로만 평가되었다. 원고 교정과 조판에 자동 보조를 활용했으나, 형식 정의·증명·프로토콜·스크립트·과학 주장은 저자들이 원시 해시와 대조해 직접 검증·승인하였다. \textbf{이해충돌:} 없음. \textbf{데이터 및 코드 공개:} 검증 하네스, 5-월드 픽스처, Godot~4.7.1 스크립트, 익명화 추적 스키마, \texttt{DATASHEET\_v6.md}, Croissant~1.0~v6 매니페스트(30/30 SHA-256)를 동반 아티팩트 저장소에 수록하며, 인간 평가 패킷(\texttt{TR01--TR06})은 심의 전까지 $N{=}0$으로 격리한다.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../../references,../_shared/venue_extra}

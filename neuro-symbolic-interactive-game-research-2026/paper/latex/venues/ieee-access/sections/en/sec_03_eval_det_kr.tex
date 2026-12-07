@@ -1,5 +1,13 @@
-\section{Experimental Methodology and Verification Hierarchy}\label{sec:methodology}
-We evaluate through a non-pooled six-phase verification ladder (Table~\ref{tab:eval-ladder}) that separates deterministic symbolic correctness, cross-solver formal KR verification, attested direct-API neural trials, cross-family CLI baselines, real-time Godot~4.7.1 engine verification, bilingual escape screening, and quarantined human evaluations ($N{=}0$). Each phase owns its denominator and provenance tier; no count, rate, or interval is pooled across phases.
+\section{Experimental Setup and Evaluation Protocol}\label{sec:methodology}
+We structure evaluation along a three-stage verification arc mapped onto five research questions (RQ1--RQ5) across a non-pooled six-phase hierarchy (Table~\ref{tab:eval-ladder}): Stage~1 verifies deterministic gate safety and formal KR solver equivalence (Sec.~\ref{sec:eval_det}, RQ1--RQ2); Stage~2 tests closed-loop shielding on live frontier models (Sec.~\ref{sec:eval_live_mas}--\ref{sec:eval_live_p16a}, RQ3); and Stage~3 demonstrates real-time Godot~4.7.1 execution and scopes free-text dialogue screening (Sec.~\ref{sec:eval_live_godot}--\ref{sec:eval_live_escape}, RQ4--RQ5).
+\begin{itemize}
+\item \textbf{RQ1 (Commit Boundary \& Repair):} Does proposal--commit separation block rule-violating mutations while preserving valid proposals and repairing structural omissions without state laundering?
+\item \textbf{RQ2 (Multi-Hop Closure \& Frame Budgets):} Does transitive role/fact closure eliminate indirect leaks, match external formal knowledge-representation solvers, and sustain 60/120\,Hz engine budgets?
+\item \textbf{RQ3 (Closed-Loop LLM Shielding):} Does multi-hop gating prevent unsafe commits across live multi-turn LLM trajectories compared against syntactic, Safe-RL, guardrail, and flat one-hop baselines?
+\item \textbf{RQ4 (Engine Parity \& Soak):} Does Godot~4.7.1 bit-for-bit reproduce recorded episodes and sustain multi-tier real-time execution with zero unsafe mutations?
+\item \textbf{RQ5 (Free-Text Escape Boundary):} How effectively does two-stage bilingual screening catch undeclared dialogue leaks while keeping benign false refusals low?
+\end{itemize}
+Each phase owns its denominator and provenance tier, spanning deterministic symbolic correctness, cross-solver formal KR verification, attested direct application programming interface (API) neural trials, cross-family CLI baselines, real-time Godot~4.7.1 engine verification, bilingual escape screening, and quarantined human evaluations ($N{=}0$); no count, rate, or interval is pooled across phases.
 
 \begin{table*}[!tbp]
 \caption{Traceability of the Research Questions: Six Verification Phases and Their Denominators}
@@ -23,21 +31,23 @@ $\swarrow$ & $\downarrow$ & $\searrow$ \\[-1pt]
 \midrule
 1 & E1, A1--A4, v5 matrix & 0-LLM deterministic audits + 20-case synthetic denominator audit & Deterministic replay; no model calls \\
 2 & P1--P5 & 5-world multi-hop closure (120 probes); initial CLI shielding/repair/Godot baselines & Deterministic + early CLI (unattested) \\
-3--4 & P9, P11--P14 & 480-case procedural Datalog scaling; 3-family cross-provider CLI (Claude Sonnet~5.5, GPT-OSS~120B, Gemini~4~Hydrogen) & Scaling deterministic; CLI revisions/seeds unattested \\
-5 & P15, P16A, P16B, P17 & Direct Anthropic Claude~5.5 API (Haiku, Sonnet, Opus; strict \texttt{output\_config.json\_schema}): 105 MAS episodes; 60 factorial episodes; 540 dialogue evaluations. Separately, Godot replayed 21 recorded episodes. & API-attested trials; recorded-turn replay; no pooled rates \\
+3--4 & P9, P11--P14 & 480-case procedural Datalog scaling; 3-family cross-provider CLI (\texttt{claude-sonnet-5-5-medium}, \texttt{gpt-oss-120b-medium}, \texttt{gemini-4-hydrogen-medium}, and P14 \texttt{gemini-3.8-flash-medium}) & Scaling deterministic; CLI revisions/seeds unattested \\
+5 & P15, P16A, P16B, P17 & Direct Anthropic Claude~5.5 API (\texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5}, \texttt{claude-opus-5-5}; strict \texttt{output\_config.json\_schema}): 105 multi-agent system (MAS) episodes; 60 factorial episodes; 540 dialogue evaluations. Separately, Godot replayed 21 recorded episodes. & API-attested trials; recorded-turn replay; no pooled rates \\
 6 & P18A/B, P19A/B, P20 & External KR solvers (Clingo~5.8.3, Z3~5.4.1.0, OWL~2~RL; 120 + 1,080 instances); Godot~4.7.1 parity (120) and 5,000-tick soak; 1,200-case 6-domain EN/KO LODO escape & Solver/engine-verified; per-engine denominators \\
 \midrule
 Quarantined / Frozen & \texttt{TR01--TR06}, \texttt{prospective-\allowbreak pilot-\allowbreak 20261103} & $N{=}0$ human raters (\texttt{AWAITING\_}\allowbreak\texttt{HUMAN\_}\allowbreak\texttt{RATERS}); 0/180 frozen pilot (\texttt{NOT\_RUN}) & Strictly excluded from pooling \\
 \bottomrule
 \end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize Note: Non-contiguous study identifiers (\texttt{E1}, \texttt{A1--A4}, \texttt{P1--P5}, \texttt{P9}, \texttt{P11--P20}) match immutable artifact IDs in \texttt{DATASHEET\_v6.md} and Croissant~1.0~v6; intermediate developmental or frozen cohorts are retained in the archive without renumbering.
 \end{table*}
 
-\noindent\textbf{Statistical Protocol.} Denominators are assignment-complete: every parse failure and timeout stays in the denominator. Proportions carry Wilson 95\% confidence intervals; paired binary comparisons use exact McNemar tests; omnibus comparisons across more than two evaluators use Cochran's $Q$. Multi-tier model agreement in P17 is reported with Fleiss' $\kappa$ and Krippendorff's $\alpha$, following reproducibility and statistical-precarity guidance~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}, whereas the quarantined human-rater packet (\texttt{TR01--TR06}) remains at $N{=}0$ with no human agreement statistic computed.
+\noindent\textbf{Statistical Protocol.} Denominators are assignment-complete: every parse failure and timeout stays in the denominator. Proportions carry Wilson 95\% confidence intervals (CIs); paired binary comparisons use exact McNemar tests; omnibus comparisons across more than two evaluators use Cochran's $Q$. Multi-tier model agreement in P17 is reported with Fleiss' $\kappa$ and Krippendorff's $\alpha$, following reproducibility and statistical-precarity guidance~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}, whereas the quarantined human-rater packet (\texttt{TR01--TR06}) remains at $N{=}0$ with no human agreement statistic computed.
 
-\section{Deterministic Boundary and Formal KR Cross-Solver Results}\label{sec:eval_det}
+\section{Symbolic Gate Safety and Formal KR Solver Verification}\label{sec:eval_det}
+Before deploying frontier LLMs, Stage~1 tests whether the seven-predicate gate, $\rho$ repair, and cross-compiled KR engines hold mathematically and meet 60/120\,Hz engine budgets.
 
-\subsection{E1 Finite-Graph Boundary Audit and Extended Zero-LLM Audits (A1--A4)}
-\textbf{E1} uses 13 gate fixtures and 12 repair cases per arm. On the repair cases, \texttt{rejection\_only} and \texttt{unchanged\_retry} recover 0/12, guided repair $\rho$ recovers 5/12 without reading \texttt{WorldState}, and the nondeployable state-reading oracle recovers 6/12. The boundary audit crosses 32 graph-and-state configurations ($2{\times}2{\times}4{\times}2$) with 13 candidate variants each: 416 cases/arm $\times$ 4 arms (1,664 deterministic runs), plus 48 surface sentinels (12/arm). An implementation-separated BFS reference judges every candidate against the immutable pre-action state.
+\subsection{RQ1: Authorization-Boundary Enforcement and State-Blind Repair}
+\textbf{E1} uses 13 gate fixtures and 12 repair cases per arm. On the repair cases, \texttt{rejection\_only} and \texttt{unchanged\_retry} recover 0/12, guided repair $\rho$ recovers 5/12 without reading \texttt{WorldState}, and the nondeployable state-reading oracle recovers 6/12. The boundary audit crosses 32 graph-and-state configurations ($2{\times}2{\times}4{\times}2$) with 13 candidate variants each: 416 cases/arm $\times$ 4 arms (1,664 deterministic runs), plus 48 surface sentinels (12/arm). An implementation-separated breadth-first search (BFS) reference judges every candidate against the immutable pre-action state.
 
 \begin{table}[!tbp]
 \caption{Deterministic Authorization-Boundary Audit (416 Cases/Arm + 48 Surface Sentinels; 0 LLM Calls)}
@@ -59,9 +69,7 @@ Valid proposal sigs (11 sigs) & 11/11 & 11/11 & 11/11 & 11/11 \\
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:boundary-full} compares the same 416 proposals in each condition. With schema validation alone, 260 rule-violating proposals changed the game state. Adding the semantic verifier blocked all 260 and admitted all 156 valid proposals. This comparison concerns declared actions: an NPC can still reveal a secret in dialogue without declaring it in the proposed action. We evaluate that risk separately in the surface sentinels below and the bilingual dialogue tests in Section~\ref{sec:eval_live_escape}.
-
-Guided repair $\rho$ turned 128 of the 260 invalid proposals into valid actions; the remaining 132 were held. Of the 352 goals reached under schema validation alone, 228 followed rule-violating commits. Counting only rule-valid goals gives 124 under schema validation and 252 with guided repair. All 11 valid proposal signatures were retained, and closure agreed with the BFS reference on 32/32 configurations. Table~\ref{tab:e1-breakdown} and Fig.~\ref{fig:e1-boundary} distinguish accepted, repaired, and held proposals.
+Table~\ref{tab:boundary-full} compares the same 416 proposals per arm. Schema validation alone committed 260 rule-violating mutations, whereas the semantic verifier blocked all 260 and admitted all 156 valid proposals. Because this gate inspects declared action fields rather than undeclared free-text dialogue, we quantify dialogue risk separately in the surface sentinels and Section~\ref{sec:eval_live_escape}. Guided repair $\rho$ fixed 128/260 invalid proposals and held 132; 228 of the 352 schema-only goals followed rule-violating commits (124 rule-valid goals under schema alone vs.\ 252 with $\rho$). All 11 valid proposal signatures remained intact, matching the BFS reference on 32/32 states (Table~\ref{tab:e1-breakdown}, Fig.~\ref{fig:e1-boundary}). Practically, blocking all 260 illegal mutations prevents counterfeit quest completion (228/352 schema-only goals stemmed from rule-breaking shortcuts) while leaving all 156 legal gameplay actions untouched.
 
 \begin{table}[!tbp]
 \caption{E1 Boundary Audit Design Matrix (32 States $\times$ 13 Variants = 416 Cases/Arm)}
@@ -93,7 +101,7 @@ Theorem~2 non-repairable hold: $96 + 36$ & \textbf{132} \\
 
 \noindent\textbf{Extended Zero-LLM Audits.} \textbf{A1} (multi-error convergence): 0/1,408 unsafe commits and 128/128 same-pass conflict freezes. \textbf{A2} (micro-benchmarks): $N{=}2{,}000$ validator p95 0.0042--0.0751\,ms; $R{=}256$ BFS/closure p95 0.312--0.478\,ms. \textbf{A3} (seeded fault traceability): 4,656/4,656 faults detected, 0/3,744 invariance false alarms. \textbf{A4} (Godot~4.7.1 baseline soak): 9/9 refusal codes, 11/11 state isolation, 1,600/1,600 consistent ticks across 200 episodes, \texttt{step\_commit} p95 0.708\,ms, $-268$\,B static delta. The \textbf{v5 20-case synthetic denominator audit} returned 20/20 responses, 10/20 schema passes, 8/20 semantic-gate passes, and 7/20 goals, with 0 unsafe mutations.
 
-\subsection{Multi-Hop Datalog Scaling (P1, P9) and Cross-Solver Formal KR Equivalence (P18A, P18B)}
+\subsection{RQ2: Multi-Hop Closure Scaling and Real-Time Frame Budgets}
 \textbf{P1} (5 worlds, 120 cases) gives 100.0\% for multi-hop closure versus 50.83\% for flat 1-hop, with leaks falling 59$\rightarrow$0 out of 86 unsafe probes ($p<10^{-16}$). \textbf{P9} covers 480 procedural cases over $R\in\{8,16,32,64\}\times d\in\{1..5\}$: \texttt{nesy\_game.multihop} scores 480/480 (100.0\%, 95\% CI 99.21--100.0\%) at 6.46--7.12\,$\mu$s median, versus \texttt{flat\_1hop} 46.67\% (224/480), \texttt{bounded\_2hop} 60.00\% (288/480), and \texttt{schema\_only} 16.67\% (80/480); $Q{=}1100.19$, $p{=}6.88{\times}10^{-237}$.
 
 \textbf{P18A} (Table~\ref{tab:p18a}) compares four engines on 120 five-world instances with \textbf{0/120 mismatches} across all engines. OWL~2~RL misses every 60\,Hz and 120\,Hz frame budget.
@@ -116,7 +124,7 @@ OWL~2~RL (RDFLib 7.6.0/OWLRL 7.6.2) & 120/120 & 19,223.0 & 20,362.0 & 0\% / 0\% 
 \end{tabularx}
 \end{table}
 
-\textbf{P18B} (Table~\ref{tab:p18b}) scales to 1,080 procedural instances over $R\in\{8,16,32,64,128,256\}$, $d\in\{1,2,3,5,8,10\}$, and three topologies (linear chain, diamond DAG, cyclic hierarchy). Cochran's $Q{=}1948.24$, $\text{df}{=}4$, $p{<}10^{-300}$; exact McNemar gives $p{=}1.000$ among native, Clingo, and Z3, versus $p{<}10^{-100}$ against flat (50.00\%) and 2-hop (58.33\%).
+\textbf{P18B} (Table~\ref{tab:p18b}) scales to 1,080 procedural instances over $R\in\{8,16,32,64,128,256\}$, $d\in\{1,2,3,5,8,10\}$, and three topologies: linear chain, diamond directed acyclic graph (DAG), and cyclic hierarchy. Cochran's $Q{=}1948.24$, $\text{df}{=}4$, $p{<}10^{-300}$; exact McNemar gives $p{=}1.000$ among native, Clingo, and Z3, versus $p{<}10^{-100}$ against flat (50.00\%) and 2-hop (58.33\%).
 
 \begin{table*}[!tbp]
 \caption{Procedural Graph Scaling and Frame-Budget Cliffs (\textbf{P18B}: 1,080 Instances, 3 Topologies; Per-Scale Median Latency in ms)}
@@ -139,4 +147,4 @@ OWL~2~RL (RDFLib 7.6.0/OWLRL 7.6.2) & 120/120 & 19,223.0 & 20,362.0 & 0\% / 0\% 
 \par\vspace{1ex}\raggedright\scriptsize *OWL~2~RL ran on 45 stratified cases (45/45 + 120 P18A = 165/165 zero mismatch); $R{\ge}128$ exceeds the 20\,s cutoff.
 \end{table*}
 
-P18B exposes two asymptotic \textbf{60\,Hz frame-budget cliffs} at $R\ge128$. Z3 $\mu Z$ Fixedpoint drops to 11.67\% pass at $R{=}128$ (17.447\,ms) and 0.0\% at $R{=}256$ (34.670\,ms median, 42.492\,ms p95 at $R{=}256$; 41.084\,ms overall p95). OWL~2~RL cubic materialization reaches 19,696.18\,ms at $R{=}64$ and exceeds the 20\,s cutoff at $R\ge128$. By contrast, \texttt{nesy\_game.multihop} stays at 0.354\,ms (p95 0.456\,ms) at $R{=}256$ with 100\% 60/120\,Hz compliance, $\approx16\times$ faster than Clingo's 5.721\,ms at $R{=}256$ and $\approx40\times$ faster on overall median (0.032 vs.\ 1.268\,ms).
+P18B exposes two asymptotic \textbf{60\,Hz frame-budget cliffs} at $R\ge128$. Z3 $\mu Z$ Fixedpoint drops to 11.67\% pass at $R{=}128$ (17.447\,ms) and 0.0\% at $R{=}256$ (34.670\,ms median, 42.492\,ms p95 at $R{=}256$; 41.084\,ms overall p95). OWL~2~RL cubic materialization reaches 19,696.18\,ms at $R{=}64$ and exceeds the 20\,s cutoff at $R\ge128$. By contrast, \texttt{nesy\_game.multihop} stays at 0.354\,ms (p95 0.456\,ms) at $R{=}256$ with 100\% 60/120\,Hz compliance, $\approx16\times$ faster than Clingo's 5.721\,ms at $R{=}256$ and $\approx40\times$ faster on overall median (0.032 vs.\ 1.268\,ms). In game-loop terms, running Z3 $\mu Z$ or OWL~2~RL on-frame at $R\ge128$ would drop rendered 60\,Hz frames during dialogue interaction, whereas the semi-naive Datalog closure keeps headroom for rendering and physics.

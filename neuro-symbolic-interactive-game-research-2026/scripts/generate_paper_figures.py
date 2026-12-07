@@ -33,12 +33,18 @@ PALE_GRAY = "#EEF0F2"
 MATH_LABELS = {
     "external q_t": 'external <tspan font-style="italic">q<tspan baseline-shift="sub" font-size="70%">t</tspan></tspan>',
     "G_t and external q_t": '<tspan font-style="italic">G<tspan baseline-shift="sub" font-size="70%">t</tspan></tspan> and external <tspan font-style="italic">q<tspan baseline-shift="sub" font-size="70%">t</tspan></tspan>',
+    "G_t + policy q_t": '<tspan font-style="italic">G<tspan baseline-shift="sub" font-size="70%">t</tspan></tspan> + policy <tspan font-style="italic">q<tspan baseline-shift="sub" font-size="70%">t</tspan></tspan>',
     "then T(c_t, a)": 'then <tspan font-style="italic">T(c<tspan baseline-shift="sub" font-size="70%">t</tspan>, a)</tspan>',
+    "recheck then T(c_t, a)": 'recheck then <tspan font-style="italic">T(c<tspan baseline-shift="sub" font-size="70%">t</tspan>, a)</tspan>',
     "valid: all v_i hold →": 'valid: all <tspan font-style="italic">v<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan> hold →',
     "6 families -> E": '6 families → <tspan font-style="italic">E</tspan>',
+    "structured errors E": 'structured errors <tspan font-style="italic">E</tspan>',
     "invalid: rho": 'invalid: <tspan font-style="italic">ρ</tspan>',
     "invalid: rho(a,E)": 'invalid: <tspan font-style="italic">ρ(a,E)</tspan>',
+    "0-token rho(a,E)": '0-token <tspan font-style="italic">ρ(a,E)</tspan>',
     "reads a and E": 'reads <tspan font-style="italic">a</tspan> and <tspan font-style="italic">E</tspan>',
+    "reads a and E only": 'reads <tspan font-style="italic">a</tspan> and <tspan font-style="italic">E</tspan> only',
+    "0-token; a, E only": '0-token; <tspan font-style="italic">a</tspan>, <tspan font-style="italic">E</tspan> only',
     "all v_i hold:": 'all <tspan font-style="italic">v<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan> hold:',
     "recheck, T(c_t, a)": 'recheck, <tspan font-style="italic">T(c<tspan baseline-shift="sub" font-size="70%">t</tspan>, a)</tspan>',
     "recompute T,": 'recompute <tspan font-style="italic">T</tspan>,',
@@ -521,58 +527,56 @@ def compact_architecture_svg() -> str:
         title_value: str,
         body_lines: tuple[str, ...],
         fill: str,
-        tags: tuple[str, ...],
+        tags: tuple[str, ...] = (),
         dashed: bool = False,
     ) -> list[str]:
         parts = [
             rect(x, y, box_width, 200, fill=fill, stroke=accent, dash="8 6" if dashed else None),
-            text(x + box_width // 2, y + 50, title_value, css_class="box-title", anchor="middle"),
-            multiline(x + box_width // 2, y + 98, body_lines, css_class="small", line_height=38),
+            text(x + box_width // 2, y + 54, title_value, css_class="box-title", anchor="middle"),
+            multiline(x + box_width // 2, y + 108, body_lines, css_class="small", line_height=42),
         ]
-        # Text-only scope tags avoid miniature chips with near-zero internal padding.
-        span = 80 * (len(tags) - 1)
-        for index, tag in enumerate(tags):
-            parts.append(
-                text(
-                    x + box_width // 2 - span // 2 + 80 * index,
-                    y + 178,
-                    tag,
-                    css_class="tag",
-                    anchor="middle",
-                    fill=tag_colors[tag],
+        if tags:
+            span = 110 * (len(tags) - 1)
+            for index, tag in enumerate(tags):
+                parts.append(
+                    text(
+                        x + box_width // 2 - span // 2 + 110 * index,
+                        y + 182,
+                        tag,
+                        css_class="tag",
+                        anchor="middle",
+                        fill=tag_colors.get(tag, accent),
+                    )
                 )
-            )
         return parts
 
     items += [
         rect(10, 15, 1260, 800, fill=LIGHT_GRAY),
-        text(35, 65, "ONE GENERATED EVENT AS A TRANSACTION", css_class="section"),
-        text(35, 110, "DESIGN structure", css_class="legend", fill=GRAY),
-        text(365, 110, "E1 offline", css_class="legend", fill=BLUE),
-        text(700, 110, "ENG1 engineering-only", css_class="legend", fill=GREEN),
+        text(35, 65, "MODEL-AGNOSTIC ONTOLOGY GATE & RUNTIME LOOP", css_class="section"),
+        text(35, 110, "LLM proposer", css_class="legend", fill=GRAY),
+        text(365, 110, "Deterministic gate", css_class="legend", fill=BLUE),
+        text(780, 110, "Godot 4.7.1 commit & replay", css_class="legend", fill=GREEN),
     ]
     row1, row2, row3 = 140, 365, 590
-    for x, box_width, accent, title_value, body_lines, fill, tags, dashed in (
-        (20, 270, GRAY, "PROPOSAL", ("untrusted", "model output"), PALE_GRAY, ("DESIGN",), True),
-        (362, 270, BLUE, "PARSER", ("type-strict", "known keys"), PALE_BLUE, ("E1",), False),
+    for x, box_width, accent, title_value, body_lines, fill, dashed in (
+        (20, 270, GRAY, "LLM PROPOSER", ("any model / tier", "raw model output"), PALE_GRAY, True),
+        (362, 270, BLUE, "STRICT PARSER", ("type-strict JSON", "known keys only"), PALE_BLUE, False),
         (
             662,
             294,
             BLUE,
-            "STATE + POLICY",
-            ("G_t and external q_t", "encoded constraints"),
+            "ONTOLOGY KG",
+            ("G_t + policy q_t", "8-role read-only KG"),
             PALE_BLUE,
-            ("E1", "ENG1"),
             False,
         ),
         (
             986,
             270,
             BLUE,
-            "VALIDATE",
-            ("valid + check IDs", "structured errors E"),
+            "SCRIPT GATE",
+            ("closure + 7 checks", "structured errors E"),
             PALE_BLUE,
-            ("E1", "ENG1"),
             False,
         ),
     ):
@@ -584,7 +588,6 @@ def compact_architecture_svg() -> str:
             title_value=title_value,
             body_lines=body_lines,
             fill=fill,
-            tags=tags,
             dashed=dashed,
         )
     items += stage(
@@ -593,9 +596,8 @@ def compact_architecture_svg() -> str:
         270,
         accent=GRAY,
         title_value="FALLBACK",
-        body_lines=("no repair / budget:", "state unchanged"),
+        body_lines=("Thm 2 hold / limit:", "state unchanged"),
         fill=PALE_GRAY,
-        tags=("E1",),
         dashed=True,
     )
     items += stage(
@@ -604,14 +606,13 @@ def compact_architecture_svg() -> str:
         270,
         accent=ORANGE,
         title_value="REPAIR",
-        body_lines=("invalid: rho(a,E)", "reads a and E"),
+        body_lines=("invalid: rho(a,E)", "0-token; a, E only"),
         fill=PALE_ORANGE,
-        tags=("E1",),
     )
     for x, title_value, body_lines in (
-        (20, "COMMIT", ("valid: recheck", "then T(c_t, a)")),
-        (450, "RECORD", ("commit or fallback", "SHA-256 trace")),
-        (880, "REPLAY", ("verify outcome,", "compare state")),
+        (20, "ENGINE COMMIT", ("recheck then T(c_t, a)", "Godot 4.7.1 (60/120 Hz)")),
+        (450, "SHA-256 LEDGER", ("commit or fallback", "unkeyed hash chain")),
+        (880, "0-LLM REPLAY", ("bit-exact verify,", "120/120 parity · 5k soak")),
     ):
         items += stage(
             x,
@@ -621,7 +622,6 @@ def compact_architecture_svg() -> str:
             title_value=title_value,
             body_lines=body_lines,
             fill=PALE_GREEN,
-            tags=("E1", "ENG1"),
         )
     for x1, x2, color, marker in ((638, 656, BLUE, "blue"), (962, 980, BLUE, "blue")):
         items.append(line(x1, 240, x2, 240, color=color, marker=marker))
@@ -639,7 +639,7 @@ def compact_architecture_svg() -> str:
 
     items += [
         rect(10, 830, 1260, 225, fill=LIGHT_GRAY),
-        text(35, 875, "PLAYABLE LEDGER GRAMMAR (ENG1)", css_class="section"),
+        text(35, 875, "PLAYABLE ENGINE LEDGER GRAMMAR (GODOT 4.7.1)", css_class="section"),
     ]
     for x, accent, fill, dashed, lines in (
         (24, GREEN, PALE_GREEN, False, ("ENTRY #N", "COMMITTED", "7 checks hold")),
