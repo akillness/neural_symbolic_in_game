@@ -12,6 +12,10 @@
 \usepackage{bm}
 
 \makeatletter
+\input{t1pcr.fd}
+\DeclareFontShape{T1}{pcr}{n}{n}{<->ssub*pcr/m/n}{}
+\DeclareFontShape{T1}{pcr}{n}{it}{<->ssub*pcr/m/it}{}
+\DeclareFontShape{T1}{pcr}{n}{sl}{<->ssub*pcr/m/sl}{}
 \AtBeginDocument{\DeclareMathVersion{bold}
 \SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
 \SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}

@@ -86,11 +86,33 @@ def build(language: str, destination: Path) -> Path:
     missing_keys = cited_keys - (refs_keys | extra_keys)
     if missing_keys:
         raise ValueError(f"{entry}: missing BibTeX entries for {sorted(missing_keys)}")
+    latexmkrc = (
+        b"$pdf_mode = 1;\n"
+        b"$bibtex_use = 1;\n"
+        b"$max_repeat = 4;\n"
+        b"my $pass_count = 0;\n"
+        b"$pdflatex = 'internal fast_pdflatex %B %O %S';\n"
+        b"sub fast_pdflatex {\n"
+        b"    my ($base, @args) = @_;\n"
+        b"    $pass_count++;\n"
+        b"    my $ad = $aux_dir1 || '.';\n"
+        b"    my $od = $out_dir1 || '.';\n"
+        b'    my $has_bbl = (-e "$base.bbl" || -e "$ad/$base.bbl");\n'
+        b'    my $has_pdf = (-e "$base.pdf" || -e "$od/$base.pdf");\n'
+        b"    my @cmd = ('pdflatex');\n"
+        b"    if (!$has_bbl || ($pass_count == 2 && !$has_pdf)) {\n"
+        b"        push @cmd, '-draftmode';\n"
+        b"    }\n"
+        b"    push @cmd, @args;\n"
+        b"    my $rc = system(@cmd);\n"
+        b"    return $rc >> 8;\n"
+        b"}\n"
+    )
     files = {
         "main.tex": main.encode("utf-8"),
         "references.bib": refs_bytes,
         "venue_extra.bib": extra_bytes,
-        "latexmkrc": b"$pdf_mode = 1;\n$bibtex_use = 2;\n",
+        "latexmkrc": latexmkrc,
         "README.md": (VENUE / "SOURCE-ZIP.md").read_bytes(),
     }
     for name, text in section_texts.items():

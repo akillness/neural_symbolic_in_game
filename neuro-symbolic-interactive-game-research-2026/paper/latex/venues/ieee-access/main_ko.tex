@@ -1,4 +1,6 @@
 \documentclass{ieeeaccess}
+\pdfcompresslevel=1
+\pdfobjcompresslevel=0
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
@@ -9,11 +11,15 @@
 \usepackage{textcomp}
 \usepackage{xurl}
 \usepackage{placeins}
-\usepackage{kotex}
+\usepackage[cjk]{kotex}
 \DeclareRobustCommand{\textbf}[1]{{\bfseries #1}}
 \usepackage{bm}
 
 \makeatletter
+\input{t1pcr.fd}
+\DeclareFontShape{T1}{pcr}{n}{n}{<->ssub*pcr/m/n}{}
+\DeclareFontShape{T1}{pcr}{n}{it}{<->ssub*pcr/m/it}{}
+\DeclareFontShape{T1}{pcr}{n}{sl}{<->ssub*pcr/m/sl}{}
 \AtBeginDocument{\DeclareMathVersion{bold}
 \SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
 \SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}

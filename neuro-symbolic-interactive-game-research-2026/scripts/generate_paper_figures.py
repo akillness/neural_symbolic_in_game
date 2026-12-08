@@ -514,7 +514,8 @@ def compact_architecture_svg() -> str:
         "A typed proposal is checked against stored game state and external policy. The observable signal contains validity, check identifiers and structured errors, not seven returned Boolean values. Errors guide bounded repair and the candidate returns for validation; valid candidates are rechecked before commit. Exhaustion or absence of a repairer leaves state unchanged. Scope tags do not establish population efficacy or player experience. The lower strip shows the playable ledger grammar derived from committed snapshots.",
     )
     items.insert(
-        len(items) - 1, "<style>.tag,.ledger,.legend {font-size:28px;font-weight:700}</style>"
+        len(items) - 1,
+        "<style>.tag,.ledger,.legend {font-size:28px;font-weight:700} .box-title {font-size:28px;}</style>",
     )
     tag_colors = {"DESIGN": GRAY, "E1": BLUE, "ENG1": GREEN}
 
