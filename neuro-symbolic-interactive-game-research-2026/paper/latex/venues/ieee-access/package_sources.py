@@ -98,9 +98,13 @@ def build(language: str, destination: Path) -> Path:
     # Ship manuscript inputs only. Never glob a local IEEE template or build directory.
     for name in ("photo_jeong.jpg", "photo_seo.jpg", "photo_choi.jpg", "photo_kang.jpg"):
         files[name] = (VENUE / name).read_bytes()
-    files["figures/fig_teaser_boundary.pdf"] = (
-        VENUE / "figures/fig_teaser_boundary.pdf"
-    ).read_bytes()
+    for fig in (
+        "fig_teaser_boundary.pdf",
+        "fig_kr_scaling_cliff.pdf",
+        "fig_p15_safety_tradeoff.pdf",
+    ):
+        name = f"figures/{fig}"
+        files[name] = (VENUE / name).read_bytes()
     for stem in (
         "fig_architecture",
         "fig_e1_boundary_design",

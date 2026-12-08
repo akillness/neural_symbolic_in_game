@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-08 | IEEE Access EN/KO acceptance polish, 2 quantitative figures, & live Overleaf sync
+- [[wiki/reports/2026-12-08-ieee-access-acceptance-polish]]: Completed IEEE Access human-prose and acceptance revision (`EN 19p / KO 18p`): added `fig_kr_scaling_cliff.{svg,pdf}` and `fig_p15_safety_tradeoff.{svg,pdf}` (`make_quantitative_figures.py`, `package_sources.py`), unified prose under `Study 1`–`Study 5` with artifact crosswalk in `tab:eval-ladder`, added exact 7-predicate formulas and proved Theorem 1 alongside Invariants `I1`–`I4`, fixed Conclusion scope (`15/15` zero-leak across the 3 multi-hop arms = `45/45`), isolated unattested CLI runs (`P11`–`P14`) into `sec:supplementary-cli`, clarified Study 3 `rho_repairs=0` and Study 3B `22` failed oscillations + `5/30` leaking goals, removed leaked internal/status tokens, standardized canonical KO terminology, verified `0` Type 3 fonts and `100%` EN↔KO parity, rebuilt & cold-compiled `TRACE-RPG-IEEE-Access-{EN,KO}.zip` (`19p`/`18p`), and verified live Overleaf cold compiles (`EN` `6b11267bf463398f6eca341f` `19p` `errs: []`, `KO` `6b1126a8f6174f5515f1b5a8` `18p` `errs: []`).
+
 ## 2026-12-04 | IEEE Access manuscript and evidence release
 - [[wiki/reports/2026-12-04-ieee-access-evidence-release]]: Linked the full manuscripts and venue copies, editable evidence map, source packages, and SHA-256 manifest.
 

@@ -35,7 +35,7 @@
 
 \begin{document}
 \bstctlcite{IEEE_ACCESS_BST_control}
-\history{Date of publication xxxx 00, 0000, date of current version December 6, 2026.}
+\history{Date of publication xxxx 00, 0000, date of current version December 8, 2026.}
 \doi{10.1109/ACCESS.2026.0000000}
 
 \title{TRACE-RPG: 자유로운 제안과 안전한 반영---LLM 기반 게임을 위한 온톨로지 게이트 뉴로-심볼릭 검증}
@@ -52,7 +52,7 @@
 \corresp{교신저자 (Corresponding author): 강신진 / Shinjin Kang (e-mail: directx@hongik.ac.kr).}
 
 \begin{abstract}
-본 논문은 롤플레잉 게임에서 대규모 언어 모델(LLM)의 행동 제안과 공식 게임 상태 변경(커밋) 권한을 분리하는 모델 비종속 뉴로-심볼릭 런타임 TRACE-RPG를 제시한다. LLM 기반 비플레이어 캐릭터(NPC)를 실시간 게임 규칙에 연동하려면 구문 검증만으로는 충족할 수 없는 세 가지 요구사항이 발생한다. (1) 제안 행동은 동적 퀘스트 단계, 사전 조건, 객체 도달 가능성을 준수해야 하며, (2) 정보 공개는 1단계(1-hop) 검사가 놓치는 역할 상속과 사실 파생의 다중 단계 연쇄 제한까지 강제해야 하고, (3) 위반 제안은 상태 세탁 없이 수정·거부되며 실시간 60/120\,Hz 프레임 예산 내에서 결정론적으로 재현되어야 한다. TRACE-RPG는 게임 상태·규칙을 8-역할 읽기 전용 온톨로지로 구조화하고, Python과 헤드리스 Godot~4.7.1 GDScript에 동일 구현된 7-술어 스크립트 게이트(플레이 가능 3D Godot~4.7.1 슬라이스와 병행), 상태 비참조 자동 수정, 암호키 없는 SHA-256 해시 체인 재현으로 이를 강제한다. 동일 제안 416건에서 스키마 검증만 적용하면 규칙 위반 변경 260건이 반영된 반면, TRACE-RPG는 위반 반영 0건, 유효 제안 156/156건(시그니처 11/11) 보존, 무토큰 자동 수정 128/260건을 달성하였다. 교차 솔버 컴파일은 Clingo, Z3, OWL~2~RL과 1,080개 사례에서 불일치 0건($\le$0.358\,ms)으로 일치하며 Z3·OWL~2~RL의 60\,Hz 절벽을 드러냈다. 실증에서 Claude~5.5 계층(105궤적)과 교차 계열 CLI 전반에서 무누출 15/15를 유지했고, 헤드리스 Godot~4.7.1은 21/21 에피소드, 120/120 동등성, 5,000틱 연속 구동을 비안전 반영 0건으로 재현했으며(60/120\,Hz 100\%), 오프라인 2단계 한·영 우회 선별은 97.17\% 정확도(오거부율 0/72)를 달성하였다. 보장은 선언 행동과 재현에 한정되며 인간 플레이어·저작자 평가는 향후 과제($N{=}0$)다.
+대규모 언어 모델(LLM)을 활용한 롤플레잉 게임에서는 후보 행동을 제안하는 역할과 공식 세계 상태를 변경(커밋)하는 권한을 엄격히 분리해야 한다. 신뢰할 수 없는 비플레이어 캐릭터(NPC) 제안을 실시간 게임 규칙에 연동하려면 구문 검사만으로 해결할 수 없는 세 가지 요건이 필요하다. 첫째, 행동은 동적 퀘스트 단계, 사전 조건, 객체 도달 가능성을 지켜야 한다. 둘째, 정보 공개는 단순 1단계 필터가 놓치는 역할 상속과 사실 파생의 다중 단계 연쇄 제한까지 강제해야 한다. 셋째, 위반 제안은 상태 세탁 없이 수정되거나 차단되어야 하며 60/120\,Hz 프레임 예산 안에서 결정론적으로 재현될 수 있어야 한다. 본 논문은 8-역할 읽기 전용 온톨로지, 상태 비참조 자동 수정기를 갖춘 7-술어 결정론적 게이트, SHA-256 해시 체인 재현 기록을 결합한 모델 비종속 뉴로-심볼릭 검증 아키텍처 TRACE-RPG를 제안한다. 이 아키텍처는 Python 기준 검증기, 헤드리스 5-세계 Godot~4.7.1 검증기, 플레이 가능한 3D Godot~4.7.1 수직 슬라이스로 구현되었다. 결정론적 제안 416건에서 스키마 검증만 적용하면 규칙 위반 260건이 반영된 반면, TRACE-RPG는 위반을 전혀 허용하지 않았고 유효 행동 156건(구조적 시그니처 11/11)을 모두 보존했으며 추가 토큰 없이 위반 128건을 수정하였다. 1,080개 확장 사례에서는 Clingo, Z3 $\mu Z$, OWL~2~RL과 불일치 없이 일치하면서($\le$0.358\,ms) Z3와 OWL~2~RL의 60\,Hz 지연 절벽을 확인하였다. 호출이 검증된 Claude~5.5 폐루프 105개 에피소드에서 다중 단계 조건은 15/15 무누출을 유지했고, Godot~4.7.1은 21/21 재현, 120/120 세계 검증, 5,000틱 연속 구동을 비안전 반영 0건으로 통과했으며, 1,200건 규모의 오프라인 한·영 우회 벤치마크는 97.17\% 정확도를 기록하였다. 형식 보장은 선언된 행동과 재현에 적용되며, 인간 플레이어 및 저작자 평가는 향후 과제($N{=}0$)로 남겨 둔다.
 \end{abstract}
 
 \begin{keywords}
@@ -70,7 +70,7 @@ Answer set programming, deterministic replay, epistemic disclosure, formal verif
 \input{sections/ko/sec_05_discussion_conclusion_ko}
 
 \section*{감사의 글 및 연구 투명성 고지 (Acknowledgment)}
-\textbf{연구비 지원(사사):} 본 연구는 문화체육관광부 및 한국콘텐츠진흥원의 2026년도 문화체육관광 연구개발사업으로 수행되었음(연구개발과제명: 기능성·인디 게임의 지속적 참여·몰입을 위한 AI NPC 제작 기술 개발, 연구개발과제번호: RS-2026-25504558, 기여율: 100\%). 저자들은 교차 솔버 및 엔진 검증을 가능하게 한 Godot Engine, Clingo, Z3, RDFLib, OWLRL 유지관리자에게 감사드린다. \textbf{인공지능 활용 고지:} 대규모 언어 모델(직접 HTTPS API 기반 Anthropic Claude~5.5 \texttt{claude-\allowbreak haiku-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5}, \texttt{claude-\allowbreak opus-\allowbreak 5-\allowbreak 5} 및 교차 패밀리 CLI 기준선 \texttt{claude-\allowbreak sonnet-\allowbreak 5-\allowbreak 5-\allowbreak medium}, \texttt{gpt-\allowbreak oss-\allowbreak 120b-\allowbreak medium}, \texttt{gemini-\allowbreak 4-\allowbreak hydrogen-\allowbreak medium}, \texttt{gemini-\allowbreak 3.8-\allowbreak flash-\allowbreak medium})은 제\ref{sec:method}--\ref{sec:eval_live}절 프로토콜 하에서 신뢰되지 않는 제안기·2단계 선별기로만 평가되었다. 원고 교정과 조판에 자동 보조를 활용했으나, 형식 정의·증명·프로토콜·스크립트·과학 주장은 저자들이 원시 해시와 대조해 직접 검증·승인하였다. \textbf{이해충돌:} 없음. \textbf{데이터 및 코드 공개:} 검증 하네스, 5-월드 픽스처, Godot~4.7.1 스크립트, 익명화 추적 스키마, \texttt{DATASHEET\_v6.md}, Croissant~1.0~v6 매니페스트(30/30 SHA-256)를 동반 아티팩트 저장소에 수록하며, 인간 평가 패킷(\texttt{TR01--TR06})은 심의 전까지 $N{=}0$으로 격리한다.
+\textbf{연구비 지원(사사):} 본 연구는 문화체육관광부 및 한국콘텐츠진흥원의 2026년도 문화체육관광 연구개발사업으로 수행되었음(연구개발과제명: 기능성·인디 게임의 지속적 참여·몰입을 위한 AI NPC 제작 기술 개발, 연구개발과제번호: RS-2026-25504558, 기여율: 100\%). 저자들은 교차 솔버 및 엔진 검증을 가능하게 한 Godot Engine, Clingo, Z3, RDFLib, OWLRL 유지관리자에게 감사드린다. \textbf{인공지능 활용 고지:} 대규모 언어 모델(직접 HTTPS API 기반 Anthropic Claude~5.5 Haiku·Sonnet·Opus 및 보충 교차 계열 CLI 기준선 GPT-OSS~120B·Gemini~4~Hydrogen·Gemini~3.8~Flash)은 제\ref{sec:method}--\ref{sec:eval_live}절의 검증 프로토콜 아래 신뢰되지 않는 실험용 행동 제안기 및 2단계 텍스트 선별기로만 평가되었다. 원고 문체 교정과 조판에 자동 보조 도구를 활용하였으나, 모든 형식 정의·증명·실험 설계·검증 스크립트·과학적 주장은 저자들이 원시 추적 해시와 대조해 직접 검증하고 승인하였다. \textbf{이해충돌:} 없음. \textbf{데이터 및 코드 공개:} 모든 결정론적 검증 하네스, 5-세계 온톨로지 픽스처, Godot~4.7.1 연속 구동 스크립트, 익명화 추적 스키마, 산출물 데이터시트 및 Croissant~1.0 체크섬 메타데이터(30/30 SHA-256 다이제스트)는 동반 공개 저장소(\url{https://github.com/akillness/neural_symbolic_in_game})에서 확인할 수 있다. 인간 평가 도구는 기관 심의 및 참가자 모집 전까지 미실행($N{=}0$) 상태를 유지한다.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../../references,../_shared/venue_extra}

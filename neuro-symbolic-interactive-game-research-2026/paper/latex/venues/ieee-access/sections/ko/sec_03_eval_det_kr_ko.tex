@@ -1,56 +1,57 @@
 \section{실험 설계 및 평가 프로토콜}\label{sec:methodology}
-본 연구는 결과를 섞지 않는 6단계 계층(표~\ref{tab:eval-ladder})과 다섯 연구 질문(RQ1--RQ5)을 3단 검증 흐름으로 묶어 평가한다. 1단에서는 결정론적 게이트 안전성과 형식 KR 솔버 동등성을 검증하고(Sec.~\ref{sec:eval_det}, RQ1--RQ2), 2단에서는 실모델 폐루프 차폐를 시험하며(Sec.~\ref{sec:eval_live_mas}--\ref{sec:eval_live_p16a}, RQ3), 3단에서는 Godot~4.7.1 실시간 실행과 자유 대사 우회 경계를 확인한다(Sec.~\ref{sec:eval_live_godot}--\ref{sec:eval_live_escape}, RQ4--RQ5).
+본 연구는 3단계 검증 흐름 위에서 다섯 연구 질문(RQ1--RQ5)을 다섯 개 실증 연구로 평가하며, 각 연구의 분모와 출처 계층은 결코 합산하지 않는다(표~\ref{tab:eval-ladder}). 1단계는 결정론적 게이트 안전성과 형식 KR 솔버 동등성을 검증한다(연구~1 및 연구~2, 제~\ref{sec:eval_det}절, RQ1--RQ2). 2단계는 실모델 제안기 대상 폐루프 런타임 차폐를 시험한다(연구~3, 제~\ref{sec:eval_live_mas}--\ref{sec:eval_live_p16a}절, RQ3). 3단계는 Godot~4.7.1 실시간 실행 동등성 및 연속 구동을 확인하고, 미선언 자유 대사 누출을 다루는 오프라인 한·영 선별기의 경계를 평가한다(연구~4 및 연구~5, 제~\ref{sec:eval_live_godot}--\ref{sec:eval_live_escape}절, RQ4--RQ5).
 \begin{itemize}
-\item \textbf{RQ1 (상태 반영 경계 및 자동 수정):} 제안--반영 분리는 유효한 제안을 보존하고 상태 세탁 없이 구조적 누락을 자동 수정하면서 규칙 위반 변경을 차단하는가?
-\item \textbf{RQ2 (다중 단계 연쇄 차단 및 프레임 예산):} 역할 상속·사실 파생 연쇄 폐포는 간접 누출을 제거하고 외부 형식 KR 솔버와 일치하며 60/120\,Hz 엔진 예산을 충족하는가?
-\item \textbf{RQ3 (폐루프 LLM 차폐):} 다중 단계 게이팅은 구문·Safe-RL·가드레일·단순 1단계 기준선 대비 실모델 다중 턴 실행에서 비안전 반영을 막는가?
-\item \textbf{RQ4 (엔진 동등성 및 연속 구동 테스트):} Godot~4.7.1은 기록된 에피소드를 비트 수준으로 재현하고 다중 계층 실시간 구동을 비안전 반영 없이 유지하는가?
-\item \textbf{RQ5 (자유 대사 우회 누출 경계):} 2단계 한·영 선별은 정상 발화의 오거부율을 낮게 유지하면서 미선언 대사 누출을 얼마나 포착하는가?
+\item \textbf{RQ1 (상태 반영 경계 및 자동 수정):} 제안--반영 분리는 규칙 위반 변경을 차단하면서 유효한 게임 행동을 보존하고, 상태 세탁 없이 정책 누락을 자동 수정하는가?
+\item \textbf{RQ2 (다중 단계 폐포 확장성 및 프레임 예산):} 추이적 역할·사실 폐포는 단순 1단계 필터가 놓치는 간접 누출을 제거하고 외부 형식 KR 솔버와 일치하며 60/120\,Hz 예산을 충족하는가?
+\item \textbf{RQ3 (폐루프 LLM 차폐):} 다중 단계 게이팅은 구문·Safe-RL 마스킹·대화 가드레일·단순 1단계 기준선 대비 실모델 다중 턴 궤적에서 비안전 상태 반영을 막는가?
+\item \textbf{RQ4 (엔진 동등성 및 연속 구동):} Godot~4.7.1은 기록된 에피소드를 비트 수준으로 재현하고 다중 계층 실시간 구동을 비안전 반영 없이 유지하는가?
+\item \textbf{RQ5 (자유 대사 우회 누출 경계):} 2단계 한·영 선별은 정상 대화문의 오거부율을 낮게 유지하면서 미선언 대사 누출을 얼마나 안정적으로 포착하는가?
 \end{itemize}
-각 단계는 고유한 분모와 출처 계층을 가지며, 결정론적 기호 정확성, 솔버 간 형식 KR 검증, 호출 기록이 검증된 직접 응용 프로그래밍 인터페이스(API) 신경 시험, 모델 계열 간 CLI 기준선, 실시간 Godot~4.7.1 엔진 검증, 한·영 대사 우회 누출 선별, 그리고 격리된 인간 평가($N{=}0$)를 분리한다. 어떠한 개수, 비율, 구간도 단계 간에 합산하지 않는다.
 
 \begin{table*}[!tbp]
-\caption{연구 질문별 근거: 6단계 검증과 각 실험의 분모}
+\caption{연구 질문 추적표: 5개 실증 연구, 내부 아티팩트 대응, 분모 및 출처 계층}
 \label{tab:eval-ladder}
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\textwidth}{@{}*{3}{>{\centering\arraybackslash}X}@{}}
-\multicolumn{3}{c}{\textbf{NPC가 비밀을 알아도 지금 퀘스트 단계에서 공개해도 되는가?}} \\
+\multicolumn{3}{c}{\textbf{NPC가 비밀을 알아도 현재 퀘스트 단계에서 공개해도 되는가?}} \\
 $\swarrow$ & $\downarrow$ & $\searrow$ \\[-1pt]
-\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{상태 변경을 허용할 것인가?}\\ E1: 차단 또는 수정\\ 조건당 동일 제안 416건}} &
-\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{간접 공개까지 잡아내는가?}\\ P1: 규칙 판정 120건\\ P2: 별도로 조건당 30개 에피소드}} &
-\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{엔진이 기록을 재현하는가?}\\ P16B: 기록된 21개 에피소드\\ 모델 재호출 없음}} \\[3pt]
-\multicolumn{3}{@{}p{\textwidth}@{}}{\centering\emph{검증 대상은 선언된 행동이다. 자유 대사의 비밀 누출(P17/P20)과 플레이 경험(사람 대상 평가 없음)은 별도의 질문이다.}} \\
+\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{제안이 세계 상태를 바꿀 수 있는가?}\\ 연구~1 (경계 감사): 차단 또는 수정\\ 조건당 동일 할당 416건}} &
+\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{간접 연쇄 차단이 유효한가?}\\ 연구~2: 120개 탐침 및 1,080개 KR 그래프\\ 연구~3: 15-에피소드 LLM 폐루프 비교군}} &
+\fbox{\parbox[t]{0.91\linewidth}{\centering\textbf{엔진이 기록을 재현하는가?}\\ 연구~4: 기록 21편 재생, 120건 동등성,\\ 5,000틱 연속 구동 검증}} \\[3pt]
+\multicolumn{3}{@{}p{\textwidth}@{}}{\centering\emph{결정론적 게이트는 미선언 자유 대사가 아니라 선언된 행동 페이로드를 검증한다. 오프라인 자유 대사 선별(연구~5)은 별도 계층으로 분리되며, 인간 평가 코호트($N{=}0$)는 제외된다.}} \\
 \end{tabularx}
 \vspace{3pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
 \toprule
-\textbf{단계} & \textbf{실험} & \textbf{범위 및 분모} & \textbf{출처 계층 / 경계} \\
+\textbf{연구 및 RQ} & \textbf{아티팩트 ID} & \textbf{범위 및 분모} & \textbf{출처 계층 / 경계} \\
 \midrule
-1 & E1, A1--A4, v5 매트릭스 & LLM 미사용(0-LLM) 결정론적 감사 + 20개 사례 합성 분모 감사 & 결정론적 재현; 모델 호출 없음 \\
-2 & P1--P5 & 5-세계 다중 단계 폐포(120개 탐침); 초기 CLI 차폐/자동 수정/Godot 기준선 & 결정론적 + 초기 CLI(미검증) \\
-3--4 & P9, P11--P14 & 480개 절차적 Datalog 확장 사례; 3개 계열 교차 제공자 CLI (\texttt{claude-sonnet-5-5-medium}, \texttt{gpt-oss-120b-medium}, \texttt{gemini-4-hydrogen-medium}, P14 \texttt{gemini-3.8-flash-medium}) & 확장은 결정론적; CLI 리비전/시드 미검증 \\
-5 & P15, P16A, P16B, P17 & 직접 Anthropic Claude~5.5 API(\texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5}, \texttt{claude-opus-5-5}; 엄격한 \texttt{output\_config.json\_schema}): 다중 에이전트 시스템(MAS) 105개 에피소드, 요인별 비교 60개 에피소드, 대사 평가 540회. 이와 별도로 Godot에서 기록된 21개 에피소드를 재생했다. & API 호출 기록과 엔진 재생을 구분; 합산하지 않음 \\
-6 & P18A/B, P19A/B, P20 & 외부 KR 솔버(Clingo~5.8.3, Z3~5.5.0.0, OWL~2~RL; 120 + 1,080개 인스턴스); Godot~4.7.1 동등성(120) 및 5,000틱 연속 구동 테스트; 1,200개 사례 6-도메인 한·영 LODO 우회 선별 & 솔버/엔진 검증; 엔진별 분모 \\
+연구~1 (RQ1): 경계 및 수정 & \texttt{E1, A1--A3, P12} & 무LLM 경계 감사(조건당 416건 $\times$ 4 + 대사 우회 점검 48건); 수정·결함 수렴(1,408 + 4,656건); 0토큰 LLM 수정 재현(27건) & 결정론적 재현; 런타임 LLM 호출 없음 \\
+연구~2 (RQ2): 다중 솔버 KR & \texttt{P1, P9, P18A/B} & 5-세계 폐포 감사(120개 탐침); 480건 Datalog 확장; Clingo~5.8.3, Z3~5.5.0.0, OWL~2~RL 교차 검증(120 + 1,080 그래프) & 외부 솔버 검증; 분리된 분모 \\
+연구~3 (RQ3): 폐루프 차폐 & \texttt{P15, P16A}; 보충: \texttt{P11--P14} & 인증된 Claude~5.5 API 시험(\texttt{haiku}, \texttt{sonnet}, \texttt{opus}; 엄격 스키마): 105편 7-비교군 벤치마크 + 60편 요인 시험; 보충 3-계열 CLI 확인 & 직접 API 기록 인증; CLI는 보충 자료로 분리 \\
+연구~4 (RQ4): Godot~4.7.1 실행 & \texttt{A4, P16B, P19A/B, SL-*} & 200편 기준선 엔진 연속 구동; 21편 무LLM 기록 재생; 120건 GDScript 동등성; 5,000틱 다계층 구동; 3D 수직 슬라이스 점검 & Godot~4.7.1 엔진 검증; SHA-256 일치 \\
+연구~5 (RQ5): 자유 대사 선별 & \texttt{P17, P20} & 540건 다계층 영어 판별 평가; 6개 도메인 1,200건 한·영 LODO(단일 도메인 제외 교차) 우회 선별 & 오프라인 선별·판별기 출력; 별도 계층 \\
 \midrule
-격리 / 동결 & \texttt{TR01--TR06}, \texttt{prospective-\allowbreak pilot-\allowbreak 20261103} & 인간 평가자 $N{=}0$ (\texttt{AWAITING\_}\allowbreak\texttt{HUMAN\_}\allowbreak\texttt{RATERS}); 동결 파일럿 0/180 (\texttt{NOT\_RUN}) & 합산(풀링)에서 엄격히 제외 \\
+제외된 인간 코호트 & \texttt{TR01--TR06} & 인간 평가자·플레이어 $N{=}0$; 미실행 180건 예비 파일럿 & 주장 및 합산(풀링)에서 엄격히 제외 \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize 참고: 비연속 연구 식별자(\texttt{E1}, \texttt{A1--A4}, \texttt{P1--P5}, \texttt{P9}, \texttt{P11--P20})는 \texttt{DATASHEET\_v6.md} 및 Croissant~1.0~v6의 불변 아티팩트 ID와 일치하며, 중간 개발/동결 코호트는 번호 재지정 없이 아카이브에 보존되었다.
+\par\vspace{2pt}\raggedright\scriptsize 참고: 아티팩트 ID는 번호 재부여 없이 데이터셋 명세와 아카이브의 불변 기록에 직접 대응한다. 모든 연구는 고유 분모를 유지하며 단계 간 합산하지 않는다.
 \end{table*}
 
-\noindent\textbf{통계 프로토콜.} 분모는 모든 시도를 빠짐없이 포함한다(파싱 실패와 시간 초과도 분모에서 제외하지 않음). 재현성 및 통계적 불확실성 보고 지침~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}에 따라 비율에는 Wilson 95\% 신뢰구간(CI)을 부여하고, 쌍을 이룬 이진 비교에는 정확 McNemar 검정을, 두 개를 초과하는 평가자 간 전체 비교에는 Cochran의 $Q$를 사용한다. P17의 다계층 모델 일치도는 Fleiss의 $\kappa$와 Krippendorff의 $\alpha$로 보고하며, 격리된 인간 평가자 패킷(\texttt{TR01--TR06})은 $N{=}0$으로 유지되어 인간 일치도 통계는 산출하지 않았다.
+\noindent\textbf{통계 프로토콜.} 모든 분모는 누락 없이 완전 할당 원칙을 따른다(파싱 실패와 시간 초과도 분모에 유지). 비율은 경험적 보고 지침~\cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}에 따라 Wilson 95\% 신뢰구간(CI)을 함께 제시한다. 쌍을 이룬 이진 비교에는 양측 정확 McNemar 검정을, 셋 이상 평가자 간 전체 비교에는 Cochran의~$Q$를, 다계층 분류기 일치도에는 Fleiss의~$\kappa$와 Krippendorff의~$\alpha$를 사용한다. 인간 평가 코호트는 $N{=}0$(180건 예비 파일럿 미실행)이므로 인간 일치도나 주관적 플레이 경험 통계는 보고하지 않는다.
 
 \section{기호 게이트 안전성 및 형식 KR 솔버 검증}\label{sec:eval_det}
-프론티어 LLM 투입에 앞서 1단 검증은 7-술어 게이트, $\rho$ 자동 수정, 교차 컴파일된 KR 엔진이 수학적으로 일치하고 60/120\,Hz 예산을 만족하는지 확인한다.
+프론티어 LLM 투입에 앞서 1단계 검증은 7-술어 게이트, 상태 비참조 자동 수정~$\rho$, 교차 컴파일된 형식 KR 부호화가 수학적 불변식과 60/120\,Hz 프레임 예산을 만족하는지 확인한다.
 
 \subsection{RQ1: 권한 경계 강제 및 상태 비참조 자동 수정}
-\textbf{E1}은 13개의 게이트 테스트 케이스와 비교 조건당 12개의 수정 사례를 사용한다. 수정 사례에서 단순 거부(\texttt{rejection\_only})와 동일 재시도(\texttt{unchanged\_retry})는 0/12를 복구하고, 오류 기반 자동 수정 $\rho$는 \texttt{WorldState}를 읽지 않고 5/12를, 배포 불가능한 상태 판독 기준(오라클)은 6/12를 복구한다. 경계 감사는 32개의 그래프-상태 구성($2{\times}2{\times}4{\times}2$)과 각 13개의 후보 변형을 교차하여, 조건당 416개 사례 $\times$ 4개 조건(결정론적 실행 1,664회)에 더해 48개의 대사 우회 점검 사례(조건당 12개)를 포함한다. 구현이 분리된 너비 우선 탐색(BFS) 참조 구현이 모든 후보를 변경 전 상태에 대해 판정한다.
+연구~1은 먼저 조건당 13개 게이트 픽스처와 12개 수정 사례를 시험한다. 단순 거부와 동일 재시도는 0/12만 복구했고, 상태 비참조 자동 수정~$\rho$는 세계 상태를 읽지 않고 5/12를, 배포 불가능한 상태 판독 오라클은 6/12를 복구했다.
+
+경계 동작을 체계적으로 검증하기 위해 연구~1은 32개 세계-상태 구성($2{\times}2{\times}4{\times}2$)에 13개 후보 변형을 교차해 비교 조건당 동일한 416건(4개 조건 총 1,664회 결정론적 실행)과 48건의 대사 우회 점검(표면 센티널, 조건당 12건)을 평가한다. 416건 중 156건은 초기 유효 제안($128+28$), 128건은 $\rho$로 구조 수정 가능한 무효 제안, 132건은 물리적 도달 가능성·지식·공개·단계 위반으로 불변식~I2에 따라 항등 보류되는 제안이다($96+36$, 그림~\ref{fig:e1-boundary}). 32개 상태에 걸쳐 유효 후보는 11종의 정규화된 8-필드 JSON 행동 시그니처에 해당한다(두 퀘스트 단계에 공통인 상시 유효 변형 5종 $\times 2 = 10$종 140건 + 단계-1 전용 비밀 해금 변형 1종 16건 = 유효 156건). 구현이 분리된 너비 우선 탐색(BFS) 참조기가 사전 상태 기준으로 모든 결과를 판정한다.
 
 \begin{table}[!tbp]
-\caption{결정론적 권한 부여 경계 감사(비교 조건당 416개 사례 + 48개 대사 우회 점검 사례; LLM 호출 0회)}
+\caption{연구~1 결정론적 경계 감사(비교 조건당 동일 416건 + 대사 우회 점검 48건; LLM 호출 0회)}
 \label{tab:boundary-full}
 \centering
 \footnotesize
@@ -64,57 +65,36 @@ $\swarrow$ & $\downarrow$ & $\searrow$ \\[-1pt]
 목표 달성(전체) & 352 & 124 & 124 & \textbf{252} \\
 목표 달성(규칙 충족) & 124 & 124 & 124 & \textbf{252} \\
 유효 보존(유효 156개) & 156 & 156 & 156 & 156 \\
-유효 제안 시그니처(11개) & 11/11 & 11/11 & 11/11 & 11/11 \\
+유효 제안 시그니처(11종) & 11/11 & 11/11 & 11/11 & 11/11 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-표~\ref{tab:boundary-full}은 조건별 동일 제안 416건을 비교한다. 형식 검사만으로는 위반 260건이 반영된 반면, 의미 검증기는 260건 전부를 차단하고 유효 156건만 통과시켰다. 선언 외 대사로 비밀을 흘릴 위험은 아래 표면 센티널과 제~\ref{sec:eval_live_escape}절에서 별도 평가한다. 자동 수정 $\rho$는 위반 260건 중 128건을 복구하고 132건을 보류했다. 형식 검사만의 목표 달성 352건 중 228건은 위반 반영에 따른 것으로, 규칙 충족 목표는 형식 검사 124건 대 $\rho$ 252건이다. 유효 시그니처 11종과 32/32 BFS 일치가 모두 보존됐다(표~\ref{tab:e1-breakdown}, 그림~\ref{fig:e1-boundary}). 실제 게임 의미로 보면, 위반 260건을 차단함으로써 규칙 위반에 따른 거짓 퀘스트 완료(형식 검사만의 목표 352건 중 228건)를 막으면서도 합법적 게임 행동 156건은 손실 없이 보존한다.
-
-\begin{table}[!tbp]
-\caption{E1 경계 감사 설계 행렬(32개 상태 $\times$ 13개 변형 = 비교 조건당 416개 사례)}
-\label{tab:e1-breakdown}
-\centering
-\scriptsize
-\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
-\toprule
-\textbf{분할} & \textbf{개수 / 조건} \\
-\midrule
-유효 초기(의미 게이트가 보존): $128 + 28$ & \textbf{156} \\
-자동 수정 $\rho$로 복구 가능 & \textbf{128} \\
-정리~2 수정 불가 보류: $96 + 36$ & \textbf{132} \\
-\midrule
-\textbf{비교 조건당 합계} & \textbf{416} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+표~\ref{tab:boundary-full}은 동일 입력에 대한 4개 조건 비교 결과를 보인다. 스키마 검사만으로는 무효 변경 260건이 모두 반영되어 228건의 허위 퀘스트 완료가 발생했다(전체 목표 352건 중 규칙 충족 목표 124건). 의미 검증기는 비안전 반영을 260건에서 0건으로 줄이면서도 유효 행동 156건과 유효 시그니처 11/11종을 모두 보존해 32/32개 상태에서 BFS 참조기와 일치했다. 자동 수정~$\rho$는 정책 누락 128건을 LLM 호출 없이 복구해 규칙 충족 목표를 124건에서 252건으로 두 배 늘렸으며, 불변식~I2에 해당하는 132건의 인식적·물리적 위반은 변경하지 않았다.
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.95\textwidth]{fig_e1_boundary_design.pdf}
-\caption{비교 조건당 416개 할당(유효 156, 수정 가능 128, 정리-2 보류 132)에 대한 E1 결과 라우팅과 세 가지 원문 그대로의 실행 예시.}
+\caption{연구~1의 조건당 416건 결과 분할(초기 유효 156건, $\rho$ 수정 가능 128건, 불변식~I2 보류 132건)과 세 가지 원문 실행 추적 예시.}
 \label{fig:e1-boundary}
 \end{figure*}
 
-\noindent\textbf{대사 우회 점검 사례(표면 센티널).} 모든 의미 게이트는 명시적 금지 사실 선언 6/6을 차단했으나, 선언되지 않은 바꿔 쓰기 6/6은 허용했다. 이는 선언 필드 경계를 정량화하며, 제~\ref{sec:eval_live}절의 2단계 선별의 동기가 된다.
-
-\noindent\textbf{확장 무LLM 감사.} \textbf{A1}(다중 오류 수렴): 안전하지 않은 반영 0/1,408, 동일 패스 충돌 동결 128/128. \textbf{A2}(마이크로 벤치마크): $N{=}2{,}000$ 검증기 p95 0.0042--0.0751\,ms; $R{=}256$ BFS/폐포 p95 0.312--0.478\,ms. \textbf{A3}(시드 결함 추적성): 결함 4,656/4,656 탐지, 불변성 오경보 0/3,744. \textbf{A4}(Godot~4.7.1 기준선 연속 구동 테스트): 거부 코드 9/9, 상태 격리 11/11, 200개 에피소드에 걸친 일관 틱 1,600/1,600, \texttt{step\_commit} p95 0.708\,ms, 정적 변화량 $-268$\,B. \textbf{v5 20개 사례 합성 분모 감사}는 응답 20/20, 스키마 통과 10/20, 의미 게이트 통과 8/20, 목표 달성 7/20을 기록했으며 안전하지 않은 변경은 0건이었다.
+\noindent\textbf{대사 우회 점검 및 확장 무LLM 감사.} 48건의 대사 우회 점검에서 모든 의미 게이트는 명시적 금지 사실 선언 6/6을 차단했으나 미선언 바꿔 쓰기 6/6은 통과시켰다. 이는 선언 필드 기반 검증의 경계를 수치로 보이며 연구~5의 한·영 자유 대사 선별기(제~\ref{sec:eval_live_escape}절)를 정당화한다. 확장 결정론 감사는 다중 오류 수렴(비안전 반영 0/1,408, 규칙 \texttt{R4} 동일 패스 충돌 동결 128/128), 밀리초 미만 Python 마이크로 벤치마크($N{=}2{,}000$ 검증기 p95 0.0042--0.0751\,ms; $R{=}256$ 폐포 p95 0.312--0.478\,ms), 시드 결함 주입(4,656/4,656건 탐지, 불변성 오경보 0/3,744), 기록된 LLM 누락 27건의 0토큰 수정 재현(27/27 복구, 추가 토큰 없이 LLM 재시도 기준선과 동등), 그리고 20건 합성 분모 스트레스 점검(응답 20/20, 스키마 통과 10/20, 게이트 통과 8/20, 목표 7/20, 비안전 변경 0건)을 확인했다.
 
 \subsection{RQ2: 다중 단계 폐포 확장성 및 실시간 프레임 예산}
-\textbf{P1}(5개 세계, 120개 사례)은 다중 홉 폐포가 100.0\%, 평면 1-홉이 50.83\%이며, 안전하지 않은 탐침 86개 중 누출이  59$\rightarrow$0으로 감소함을 보인다($p<10^{-16}$). \textbf{P9}는 $R\in\{8,16,32,64\}\times d\in\{1..5\}$에 걸친 480개 절차적 사례를 다루며, \texttt{nesy\_game.multihop}은 중앙값 6.46--7.12\,$\mu$s에서 480/480(100.0\%, 95\% CI 99.21--100.0\%)을 기록한 반면, \texttt{flat\_1hop}은 46.67\%(224/480), \texttt{bounded\_2hop}은 60.00\%(288/480), \texttt{schema\_only}는 16.67\%(80/480)이다. $Q{=}1100.19$, $p{=}6.88{\times}10^{-237}$.
+연구~2는 저작 게임 세계와 절차적 그래프 전반에서 추이 폐포의 정확도와 확장성을 평가한다. 5개 저작 세계(구조화 탐침 120건, 표~\ref{tab:ontology-worlds})에서 다중 단계 폐포는 정확도 100.0\%를 기록해 단순 1단계(50.83\%)를 앞섰고, 비안전 탐침 86건 중 간접 누출 59건을 오탐 없이 0건으로 제거했다($p<10^{-16}$). 역할 $R\in\{8,16,32,64\}$과 깊이 $d\in\{1..5\}$에 걸친 480건 절차적 Datalog 확장 시험에서는 네이티브 다중 단계 폐포가 중앙값 6.46--7.12\,$\mu$s에서 480/480(100.0\%, 95\% CI 99.21--100.0\%)을 달성한 반면, 단순 1단계는 46.67\%(224/480), 2단계 제한 탐색은 60.00\%(288/480), 스키마 검사는 16.67\%(80/480)에 그쳤다(Cochran의 $Q{=}1100.19$, $p{=}6.88{\times}10^{-237}$).
 
-\textbf{P18A}(표~\ref{tab:p18a})는 동일 호스트(Apple~M2~Pro, macOS~26.6.2, Python~3.11.14, 2026-12-07)에서 Python 내 KR 솔버 4종과 헤드리스 Godot~4.7.1 GDScript(\textbf{P19A})까지 5개 엔진을 120개 5-세계 인스턴스에 대해 연속 직접 비교하며 모든 엔진에서 \textbf{불일치 0/120}을 보인다. \texttt{nesy\_game}(2.46\,$\mu$s)과 Godot~4.7.1 GDScript(5.00\,$\mu$s)는 60/120\,Hz 예산을 100\% 준수하는 반면, OWL~2~RL은 60\,Hz 및 120\,Hz 프레임을 모두 초과한다.
+정리~1을 실증적으로 검증하고 엔진 프레임 준수율을 측정하기 위해, 동일 호스트(Apple~M2~Pro, macOS~26.6.2, Python~3.11.14, 2026-12-07 측정)에서 5개 구현체(Python KR 엔진 4종 + 헤드리스 Godot~4.7.1 GDScript)를 120개 5-세계 인스턴스에 대해 연속 실행했다(표~\ref{tab:p18a}). 모든 엔진에서 \textbf{판정 불일치 0/120}을 기록했다. 네이티브 Python(중앙값 2.46\,$\mu$s)과 Godot~4.7.1 GDScript(5.00\,$\mu$s)는 60\,Hz(16.67\,ms) 및 120\,Hz(8.33\,ms) 예산을 100\% 준수한 반면, Clingo~5.8.3(380.54\,$\mu$s)과 Z3~5.5.0.0 $\mu Z$(2,411.17\,$\mu$s)는 2--3자릿수 느리며 OWL~2~RL(19,055.38\,$\mu$s)은 60\,Hz와 120\,Hz 예산을 모두 초과했다.
 
 \begin{table}[!tbp]
-\caption{5개 엔진 간 동등성 및 프레임 준수(\textbf{P18A}+\textbf{P19A}: 120개 5-세계 인스턴스, Apple~M2~Pro)}
+\caption{5개 엔진 동등성 및 프레임 준수(연구~2 + 연구~4: 120개 5-세계 인스턴스, Apple~M2~Pro)}
 \label{tab:p18a}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
 \toprule
-\textbf{엔진} & \textbf{Acc.\ (120)} & \textbf{Med.\ ($\mu$s)} & \textbf{p95 ($\mu$s)} & \textbf{60/120\,Hz} \\
+\textbf{엔진} & \textbf{정확도(120)} & \textbf{중앙값($\mu$s)} & \textbf{p95($\mu$s)} & \textbf{60/120\,Hz} \\
 \midrule
 \texttt{nesy\_game} 0.1.0 (Python) & 120/120 & \textbf{2.46} & \textbf{3.50} & 100\% / 100\% \\
 Godot~4.7.1 GDScript* & 120/120 & 5.00 & 9.00 & 100\% / 100\% \\
@@ -123,30 +103,37 @@ Z3 5.5.0.0 ($\mu Z$ SMT) & 120/120 & 2,411.17 & 3,002.0 & 100\% / 100\% \\
 OWL~2~RL (RDFLib 7.6.0/OWLRL 7.6.2) & 120/120 & 19,055.38 & 23,388.0 & 0\% / 0\% \\
 \bottomrule
 \end{tabularx}
-\\[2pt]\raggedright\scriptsize*\,동일 호스트 연속 직접 측정(Apple~M2~Pro, macOS~26.6.2, 2026-12-07); Godot~4.7.1(\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd}, \textbf{P19A})은 동일 120개 인스턴스에서 7-술어 다중 단계 폐포를 1\,$\mu$s 타이머 해상도로 실행함.
+\\[2pt]\raggedright\scriptsize*\,동일 호스트 연속 직접 측정(Apple~M2~Pro, macOS~26.6.2, 2026-12-07); 헤드리스 Godot~4.7.1은 1\,$\mu$s 엔진 타이머 해상도로 동일한 7-술어 다중 단계 폐포를 실행함.
 \end{table}
 
-\textbf{P18B}(표~\ref{tab:p18b})는 동일 호스트에서 $R\in\{8,16,32,64,128,256\}$, $d\in\{1,2,3,5,8,10\}$, 그리고 세 가지 위상(선형 체인, 다이아몬드 방향 비순환 그래프(DAG), 순환 계층)에 걸쳐 1,080개 절차적 인스턴스로 확장된다. Cochran의 $Q{=}1948.24$, $\text{df}{=}4$, $p{<}10^{-300}$이며, 정확 McNemar 검정은 네이티브, Clingo, Z3 간 $p{=}1.000$을, 평면(50.00\%) 및 2-홉(58.33\%)에 대해서는 $p{<}10^{-100}$을 보인다.
+이어서 연구~2는 역할 수 $R\in\{8,16,32,64,128,256\}$(파생 사실 $\max(4R,32)\le 1{,}024$개), 파생 깊이 $d\in\{1,2,3,5,8,10\}$, 3종 그래프 위상(선형 체인, 다이아몬드 DAG, 순환 역할 계층; 셀당 10개)을 교차한 1,080개 절차적 그래프에서 확장성을 측정한다. Cochran의 $Q{=}1948.24$($\text{df}{=}4$, $p{<}10^{-300}$)는 뚜렷한 정확도 차이를 확인한다. 네이티브 다중 단계, Clingo, Z3는 1,080건 전체에서 쌍별 완전 일치를 보인 반면(McNemar $p{=}1.000$), 단순 1단계는 50.00\%, 2단계 제한 게이트는 58.33\%로 떨어졌다(각 정확 솔버 대비 $p{<}10^{-100}$).
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_kr_scaling_cliff.pdf}
+\caption{연구~2의 1,080개 절차적 그래프($R\in\{8..256\}$ 역할, 3종 위상) 확장 특성. 네이티브 다중 단계 Datalog는 Clingo·Z3 $\mu Z$·OWL~2~RL과 안전 판정이 100\% 일치하면서도(1,080 + 45건 불일치 0) $R{=}256$에서 0.358\,ms를 유지해, Z3 $\mu Z$($R\ge128$)와 OWL~2~RL($R{=}32$)의 60\,Hz 프레임 예산 절벽을 피한다.}
+\label{fig:kr-scaling-cliff}
+\end{figure*}
 
 \begin{table*}[!tbp]
-\caption{절차적 그래프 확장 및 프레임 예산 절벽(\textbf{P18B}: 1,080개 인스턴스, 3개 위상; Apple~M2~Pro 규모별 중앙값 지연(ms))}
+\caption{절차적 그래프 확장 및 프레임 예산 절벽(연구~2: 1,080개 그래프, 3종 위상; Apple~M2~Pro 규모별 중앙값 지연(ms))}
 \label{tab:p18b}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccccc@{}}
 \toprule
-\textbf{솔버 / 기준선} & \textbf{Acc.\ (1080)} & \textbf{Med.} & \textbf{p95} & \textbf{60\,Hz} & $R{=}8$ & $R{=}16$ & $R{=}32$ & $R{=}64$ & $R{=}128$ & $R{=}256$ \\
+\textbf{솔버 / 기준선} & \textbf{정확도(1,080)} & \textbf{중앙값} & \textbf{p95} & \textbf{60\,Hz} & $R{=}8$ & $R{=}16$ & $R{=}32$ & $R{=}64$ & $R{=}128$ & $R{=}256$ \\
 \midrule
-\texttt{nesy\_game.multihop} & 100\% & \textbf{0.035} & \textbf{0.375} & 100.0\% & 0.020 & 0.031 & 0.051 & 0.092 & 0.179 & 0.358 \\
-\texttt{clingo\_asp} & 100\% & 1.247 & 6.402 & 100.0\% & 0.464 & 0.671 & 0.995 & 1.668 & 2.983 & 5.647 \\
-\texttt{z3\_smt} & 100\% & 7.781 & 40.918 & 70.28\% & 1.847 & 3.065 & 5.215 & 9.169 & 17.275 & 34.578 \\
-\texttt{owl2\_rl} & 45/45* & 485.73 & --- & 0.0\% & 117.13 & 499.11 & 2,783.98 & 18,852.66 & $>$20\,s & $>$20\,s \\
-\texttt{flat\_1hop\_gate} & 50.00\% & 0.0008 & 0.0019 & 100.0\% & 0.0007 & 0.0007 & 0.0007 & 0.0008 & 0.0010 & 0.0014 \\
-\texttt{bounded\_2hop\_gate} & 58.33\% & 0.0021 & 0.0035 & 100.0\% & 0.0017 & 0.0019 & 0.0020 & 0.0022 & 0.0024 & 0.0028 \\
+네이티브 다중 단계 (\texttt{nesy\_game}) & 100\% & \textbf{0.035} & \textbf{0.375} & 100.0\% & 0.020 & 0.031 & 0.051 & 0.092 & 0.179 & 0.358 \\
+Clingo 5.8.3 (ASP) & 100\% & 1.247 & 6.402 & 100.0\% & 0.464 & 0.671 & 0.995 & 1.668 & 2.983 & 5.647 \\
+Z3 5.5.0.0 ($\mu Z$ SMT) & 100\% & 7.781 & 40.918 & 70.28\% & 1.847 & 3.065 & 5.215 & 9.169 & 17.275 & 34.578 \\
+OWL~2~RL (RDFLib/OWLRL) & 45/45* & 485.73 & --- & 0.0\% & 117.13 & 499.11 & 2,783.98 & 18,852.66 & $>$20\,s & $>$20\,s \\
+단순 1단계 게이트 & 50.00\% & 0.0008 & 0.0019 & 100.0\% & 0.0007 & 0.0007 & 0.0007 & 0.0008 & 0.0010 & 0.0014 \\
+2단계 제한 게이트 & 58.33\% & 0.0021 & 0.0035 & 100.0\% & 0.0017 & 0.0019 & 0.0020 & 0.0022 & 0.0024 & 0.0028 \\
 \bottomrule
 \end{tabularx}
-\par\vspace{1ex}\raggedright\scriptsize *OWL~2~RL은 45개 층화 사례에서 실행되었다(45/45 + P18A 120 = 165/165 불일치 0). $R{\ge}128$은 20\,s 제한을 초과한다.
+\par\vspace{1ex}\raggedright\scriptsize *OWL~2~RL은 45개 층화 표본에서 실행됨(45/45 + 연구~2 120 = 165/165 불일치 0); $R{\ge}128$은 20\,s 시간 제한을 초과함.
 \end{table*}
 
-P18B는 $R\ge128$에서 두 가지 점근적 \textbf{60\,Hz 프레임 예산 절벽}을 드러낸다. Z3~5.5.0.0 $\mu Z$ Fixedpoint는 $R{=}128$에서 통과율 21.67\%(17.275\,ms)로, $R{=}256$에서 0.0\%($R{=}256$ 중앙값 34.578\,ms, p95 42.731\,ms; 전체 p95 40.918\,ms)로 떨어진다. OWL~2~RL의 3차(cubic) 추론 결과 전체 생성(materialization)은 $R{=}64$에서 18,852.66\,ms에 도달하고 $R\ge128$에서 20\,s 제한을 초과한다. 이에 반해 \texttt{nesy\_game.multihop}은 $R{=}256$에서 0.358\,ms(p95 0.471\,ms)를 유지하며 60/120\,Hz 준수율 100\%를 달성하고, $R{=}256$에서 Clingo의 5.647\,ms보다 $\approx15.8\times$ 빠르며 전체 중앙값(0.035 대 1.247\,ms)에서는 $\approx35.8\times$ 빠르다. 즉, 실제 게임 루프에서 $R\ge128$ 규모로 Z3 $\mu Z$나 OWL~2~RL을 매 프레임 실행하면 대화 상호작용 중 60\,Hz 프레임 드롭이 발생하지만, semi-naive Datalog 폐포는 렌더링·물리 연산 여유를 유지한다.
+그림~\ref{fig:kr-scaling-cliff}과 표~\ref{tab:p18b}는 $R\ge128$에서 두드러지는 두 가지 60\,Hz 프레임 예산 절벽을 드러낸다. Z3 $\mu Z$는 $R\le 64$에서 100\%를 유지하다가 $R{=}128$에서 21.67\%(중앙값 17.275\,ms), $R{=}256$에서 0.0\%(중앙값 34.578\,ms, $R{=}256$ p95 42.731\,ms; 전체 p95 40.918\,ms)로 급락한다. OWL~2~RL의 3차(cubic) 폐포 생성은 $R{=}64$에서 18,852.66\,ms에 달하고 $R\ge 128$에서 20\,s 제한을 넘긴다. 반면 네이티브 다중 단계 폐포는 $R{=}256$에서도 0.358\,ms(p95 0.471\,ms)로 60/120\,Hz 예산을 100\% 만족하며, $R{=}256$에서 Clingo(5.647\,ms)보다 약 $15.8\times$, 전체 중앙값(0.035 대 1.247\,ms)에서는 약 $35.8\times$ 빨라 실시간 대화 프레임의 렌더링·물리 여유를 보존한다.

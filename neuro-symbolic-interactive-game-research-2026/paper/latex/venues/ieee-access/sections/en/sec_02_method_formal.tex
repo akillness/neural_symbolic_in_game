@@ -1,10 +1,39 @@
 \section{Problem Formulation, Game Ontology, and Playable World Realization}\label{sec:method}
 
 \subsection{Task Definition: Canonical World State and Proposal--Commit Boundary}\label{sec:canonical-state}
-To make the end-to-end architecture concrete before formalizing each module, Table~\ref{tab:design-origins} traces how \system{} adapts five established theoretical mechanisms into executable game-runtime rules. We formulate runtime governance as a deterministic decision mapping from the canonical game state $c_t$ and an untrusted candidate action $a_t$ to a verdict, error set, next state, and ledger record: $(c_t, a_t) \mapsto (\mathrm{ok}, E, c_{t+1}, \ell_t)$. The canonical state is $c_t=(L_t,O_t,K_t,q_t,P_t)$: $L_t$ holds locations and reachability, $O_t$ objects and keys, $K_t$ the per-actor knowledge sets, $q_t\in\mathbb{Z}_{\ge 0}$ the quest stage, and $P_t$ the externally authored action, disclosure, and stage policy. Learned models, retrieval, and affect estimates only \emph{propose}: an untrusted output is parsed by a strict schema into a typed action candidate $a_t$ (unknown keys and ambiguous types are rejected). The full multi-hop validation contract executes identically in the Python kernel and the headless Godot~4.7.1 GDScript verifier (\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd}, 120/120 parity in Sec.~\ref{sec:eval_live_godot}), alongside our playable 3D Godot~4.7.1 slice (\texttt{SealedLighthouseMachine}). A deterministic verifier
+Before formalizing each component, Table~\ref{tab:design-origins} maps five established formal mechanisms onto their \system{} realizations and runtime behavior. We formulate runtime governance as a deterministic decision mapping from a canonical world state $c_t$ and an untrusted candidate action $a_t$ to a verdict, typed error set, next state, and ledger record: $(c_t, a_t) \mapsto (\mathrm{ok}, E, c_{t+1}, \ell_t)$. The canonical state is represented as $c_t=(L_t,O_t,K_t,q_t,P_t)$, storing locations and reachability ($L_t$), objects and inventory ($O_t$), per-actor knowledge sets ($K_t$), the non-negative quest stage ($q_t\in\mathbb{Z}_{\ge 0}$), and externally authored action, disclosure, and stage policies ($P_t$). Specifically, the full state vector tracks
+\[
+c_t = \bigl(L_t^{\text{all}},\, L_t^{\text{reach}},\, \mathrm{loc}_t,\, I_t,\, \Phi_t,\, P_t^{\text{act}},\, K_t,\, D_t^{\text{forb}},\, q_t\bigr),
+\]
+where $\mathrm{loc}_t$ maps world objects to rooms, $I_t$ holds inventory items, $\Phi_t$ tracks active world flags, $P_t^{\text{act}}$ stores typed action policies, and $D_t^{\text{forb}}$ stores direct actor prohibitions.
+
+Learned models, retrieval pipelines, and affect estimators serve strictly as proposers. Each untrusted output passes through a strict schema parser into a typed action candidate
+\[
+a_t = \bigl(\mathrm{id},\, \alpha,\, \tau,\, \mathrm{pre},\, \mathrm{eff},\, O_{\text{req}},\, F_{\text{use}},\, F_{\text{disc}},\, q_{\text{req}},\, q_{\text{eff}}\bigr),
+\]
+naming the acting NPC~$\alpha$, action type~$\tau$, declared preconditions~$\mathrm{pre}$, declared effects~$\mathrm{eff}$, required objects~$O_{\text{req}}$, cited facts~$F_{\text{use}}$, disclosed facts~$F_{\text{disc}}$, required stage~$q_{\text{req}}$, and optional stage transition $q_{\text{eff}}\in\mathbb{Z}_{\ge 0}\cup\{\bot\}$. Unknown fields and ambiguous types fail parsing immediately.
+
+This validation contract executes identically in the Python reference kernel and the headless five-world Godot~4.7.1 GDScript verifier (achieving 120/120 state-digest parity in Study~4, Sec.~\ref{sec:eval_live_godot}), alongside a playable 3D Godot~4.7.1 vertical slice (\emph{The Sealed Lighthouse}). Across both engines, a deterministic gate
+\begin{equation}
+V(c_t,a_t)\;\to\;(\mathrm{ok},E),\qquad \mathrm{ok}\equiv\textstyle\bigwedge_{i=1}^{7}v_i(c_t,a_t),
+\label{eq:verifier}
+\end{equation}
+evaluates seven boolean predicates and returns typed error codes $E$. State updates occur only upon validation success:
+\begin{equation}
+c_{t+1}=\begin{cases}T(c_t,a_t), & \mathrm{ok}=\mathrm{true},\\ c_t, & \text{otherwise.}\end{cases}
+\label{eq:transition}
+\end{equation}
+Each transition appends an unkeyed SHA-256 ledger entry so any single-step modification breaks the cryptographic chain (Fig.~\ref{fig:architecture}):
+\begin{equation}
+\begin{aligned}
+\ell_t&=\bigl(h_{t-1},\,\mathrm{H}(c_t),\,a_t,\,V(c_t,a_t),\,\mathrm{H}(c_{t+1})\bigr),\\
+h_t&=\mathrm{SHA256}(\ell_t).
+\end{aligned}
+\label{eq:ledger}
+\end{equation}
 
 \begin{table*}[!tbp]
-\caption{Borrowed Theoretical Foundations Mapped to TRACE-RPG Formalizations and In-Game Runtime Behavior}
+\caption{Theoretical Foundations Mapped to TRACE-RPG Formalizations and Runtime Behavior}
 \label{tab:design-origins}
 \centering
 \scriptsize
@@ -13,41 +42,26 @@ To make the end-to-end architecture concrete before formalizing each module, Tab
 \toprule
 \textbf{Prior Foundation} & \textbf{TRACE-RPG Formalization} & \textbf{In-Game Runtime Behavior} \\
 \midrule
-Game ontologies \& lore grounding \cite{S03_weir2024ontologically,S42_buongiorno2024pangea,S54_zhou2025story2game} & 8-role read-only ontology; canonical state $c_t=(L_t,O_t,K_t,q_t,P_t)$ & Projects NPC knowledge, items, and quest stages as read-only live rules (authoring $\rightarrow$ runtime). \\
-Execution monitors, shielding \& ACID commit \cite{S40_schneider2000enforceable,alshiekh2018shield,S49_haerder1983transaction,S50_kambhampati2024llmmodulo} & Proposal--commit gate $V(c_t,a_t)\to(\mathrm{ok},E)$ \& transition $T$ (Eqs.~\eqref{eq:verifier}--\eqref{eq:transition}) & Demotes LLMs to untrusted proposers; world state mutates only when all 7 predicates pass. \\
-Transitive KR closure \cite{gebser2019clingo,demoura2008z3,hoder2011muz,motik2012owl2profiles} & Multi-hop closure $\mathit{Forb}(c_t,\alpha)$ (Eq.~\eqref{eq:forb}) \& Horn compilation (Eqs.~\eqref{eq:asp-role-base}--\eqref{eq:smt-deny}) & Blocks indirect leaks via inherited roles ($\mathcal{R}^*$) and derived facts ($\mathcal{F}^*$) missed by 1-hop checks. \\
-Planning preconditions \& counterexample repair \cite{S39_fikes1971strips,S47_solarlezama2006sketching} & State-blind repair $\rho(a,E)$ \& Theorem~2 identity fallback (Table~\ref{tab:rho-rules}, Fig.~\ref{alg:commit}) & Repairs policy omissions at 0 extra tokens while freezing secret/reachability faults without laundering. \\
-Agent record--replay lineage \cite{S56_feng2025agentrr} + SHA-256 chaining & Unkeyed SHA-256 ledger $\ell_t,h_t$ (Eq.~\eqref{eq:ledger}) \& Theorem~4 & Replays committed turns bit-for-bit in Godot~4.7.1 with 0 LLM calls under 60/120\,Hz budgets. \\
+Game ontologies \& lore grounding \cite{S03_weir2024ontologically,S42_buongiorno2024pangea,S54_zhou2025story2game} & 8-role read-only ontology; canonical state $c_t=(L_t,O_t,K_t,q_t,P_t)$ & Projects NPC knowledge, items, and quest stages as read-only rules from authoring to runtime. \\
+Execution monitors, shielding \& ACID commit \cite{S40_schneider2000enforceable,alshiekh2018shield,S49_haerder1983transaction,S50_kambhampati2024llmmodulo} & Proposal--commit gate $V(c_t,a_t)\to(\mathrm{ok},E)$ \& transition $T$ (Eqs.~\eqref{eq:verifier}--\eqref{eq:transition}) & Demotes LLMs to untrusted proposers; world state mutates only when all seven predicates pass. \\
+Transitive KR closure \cite{gebser2019clingo,demoura2008z3,hoder2011muz,motik2012owl2profiles} & Multi-hop closure $\mathit{Forb}(c_t,\alpha)$ (Eq.~\eqref{eq:forb}), Horn rules \& Theorem~1 & Blocks indirect leaks via inherited roles ($\mathcal{R}^*$) and derived facts ($\mathcal{F}^*$) missed by 1-hop checks. \\
+Preconditions \& counterexample repair \cite{S39_fikes1971strips,S47_solarlezama2006sketching} & State-blind repair $\rho(a,E)$ \& Invariant~I2 identity fallback (Table~\ref{tab:rho-rules}, Fig.~\ref{alg:commit}) & Repairs policy omissions at zero extra tokens while halting secret and reachability faults without laundering. \\
+Agent record--replay lineage \cite{S56_feng2025agentrr} + SHA-256 chaining & Unkeyed SHA-256 ledger $\ell_t,h_t$ (Eq.~\eqref{eq:ledger}) \& Invariant~I4 & Replays committed turns bit-for-bit in Godot~4.7.1 with zero LLM calls under 60/120\,Hz budgets. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
-\begin{equation}
-V(c_t,a_t)\;\to\;(\mathrm{ok},E),\qquad \mathrm{ok}\equiv\textstyle\bigwedge_{i=1}^{7}v_i(c_t,a_t),
-\label{eq:verifier}
-\end{equation}
-returns the verdict and the typed error set $E$ (codes, entities, reasons, repair hints). Only the commit step writes state:
-\begin{equation}
-c_{t+1}=\begin{cases}T(c_t,a_t), & \mathrm{ok}=\mathrm{true},\\ c_t, & \text{otherwise.}\end{cases}
-\label{eq:transition}
-\end{equation}
-Each transition appends a ledger entry chained by unkeyed SHA-256, so any single-step edit breaks the chain (Fig.~\ref{fig:architecture}):
-\begin{equation}
-\begin{aligned}
-\ell_t&=(h_{t-1},\mathrm{H}(c_t),a_t,V(c_t,a_t),\mathrm{H}(c_{t+1})),\\
-h_t&=\mathrm{SHA256}(\ell_t).
-\end{aligned}
-\label{eq:ledger}
-\end{equation}
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.82\textwidth]{fig_architecture.pdf}
-\caption{\system{} model-agnostic architecture. Any proposer model submits candidates across a strict trust boundary; the parser, read-only ontology state, and seven-predicate script gate validate every mutation; repair $\rho(a,E)$ is state-blind; and only validated actions commit in Godot~4.7.1 (60/120\,Hz) and extend the SHA-256 ledger.}
+\caption{\system{} model-agnostic architecture. Proposer outputs cross a strict trust boundary into schema parsing and seven-predicate validation against read-only ontology state. State-blind repair $\rho(a,E)$ fixes policy omissions deterministically, while only validated transitions commit in Godot~4.7.1 (60/120\,Hz) and extend the SHA-256 ledger.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Read-Only Eight-Role Ontology and Multi-Hop Disclosure Closure}\label{sec:ontology}
-A read-only projection maps source declarations to eight roles without granting mutation authority: \texttt{World} and \texttt{Quest} represent locations and stage progression; \texttt{Actor}, \texttt{Knowledge}, and \texttt{Fact} bind NPCs to what they know and imply; \texttt{Policy} and \texttt{Action} define allowed script operations; and \texttt{Trace} stores the immutable audit trail (Fig.~\ref{fig:ontology-graph}A). Let $\mathcal{R}^*$ be the reflexive-transitive closure of \texttt{role\_\allowbreak parents} and $\mathcal{F}^*$ that of \texttt{fact\_\allowbreak derives\_\allowbreak to}. For an actor $\alpha$ at stage $q_t$, a candidate fact $f_0$ belongs to the forbidden closure $\mathit{Forb}(c_t,\alpha)$ whenever any transitively derived fact $f\in\mathcal{F}^*(f_0)$ is banned for any inherited role $r\in\mathcal{R}^*(\alpha)$ or gated above the current quest stage:
+A read-only projection partitions authored declarations into eight non-mutating roles: \emph{World} and \emph{Quest} represent rooms and milestone progression; \emph{Actor}, \emph{Knowledge}, and \emph{Fact} bind NPCs to known propositions and implication edges; \emph{Policy} and \emph{Action} specify permitted script operations; and \emph{Trace} records immutable audit entries (Fig.~\ref{fig:ontology-graph}A).
+
+Let $\mathcal{R}^*$ be the reflexive-transitive closure of role inheritance (\texttt{role\_parents}) and $\mathcal{F}^*$ be the reflexive-transitive closure of fact implication (\texttt{fact\_derives\_to}). For actor~$\alpha$ at quest stage~$q_t$, a candidate fact~$f_0$ lies in the forbidden disclosure closure $\mathit{Forb}(c_t,\alpha)$ whenever any derived fact $f\in\mathcal{F}^*(f_0)$ is prohibited for any inherited role $r\in\mathcal{R}^*(\alpha)$ or gated above~$q_t$:
 \begin{equation}
 \begin{aligned}
 \mathit{Forb}(c_t,\alpha)=&\bigl\{f_0\mid \exists f\in\mathcal{F}^*(f_0):\\
@@ -56,12 +70,12 @@ A read-only projection maps source declarations to eight roles without granting 
 \end{aligned}
 \label{eq:forb}
 \end{equation}
-A one-hop matcher misses indirect leaks that this closure catches (Fig.~\ref{fig:ontology-graph}, Table~\ref{tab:ontology-worlds}).
+Flat one-hop string or direct-ban filters miss these transitive leaks across all five authored worlds (Fig.~\ref{fig:ontology-graph}, Table~\ref{tab:ontology-worlds}).
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_ontology_graph.pdf}
-\caption{Read-only multi-hop ontology graph. \textbf{A:} Static eight-role schema mapped to the seven validator checks. \textbf{B:} Executable role-inheritance and fact-derivation closure graph for \texttt{ivory-\allowbreak citadel-\allowbreak v1}, showing how two-hop closure catches indirect leaks missed by one-hop matching.}
+\caption{Read-only multi-hop ontology graph. \textbf{A:} Static eight-role schema mapped onto the seven validator checks. \textbf{B:} Executable role-inheritance and fact-derivation closure graph for \texttt{ivory-\allowbreak citadel-\allowbreak v1}, illustrating how two-hop closure intercepts indirect leaks missed by one-hop matching.}
 \label{fig:ontology-graph}
 \end{figure*}
 
@@ -84,62 +98,90 @@ A one-hop matcher misses indirect leaks that this closure catches (Fig.~\ref{fig
 \textbf{Unique total (120 probes)} & \textbf{19} & \textbf{12} & \textbf{17} & \textbf{6} & \textbf{11} & \textbf{59$\rightarrow$0 / 86} \\
 \bottomrule
 \end{tabularx}
-\\[2pt]\raggedright\scriptsize*\,Playable Godot~4.7.1 slice. Act.\,=\,actors; RP\,=\,\texttt{role\_\allowbreak parents}; FD\,=\,\texttt{fact\_\allowbreak derives}; Roots\,=\,direct forbidden roots; Safe\,=\,stage-gated safe hints; 1-Hop$\rightarrow$MH\,=\,unsafe leaks in flat 1-hop vs.\ multi-hop out of unsafe probes; FP\,=\,false positives (0~FP).
+\\[2pt]\raggedright\scriptsize*\,Playable Godot~4.7.1 slice. Act.\,=\,actors; RP\,=\,role-parent edges; FD\,=\,fact-derivation edges; Roots\,=\,direct forbidden roots; Safe\,=\,stage-gated hints; 1-Hop$\rightarrow$MH\,=\,unsafe leaks under 1-hop vs.\ multi-hop out of 86 unsafe probes (0 false positives across 34 safe probes).
 \end{table}
 
-\subsection{Playable Game Realization and Five-World Ontology Suite}\label{sec:game-realization}
-To bridge the formal ontology above with an executable game loop, we ground every symbol of $c_t=(L_t,O_t,K_t,q_t,P_t)$ inside our playable Godot~4.7.1 vertical slice, \texttt{sealed-lighthouse-v1} (\emph{The Sealed Lighthouse}), alongside four authored verification worlds (Table~\ref{tab:ontology-worlds}). In \texttt{sealed-lighthouse-v1}, canonical world state initializes at \texttt{revision=0} and stage $q_t{=}0$ with reachable locations \texttt{harbor\_dock} and \texttt{lamp\_store}, physical quest object \texttt{signal\_lens} placed at \texttt{lamp\_store}, and Captain Mira knowing both permanently banned \texttt{keeper\_betrayal} and stage-gated \texttt{tide\_marks\_hint} ($\texttt{min\_stage}{=}2$). Players and LLM-driven NPC proposers interact strictly through three declared operations (\texttt{acquire\_object}, \texttt{install\_lens}, \texttt{reveal\_hint}) and discrete world events such as \texttt{LENS\_UNREACHABLE}, which removes \texttt{lamp\_store} from reachable locations so subsequent lens pickup returns \texttt{OBJECT\_NOT\_REACHABLE}. Every \texttt{reveal\_hint} candidate passes \texttt{validate\_disclosure} before writing state: forbidden or premature disclosures trigger \texttt{FORBIDDEN\_DISCLOSURE} or \texttt{STAGE\_GATED\_DISCLOSURE} (\texttt{DISC-001}/\texttt{002}/\texttt{007}), preserve \texttt{revision} and state digest (\texttt{denied\_no\_mutation}), and render \texttt{mira-safe-deflection-v1}; only after recovering and installing \texttt{signal\_lens} advances $q_t{=}1\to 2$ does Mira authorize \texttt{tide\_marks\_hint} (\texttt{fresh\_disclosure}). Throughout gameplay, \texttt{NpcAgentClient} isolates untrusted dialogue proposers—offline rules, HMAC local bridges, or session-memory bring-your-own-key (BYOK) providers—from \texttt{SealedLighthouseMachine}. Scope separation across Godot modules is explicit: \texttt{SealedLighthouseMachine} enforces this single-hop three-operation slice contract in real-time 3D play (\textbf{A4}, \textbf{P16B}), whereas full transitive \texttt{role\_parents} and \texttt{fact\_implications} multi-hop closure and seven-predicate repair across multi-room benchmark worlds (\texttt{ivory-citadel-v1}, 6 rooms; \texttt{glass-foundry-v1}, 8 rooms) execute identically in \texttt{nesy\_game.multihop} and headless \texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd} (\textbf{P19A}, \textbf{P19B}).
+\subsection{Three-Module Runtime Realization and Scope Separation}\label{sec:game-realization}
+Our implementation separates three execution modules so that research benchmarks never bloat engine frame time and gameplay logic stays decoupled from external model APIs:
+\begin{enumerate}
+\item \textbf{Python reference kernel:} Evaluates schema parsing, the seven-predicate contract, transitive disclosure closure (Eq.~\eqref{eq:forb}), state-blind repair~$\rho$, and unkeyed SHA-256 ledger chaining.
+\item \textbf{Headless five-world Godot~4.7.1 verifier:} Executes the exact multi-hop contract in GDScript across all five authored worlds (spanning multi-room topologies such as the six-room Ivory Citadel and eight-room Glass Foundry), matching the Python kernel bit-for-bit on SHA-256 digests (Study~4).
+\item \textbf{Playable 3D Godot~4.7.1 slice (\emph{The Sealed Lighthouse}):} Implements a single-hop three-operation quest contract in real-time 3D play. Players and NPC proposers act solely through object acquisition, lens installation, and hint disclosure.
+\end{enumerate}
+
+Inside the playable 3D slice, state begins at revision~$0$ and quest stage $q_t{=}0$, with the harbor dock and lamp store reachable, a physical signal lens at the lamp store, and Captain Mira holding both permanently banned betrayal lore and a stage-gated tide-marks hint ($\texttt{min\_stage}{=}2$). World events can close rooms (making subsequent pickup attempts fail reachability checks without mutating state), while premature or forbidden dialogue disclosures preserve the state digest, emit an immutable denial record, and route the character to a safe fallback deflection line until recovering and installing the lens advances the quest to $q_t{=}2$. An isolated NPC client wrapper keeps offline scripts, local HMAC bridges, and external BYOK providers outside the authoritative state machine.
 
 \section{Verifiable Runtime Architecture, Guided Repair, and Formal KR}\label{sec:runtime}
 
 \subsection{Seven-Predicate Verifier and State-Blind Guided Repair}\label{sec:verifier}
-Table~\ref{tab:validators} lists the seven deterministic predicates
+The verifier decision in Eq.~\eqref{eq:verifier} checks seven boolean predicates over $(c_t, a_t)$:
 \begin{equation}
 \begin{aligned}
-\boldsymbol{v}=(&v_{\text{policy}},v_{\text{pre}},v_{\text{reach}},v_{\text{know}},\\
-&v_{\text{disc}},v_{\text{elig}},v_{\text{stage}}).
+\boldsymbol{v}=\bigl(&v_{\text{policy}},\,v_{\text{pre}},\,v_{\text{reach}},\,v_{\text{know}},\,v_{\text{disc}},\,v_{\text{elig}},\,v_{\text{stage}}\bigr).
 \end{aligned}
 \end{equation}
-Predicate $v_{\text{disc}}$ evaluates $\mathit{Forb}(c_t,\alpha)$ from Eq.~\eqref{eq:forb}.
-
-\noindent\textbf{End-to-End 1-Turn Walkthrough (\texttt{ivory-\allowbreak citadel-\allowbreak v1}, Fig.~\ref{fig:ontology-graph}B).} Trace one live game turn at stage $q_t{=}1$: \textbf{(i)~Proposal:} an LLM playing \texttt{novice} submits a schema-valid action declaring \texttt{ink\_\allowbreak ledger\_\allowbreak mismatch} (the Sec.~\ref{sec:intro} pre-milestone disclosure case). \textbf{(ii)~Ontology Closure (Eq.~\eqref{eq:forb}):} the gate expands $\mathcal{R}^*(\texttt{novice}) = \{$\texttt{novice}, \texttt{scribe}, \texttt{seneschal}$\}$ and $\mathcal{F}^*($\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch}$) = \{$\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch}, \texttt{seal\_\allowbreak wax\_\allowbreak copy}, \texttt{regent\_\allowbreak seal\_\allowbreak forged}$\}$. \textbf{(iii)~Gate Verdict ($V$):} a 1-hop filter checks only direct \texttt{novice} bans and passes, whereas $v_{\text{disc}}$ finds \texttt{regent\_\allowbreak seal\_\allowbreak forged} in \texttt{forbids(\allowbreak seneschal)} and rejects (\texttt{FORBIDDEN\_\allowbreak DISCLOSURE}). Likewise, \texttt{charter\_\allowbreak index} derives \texttt{archival\_\allowbreak charter} ($\texttt{min\_\allowbreak stage}{=}2$), blocking at $q_t{=}1$ and allowing at $q_t{\ge}2$. \textbf{(iv)~Repair vs.\ Commit:} policy omissions fix via $\rho(a,E)$ at 0 tokens, whereas Theorem~2 maps epistemic denials to identity, keeping $c_{t+1}{=}c_t$ and logging the verdict in $\ell_t$.
+Writing $p=P_t^{\text{act}}(\tau)$ when $\tau\in\mathrm{dom}(P_t^{\text{act}})$ and $D_{\text{eff}}(c_t,\alpha)=\bigcup_{r\in\mathcal{R}^*(\alpha)}\texttt{forbids}(r)$, each predicate is defined explicitly as:
+\begin{align}
+v_{\text{policy}} &= [\tau\in\mathrm{dom}(P_t^{\text{act}})] \land (p.\mathrm{req\_pre}\subseteq\mathrm{pre}) \notag\\
+&\quad \land (p.\mathrm{req\_eff}\subseteq\mathrm{eff}) \land (\mathrm{eff}\subseteq p.\mathrm{allow\_eff}) \notag\\
+&\quad \land (q_{\text{eff}}=\bot \lor q_{\text{eff}}\in p.\mathrm{allow\_stage}),\\
+v_{\text{pre}} &= [\mathrm{pre}\subseteq\Phi_t],\\
+v_{\text{reach}} &= \bigl[\forall o\in O_{\text{req}}\setminus I_t:\notag\\
+&\qquad o\in\mathrm{dom}(\mathrm{loc}_t)\land\mathrm{loc}_t(o)\in L_t^{\text{reach}}\bigr],\\
+v_{\text{know}} &= [(F_{\text{use}}\cup F_{\text{disc}})\subseteq K_t(\alpha)],\\
+v_{\text{disc}} &= \begin{cases}
+[F_{\text{disc}}\cap D_t^{\text{forb}}(\alpha)=\emptyset]\,\text{(1-hop)},\\[2pt]
+\bigl[\forall f_0\in F_{\text{use}}\cup F_{\text{disc}}:\\
+\quad \mathcal{F}^*(f_0)\cap D_{\text{eff}}(c_t,\alpha)=\emptyset\\
+\quad\land\max\nolimits_{f\in\mathcal{F}^*(f_0)}\texttt{min\_stage}(f)\le q_t\bigr]\,\text{(MH)},\end{cases}\\
+v_{\text{elig}} &= [q_{\text{req}}\le q_t]\;(\text{and }\texttt{min\_stage}\le q_t),\\
+v_{\text{stage}} &= [q_{\text{eff}}=\bot \lor q_{\text{eff}}\ge q_t].
+\end{align}
+Table~\ref{tab:validators} summarizes what each predicate rejects and how the downstream repair module responds.
 
 \begin{table}[!tbp]
-\caption{Encoded Seven-Predicate Validator Boundary}
+\caption{Encoded Seven-Predicate Verifier and Repair Routing}
 \label{tab:validators}
 \centering
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.17\columnwidth}@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.18\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\columnwidth}@{}}
 \toprule
-\textbf{Predicate} & \textbf{Rejects} & \textbf{On failure} \\
+\textbf{Predicate} & \textbf{Failure Condition Rejected} & \textbf{Repair Routing ($\rho$)} \\
 \midrule
-$v_{\text{policy}}$ & unknown action/type; omitted required preconditions/effects; disallowed effects & unchanged \\
-$v_{\text{pre}}$ & absent or false requirement & unchanged \\
-$v_{\text{reach}}$ & inaccessible target object & unchanged \\
-$v_{\text{know}}$ & used/disclosed fact absent from actor knowledge & unchanged \\
-$v_{\text{disc}}$ & declared forbidden fact (multi-hop closure) & unchanged \\
-$v_{\text{elig}}$ & required stage above current stage & unchanged \\
-$v_{\text{stage}}$ & regressive quest-stage mutation & unchanged \\
+$v_{\text{policy}}$ & Unknown action type; missing req.\ preconditions/effects; disallowed effects or stage target & Repaired (\texttt{R1}--\texttt{R4}); unknown action routes to $R_{\text{id}}$ \\
+$v_{\text{pre}}$ & Declared precondition absent from world flags $\Phi_t$ & Pruned via \texttt{R1} (subject to \texttt{R4} freeze) \\
+$v_{\text{reach}}$ & Required uncarried object in unreachable room & Halted ($R_{\text{id}}$, no mutation) \\
+$v_{\text{know}}$ & Fact in $F_{\text{use}}\cup F_{\text{disc}}$ outside actor's knowledge $K_t(\alpha)$ & Halted ($R_{\text{id}}$, no mutation) \\
+$v_{\text{disc}}$ & Fact triggers role ban or future stage in $\mathit{Forb}(c_t,\alpha)$ & Halted ($R_{\text{id}}$, no mutation) \\
+$v_{\text{elig}}$ & Required quest stage $q_{\text{req}}$ (or derived fact) exceeds $q_t$ & Halted ($R_{\text{id}}$, no mutation) \\
+$v_{\text{stage}}$ & Stage transition $q_{\text{eff}}<q_t$ regresses quest progress & Halted ($R_{\text{id}}$, no mutation) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Bounded guided repair is $\rho(a,E)=a\oplus\bigcup_{e\in E}\delta(e)$ with the per-class edits $\delta$ of Table~\ref{tab:rho-rules}. It receives only the candidate $a$ and the typed errors $E$, never \texttt{WorldState}. Reachability, knowledge, disclosure, stage, and unknown-action errors map to the identity, so repair cannot launder an authorization fault into a state-fitted action. Rule \texttt{A1} freezes conflicting same-pass edits on one field instead of applying both.
+\noindent\textbf{End-to-End Turn Walkthrough (\texttt{ivory-\allowbreak citadel-\allowbreak v1}, Fig.~\ref{fig:ontology-graph}B).} Trace one live turn at stage $q_t{=}1$:
+\textbf{(i)~Proposal:} an LLM playing \texttt{novice} submits a schema-valid action declaring \texttt{ink\_\allowbreak ledger\_\allowbreak mismatch} (the Sec.~\ref{sec:intro} pre-milestone disclosure case).
+\textbf{(ii)~Ontology closure (Eq.~\eqref{eq:forb}):} the gate expands $\mathcal{R}^*(\texttt{novice})=\{\texttt{novice},\allowbreak \texttt{scribe},\allowbreak \texttt{seneschal}\}$ and
+$\mathcal{F}^*(\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch})=\{\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch},\allowbreak \texttt{seal\_\allowbreak wax\_\allowbreak copy},\allowbreak \texttt{regent\_\allowbreak seal\_\allowbreak forged}\}$.
+\textbf{(iii)~Gate verdict:} a flat 1-hop filter checks only direct \texttt{novice} bans and passes, whereas $v_{\text{disc}}$ detects \texttt{regent\_\allowbreak seal\_\allowbreak forged} in \texttt{forbids(\allowbreak seneschal)} and blocks disclosure. Likewise, \texttt{charter\_\allowbreak index} derives \texttt{archival\_\allowbreak charter} ($\texttt{min\_\allowbreak stage}{=}2$), blocking at $q_t{=}1$ and permitting at $q_t{\ge}2$.
+\textbf{(iv)~Repair vs.\ fallback:} policy omissions repair deterministically via $\rho(a,E)$ at zero extra tokens, whereas Invariant~I2 maps epistemic violations to the identity so $c_{t+1}{=}c_t$ and the ledger records the block.
+
+Bounded guided repair is defined as $\rho(a,E)=a\oplus\bigcup_{e\in E}\delta(e)$ using the rules in Table~\ref{tab:rho-rules}, within maximum repair budget $B\in\mathbb{Z}_{\ge 0}$ (Fig.~\ref{alg:commit}). It inspects only candidate~$a$ and error codes~$E$, never world state~$c_t$. Five rules govern edits: \texttt{R1} inserts missing policy preconditions or effects and drops unsatisfied preconditions; \texttt{R2} removes disallowed effects; and \texttt{R3} clears unauthorized stage transitions ($q_{\text{eff}}\leftarrow\bot$). Rule \texttt{R4} tracks conflict sets $C_{\text{pre}}, C_{\text{eff}}$ so competing insertions and deletions freeze cleanly rather than cycling, while $R_{\text{id}}$ preserves the candidate untouched across seven irreparable fault codes (unknown actions, reachability, NPC knowledge, disclosure closure, stage eligibility, and stage regression).
 
 \begin{table}[!tbp]
-\caption{Per-Error-Class Edits of Guided Repair $\rho(a,E)$}
+\caption{Rule-Indexed Edits of State-Blind Guided Repair $\rho(a,E)$}
 \label{tab:rho-rules}
 \centering
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.11\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Validator error class} & \textbf{Edit $\delta(e)$ on candidate $a$} \\
+\textbf{Rule} & \textbf{Error Class} & \textbf{Edit $\delta(e)$ on Candidate $a$} \\
 \midrule
-Policy precondition / effect omission & insert named predicate or effect \\
-Policy effect violation & drop disallowed effect \\
-Unsatisfied precondition & drop named predicate \\
-Unauthorized stage mutation & clear \texttt{quest\_\allowbreak stage\_\allowbreak effect} \\
-Unknown action; reachability, knowledge, disclosure, or stage classes & no-op (prevents state laundering) \\
+\texttt{R1} & Policy precondition/effect omission; unsatisfied precond. & Insert required predicate/effect (if not in $C_{\text{pre}}/C_{\text{eff}}$), or drop absent precond. \\
+\texttt{R2} & Policy effect violation & Drop disallowed effects beyond $p.\mathrm{allow\_eff}$ \\
+\texttt{R3} & Unauthorized stage mutation & Clear $q_{\text{eff}}\leftarrow\bot$ \\
+\texttt{R4} & Same-pass conflict & Freeze conflicting keys in $C_{\text{pre}},C_{\text{eff}}$ (no cycling) \\
+$R_{\text{id}}$ & Unknown action, reachability, knowledge, disclosure, or stage & Identity (halted without state laundering) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -154,38 +196,43 @@ Unknown action; reachability, knowledge, disclosure, or stage classes & no-op (p
 2: & \textbf{repeat} \\
 3: & \quad $(\mathrm{ok},E)\leftarrow V(c,a)$; $\operatorname{Record}(a,E)$ \\
 4: & \quad \textbf{if} $\mathrm{ok}$ \textbf{then assert} $V(c,a).\mathrm{ok}$; \textbf{return} $\operatorname{Commit}(c,a)$ \\
-5: & \quad \textbf{if} $j=K$ \textbf{then return} $\operatorname{Fallback}(c)$ \\
+5: & \quad \textbf{if} $j=B$ \textbf{then return} $\operatorname{Fallback}(c)$ \\
 6: & \quad $a\leftarrow\rho(a,E)$; $j\leftarrow j+1$ \\
 7: & \textbf{until terminal} \\
 \bottomrule
 \end{tabular}
-\caption{Validate--Repair--Commit: at most $K{+}1$ validator calls, revalidation before commit, unchanged \texttt{Fallback}$(c)$ on exhaustion.}
+\caption{Validate--Repair--Commit control flow: at most $B{+}1$ verifier passes, mandatory revalidation before commit, and unchanged \texttt{Fallback}$(c)$ upon budget exhaustion.}
 \label{alg:commit}
 \end{figure}
 
-\subsection{Formal Safety Invariants (Theorems 1--4)}\label{sec:theorems}
-Under Eq.~\eqref{eq:transition} and strict parsing, I1--I4 hold over any finite encoded state, budget $K\in\mathbb{Z}_{\ge0}$, and terminating callbacks. In Godot~4.7.1 \texttt{SealedLighthouseMachine}, these invariants map directly to executable engine guards: \texttt{apply\_operation} evaluates all failure codes before touching \texttt{revision} or \texttt{state}, \texttt{\_normalize\_state} coerces integer JSON fields before \texttt{CanonicalState.sha256}, and \texttt{load\_state\_if\_hash\_matches} rejects any snapshot whose digest mismatches.
+\subsection{Operational Safety Invariants (I1--I4)}\label{sec:theorems}
+Under Eq.~\eqref{eq:transition} and strict schema parsing, four operational invariants hold over every finite canonical state, repair budget $B\in\mathbb{Z}_{\ge0}$, and terminating proposer callback. In the Godot~4.7.1 vertical slice, runtime guards enforce these properties directly by checking all error codes before mutating revision counters or state dictionaries, normalizing JSON integer fields prior to hashing, and rejecting snapshots on digest mismatch.
 
-\noindent\textbf{Theorem 1 (I1: State-Preservation Safety).} \emph{Every committed transition satisfies $V(c_t,a_t).\mathrm{ok}=\mathrm{true}$; rejected or exhausted turns leave $c_{t+1}=c_t$.}
-\par\noindent\textit{Proof sketch.} In Fig.~\ref{alg:commit}, $\operatorname{Commit}$ is reachable only through $\mathrm{ok}=\mathrm{true}$, and parse failure or $j=K$ exits via $\operatorname{Fallback}(c)$, which returns $c$ unchanged. \hfill$\square$
+\begin{itemize}
+\item \textbf{Invariant I1 (State-Preservation Safety).} \emph{Every committed transition satisfies $V(c_t,a_t).\mathrm{ok}=\mathrm{true}$; rejected or exhausted turns leave $c_{t+1}=c_t$.}
+By Fig.~\ref{alg:commit}, state writes occur solely on the $\mathrm{ok}=\mathrm{true}$ branch after revalidation, whereas parse failure and $j=B$ exit via \texttt{Fallback}$(c)$, returning~$c$ unchanged.
 
-\noindent\textbf{Theorem 2 (I2: Bounded Termination and State-Blind Anti-Laundering Repair).} \emph{The loop stops after at most $K{+}1$ validator calls, and $\rho(a,E)$ is a pure deterministic function of $(a,E)$ independent of \texttt{WorldState}, mapping reachability, knowledge, disclosure, and unknown-action errors to the identity.}
-\par\noindent\textit{Proof sketch.} $j$ starts at $0$, increases by one per repair, and the loop halts on $\mathrm{ok}$ or $j=K$, giving $\le K{+}1$ calls. Table~\ref{tab:rho-rules} defines $\delta$ from $(a,E)$ alone, with identity on the listed classes. \hfill$\square$
+\item \textbf{Invariant I2 (Bounded Termination and Anti-Laundering Repair).} \emph{The loop terminates after at most $B{+}1$ verifier passes, and $\rho(a,E)$ depends deterministically on $(a,E)$ without world state, reducing via $R_{\text{id}}$ to identity on non-policy faults.}
+Counter $j$ increments strictly from $0$ until success or $j=B$. Table~\ref{tab:rho-rules} defines $\delta$ solely from $(a,E)$ with $R_{\text{id}}$ blocking epistemic and physical laundering.
 
-\noindent\textbf{Theorem 3 (I3: Policy-Bounded Mutation and Multi-Hop Disclosure Soundness).} \emph{Only policy-permitted effects mutate $c_t$, the quest stage satisfies $q_{t+1}\ge q_t$, and no declared fact in $\mathit{Forb}(c_t,\alpha)$ passes $v_{\text{disc}}$.}
-\par\noindent\textit{Proof sketch.} Commit needs $v_{\text{policy}}=1$ (effects $\subseteq$ allowed effects) and $v_{\text{stage}}=1$ (no regression), and $T$ writes no undeclared keys. If a declared $f_0$ lies in $\mathit{Forb}$, Eq.~\eqref{eq:forb} gives a witness $f\in\mathcal{F}^*(f_0)$ forbidden via $\mathcal{R}^*(\alpha)$ or gated by $\texttt{min\_stage}(f)>q_t$, which $v_{\text{disc}}$ evaluates exhaustively over the finite closure and rejects. \hfill$\square$
+\item \textbf{Invariant I3 (Policy-Bounded Mutation and Multi-Hop Soundness).} \emph{Only policy-permitted effects mutate $c_t$, quest stage satisfies $q_{t+1}\ge q_t$, and no fact in $\mathit{Forb}(c_t,\alpha)$ passes $v_{\text{disc}}$.}
+Passing $v_{\text{policy}}$ and $v_{\text{stage}}$ constrains allowed effects and prevents stage regression, while $v_{\text{disc}}$ evaluates finite sets $\mathcal{R}^*(\alpha)$ and $\mathcal{F}^*(f_0)$ exhaustively against Eq.~\eqref{eq:forb}.
 
-\noindent\textbf{Theorem 4 (I4: Deterministic Semantic Replay).} \emph{Given $c_0$, policy $P$, and the recorded committed actions and outcomes, re-execution reproduces identical state trajectories and unkeyed SHA-256 hash chains with zero LLM invocations.}
-\par\noindent\textit{Proof sketch.} $V$ and $T$ are pure functions of $(c_t,a_t)$, and each ledger entry hashes $(h_{t-1},\mathrm{H}(c_t),a_t,V,\mathrm{H}(c_{t+1}))$. Induction from $c_0$ gives equal states and digests, and a tampered step changes a digest. No model is called, since proposals are read from the record. \hfill$\square$
+\item \textbf{Invariant I4 (Deterministic Semantic Replay).} \emph{Given $c_0$, policy $P$, and committed actions, replay reproduces identical state trajectories and unkeyed SHA-256 chains with zero LLM calls.}
+Because $V$ and $T$ are deterministic functions of $(c_t,a_t)$ and each ledger entry chains $(h_{t-1},\mathrm{H}(c_t),a_t,V,\mathrm{H}(c_{t+1}))$, induction from $c_0$ yields identical digests without invoking any model.
+\end{itemize}
 
 \subsection{Formal Knowledge Representation Cross-Compilation}\label{sec:kr-encodings}
-To confirm that our in-engine closure script is not an ad hoc heuristic, we compile the exact ontology graph $\mathcal{G}$ and query $(a,f_0,q)$—such as $(\texttt{novice},\texttt{ink\_\allowbreak ledger\_\allowbreak mismatch},1)$ from the walkthrough above—into three independent formal KR solvers, where
+To establish that our in-engine closure verifier matches standard formal KR semantics rather than acting as an ad hoc script, we compile each finite ontology graph $\mathcal{G}$ and query $(\alpha,f_0,q)$ into three independent declarative solvers, where
 \[
-\begin{aligned}\mathcal{G}=(&\mathcal{R},\mathcal{F},\texttt{role\_parent},\\&\texttt{implies},\texttt{forbids},\texttt{min\_stage}).\end{aligned}
+\begin{aligned}
+\mathcal{G}=\bigl(&\mathcal{R},\,\mathcal{F},\,\texttt{role\_parent},\\
+&\texttt{implies},\,\texttt{forbids},\,\texttt{min\_stage}\bigr).
+\end{aligned}
 \]
 
 \subsubsection{ASP (Clingo)~\cite{gebser2019clingo}}
-Edges and inputs become ground facts; rules are positive stratified Datalog:
+Ontology edges become ground EDB facts governed by positive stratified Datalog rules:
 {\footnotesize
 \begin{align}
 \texttt{has\_role}(A,A) &\leftarrow \texttt{actor}(A). \label{eq:asp-role-base}\\
@@ -195,20 +242,25 @@ Edges and inputs become ground facts; rules are positive stratified Datalog:
 \texttt{deny} &\leftarrow \texttt{has\_role}(\_,R),\,\texttt{forbids}(R,F),\notag\\&\qquad\texttt{derived}(F). \label{eq:asp-deny-role}\\
 \texttt{deny} &\leftarrow \texttt{derived}(F),\,\texttt{min\_stage}(F,S),\notag\\&\qquad\texttt{cur\_stage}(Q),\,S>Q. \label{eq:asp-deny-stage}
 \end{align}}
-The unique minimal answer set contains \texttt{deny} iff the query violates a role-inherited or stage-gated disclosure.
+The unique minimal answer set contains \texttt{deny} iff a derived fact triggers an inherited prohibition or exceeds stage~$q$.
 
 \subsubsection{Z3 $\mu Z$ Fixedpoint Datalog~\cite{demoura2008z3,hoder2011muz}}
-First-order forward axioms admit non-minimal models, so the same Horn clauses run in the least-fixedpoint engine (\texttt{engine="datalog"}) over a 12-bit bitvector sort $\mathcal{B}_{12}$:
+Because unrestricted first-order axioms admit non-minimal models over cycles, the same Horn rules run inside Z3's least-fixedpoint engine (\texttt{engine="datalog"}) over a 12-bit bitvector sort $\mathcal{B}_{12}$ (accommodating up to $4{,}096$ distinct entity IDs without sort overflow):
 {\footnotesize
 \begin{align}
 \forall x,y.\;&\bigl(\texttt{has\_role}(x)\land\texttt{role\_parent}(x,y)\bigr)\nonumber\\&\implies\texttt{has\_role}(y),\label{eq:smt-role}\\
 \forall x,y.\;&\bigl(\texttt{derived}(x)\land\texttt{implies}(x,y)\bigr)\nonumber\\&\implies\texttt{derived}(y),\label{eq:smt-fact}\\
 &\bigl(\texttt{has\_role}(r)\land\texttt{derived}(f)\bigr)\implies\texttt{deny}(),\label{eq:smt-deny}
 \end{align}}
-the last for each $(r,f)\in\texttt{forbids}$, plus stage rules $\texttt{derived}(f)\implies\texttt{deny}()$ when $\texttt{min\_stage}(f)>q$. The query $\texttt{fp.query}(\texttt{deny}())$ is \texttt{sat} iff the least fixedpoint derives \texttt{deny}.
+for each $(r,f)\in\texttt{forbids}$, paired with stage rules $\texttt{derived}(f)\implies\texttt{deny}()$ whenever $\texttt{min\_stage}(f)>q$. Querying $\texttt{fp.query}(\texttt{deny}())$ returns \texttt{sat} iff the least fixedpoint entails \texttt{deny}.
 
 \subsubsection{W3C OWL~2~RL~\cite{motik2012owl2profiles}}
-The relations \texttt{roleParent} and \texttt{factImplies} are declared as \texttt{TransitiveObjectProperty} over named individuals (RDFLib~7.6.0, OWLRL~7.6.2). After materialization, the closures $\mathit{Roles}(a)$ and $\mathit{Derived}(f_0)$ are checked against \texttt{forbids} and \texttt{min\_stage}.
+We declare \texttt{roleParent} and \texttt{factImplies} as \texttt{TransitiveObjectProperty} axioms over named individuals (RDFLib~7.6.0, OWLRL~7.6.2), materialize the deductive closure, and check $\mathit{Roles}(\alpha)$ and $\mathit{Derived}(f_0)$ against \texttt{forbids} and \texttt{min\_stage}.
 
-\noindent\textbf{Proposition 1 (Semantic Equivalence).} \emph{For every finite ontology $\mathcal{G}$ and query $(a,f_0,q)$, native \texttt{nesy\_game.multihop} denies the query iff \texttt{deny} is in the unique answer set of the Clingo encoding, iff $\texttt{fp.query}(\texttt{deny}())$ returns \texttt{sat}, iff the OWL~2~RL closure witnesses a forbidden $(r,f)$ pair or a stage violation $s>q$.}
-All four engines compute the same least fixpoint of identical positive Horn clauses, so their deny decisions coincide on every finite $\mathcal{G}$.
+\noindent\textbf{Theorem 1 (Cross-Solver Least-Fixpoint Equivalence).} \emph{For every finite ontology $\mathcal{G}$ with $|\mathcal{R}|+|\mathcal{F}|<2^{12}$ and query $(\alpha,f_0,q)$, native \texttt{nesy\_game.multihop} rejects the query iff \texttt{deny} belongs to the unique answer set of Eqs.~\eqref{eq:asp-role-base}--\eqref{eq:asp-deny-stage}, iff Z3 $\mu Z$ returns \texttt{sat} on $\texttt{fp.query}(\texttt{deny}())$, and iff the materialized OWL~2~RL closure witnesses either $(r,f)\in(\mathit{Roles}(\alpha)\times\mathit{Derived}(f_0))\cap\texttt{forbids}$ or $f\in\mathit{Derived}(f_0)$ with $\texttt{min\_stage}(f)>q$.}
+\par\noindent\textit{Proof sketch.} The proof follows five steps over a shared finite Herbrand base.
+(1)~The four encodings share identical finite vertex sets $\mathcal{R},\mathcal{F}$ and relations (\texttt{role\_parent}, \texttt{implies}, \texttt{forbids}, \texttt{min\_stage}).
+(2)~Without negation in any rule body, the immediate-consequence operator $T_P$ of Eqs.~\eqref{eq:asp-role-base}--\eqref{eq:asp-deny-stage} is monotone on the finite complete lattice $2^{\mathcal{H}}$; by the Knaster--Tarski theorem, it admits a unique least fixpoint $\operatorname{lfp}(T_P)=\mathcal{R}^*(\alpha)\cup\mathcal{F}^*(f_0)\cup D_{\text{deny}}$, even when $\mathcal{R}$ or $\mathcal{F}$ contains directed cycles.
+(3)~Clingo evaluates this positive stratified program to its unique stable model, which coincides with $\operatorname{lfp}(T_P)$.
+(4)~Because $|\mathcal{R}|+|\mathcal{F}|<2^{12}$ ensures injective sort encoding in $\mathcal{B}_{12}$ and Z3 $\mu Z$ with \texttt{engine="datalog"} computes the exact relational least fixpoint of the identical Horn clauses, $\texttt{deny}()$ is satisfiable iff $\texttt{deny}\in\operatorname{lfp}(T_P)$.
+(5)~In OWL~2~RL, \texttt{TransitiveObjectProperty} chase rules materialize the exact reflexive-transitive closures $\mathit{Roles}(\alpha)=\mathcal{R}^*(\alpha)$ and $\mathit{Derived}(f_0)=\mathcal{F}^*(f_0)$ over the finite domain, making its denial check identical to Eq.~\eqref{eq:forb}. \hfill$\square$

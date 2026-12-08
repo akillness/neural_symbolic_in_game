@@ -1,65 +1,70 @@
 \section{서론}\label{sec:intro}
-\PARstart{플}{레이어가} 퀘스트의 한 단계를 마치기 전과 후에 같은 비플레이어 캐릭터(NPC)에게 같은 비밀을 묻는다고 하자. NPC는 두 턴 모두 답을 알고 동일한 공개 행동을 제안하지만, 게임 규칙은 단계 달성 전에는 공개를 금지하고 달성 후에만 허용한다(그림~\ref{fig:teaser-boundary}). 이 설계 예시는 핵심적인 런타임 구분을 보여 준다. 사실을 알고 형식에 맞는 행동 제안을 생성하는 일은 공식 게임 상태(canonical state)를 변경할 권한과 다르다.
+\PARstart{플}{레이어가} 퀘스트의 주요 이정표 직전과 직후에 같은 비플레이어 캐릭터(NPC)에게 동일한 비밀을 묻는 상황을 생각해 보자. 두 턴 모두 NPC는 해당 사실을 알고 있고 동일한 공개 행동을 제안하지만, 게임 규칙은 이정표 전에는 누설을 금지하고 이정표 후에만 공개를 허용한다(그림~\ref{fig:teaser-boundary}). 이 설계 예시는 핵심적인 시스템 구분을 드러낸다. NPC가 어떤 사실을 알고 있으며 문법적으로 올바른 행동 제안을 작성했다는 사실이 곧 공식 게임 상태(canonical state)를 변경(커밋)할 권한을 뜻하지는 않는다.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\columnwidth]{fig_teaser_boundary.pdf}
-\caption{동기 부여용 제안--반영 경계(설계 예시). 동일한 스키마 적합 제안 \texttt{DISCLOSE(vault\_code)}가 퀘스트 단계 달성 전($q_t{=}1$)과 후($q_t{=}2$)에 정반대의 반영 판정을 받는다. 스키마 검사만으로는 비안전 변경이 반영되고 단순 1단계(1-hop) 필터는 2단계 역할 상속 및 사실 파생 연쇄를 놓치는 반면, \system{}은 다중 단계 연쇄 추론 차단을 강제하여 공식 게임 상태를 보존한다.}
+\caption{퀘스트 이정표 전($q_t{=}1$)과 후($q_t{=}2$)의 제안--상태 반영 경계 예시. 동일한 스키마 적합 제안 \texttt{DISCLOSE(vault\_code)}가 다중 단계 역할 및 사실 폐포 아래에서 정반대의 상태 반영 판정을 받는다. 스키마 검사만으로는 비안전 전이가 반영되고 단순 1단계 필터는 2단계 간접 누출을 놓친다.}
 \label{fig:teaser-boundary}
 \end{figure}
 
-거대 언어 모델(LLM)은 이제 롤플레잉 게임(RPG)에서 NPC의 대화, 퀘스트 텍스트, 행동 제안을 생성한다. 상호작용형 RPG는 본질적으로 다학제적이다. 신경 자연어 생성, 소프트웨어 검증 및 보안 모니터링, 형식 지식 표현(KR), 그리고 60/120\,Hz 프레임 예산 안에 끝나야 하는 실시간 게임 엔진 루프가 결합되어 있기 때문이다. 생성된 사건은 유창하고 스키마를 만족하더라도 도달 불가능한 객체를 요청하거나, 권한 없이 퀘스트 단계를 진행시키거나, NPC가 알고는 있으나 아직 공개해서는 안 되는 비밀을 누설할 수 있다.
+대규모 언어 모델(LLM)은 롤플레잉 게임(RPG)에서 NPC 대화, 퀘스트 서사, 행동 제안을 생성하는 데 널리 쓰이고 있다. 그러나 실시간 RPG에 신경 생성기를 연동하려면 자유 자연어 생성, 런타임 안전 검증, 형식 지식 표현(KR), 그리고 60/120\,Hz 프레임 예산 안에 끝나야 하는 게임 엔진 루프 사이의 까다로운 제약을 동시에 만족해야 한다. LLM이 유창하고 스키마에 맞는 출력을 내놓더라도 도달할 수 없는 물체를 요구하거나, 권한 없이 퀘스트 단계를 앞당기거나, NPC가 알고 있지만 아직 공개해서는 안 되는 비밀을 누설할 수 있다.
 
-기존의 두 가지 안전장치는 이 간극을 메우지 못한다. 문법 제약 디코딩과 JavaScript 객체 표기(JSON) 스키마 준수 \cite{S09_geng2023grammar,S57_geng2025jsonschemabench}와 같은 구문적 강제는 올바른 형식의 출력을 보장하지만 세계 상태를 인식하지 못한다. 단순 1단계(1-hop) 필터는 제안을 직접 명시된 사실과 대조하지만, 상태 의존적 도달 가능성, 무권한 퀘스트 단계 변경, 그리고 개별적으로는 허용된 사실의 사슬을 통해 비밀이 새는 다중 단계 연쇄 추론(multi-hop) 비밀 유출에서는 실패한다. 반대로 반복적 LLM 정제 루프는 자기 피드백 기반이든 \cite{S45_madaan2023selfrefine} 실행·언어적 반성 피드백 기반이든 \cite{S46_chen2023selfdebug,S48_shinn2023reflexion}, 외부 게이트가 모든 수정을 공식 상태에 대해 재검증하지 않으면 수정된 제안이 모델 자신의 상태 서술에 근거해 수용되는 \emph{상태 세탁} 위험이 있으며 추가 왕복 지연과 토큰 비용이 발생한다.
+기존 안전장치는 이 경계의 간극을 메우지 못한다. 문법 제약 디코딩이나 JSON 스키마 검증 \cite{S09_geng2023grammar,S57_geng2025jsonschemabench} 같은 구문적 강제는 출력 형식의 정합성만 보장할 뿐 세계 상태를 인식하지 못한다. 단순 1단계(flat 1-hop) 필터는 직접 명시된 사실과 규칙만 대조하므로 역할 상속, 다중 단계 사실 파생, 상태 의존적 사전 조건에서 누출을 막지 못한다. 자기 비평 \cite{S45_madaan2023selfrefine}이나 실행·언어적 반성 피드백 \cite{S46_chen2023selfdebug,S48_shinn2023reflexion}에 의존하는 반복 LLM 재시도 루프는 추가 지연과 토큰 비용을 유발하며, 수정된 제안을 공식 게임 상태가 아닌 모델 자신의 서술에 근거해 수락할 경우 \emph{상태 세탁(state laundering)} 위험을 낳는다.
 
-본 논문은 생성형 AI가 저작된 게임 규칙 안에서만 유효하고 플레이 가능한 상태 전이를 생성하도록 강제하는 모델 비종속 뉴로-심볼릭 커밋 게이트 \system{}을 제시한다. 매 게임 턴마다 \system{}은 네 단계 루프로 동작한다. (1)~어느 LLM이든 유형화된 행동·공개 후보를 제안하고, (2)~읽기 전용 온톨로지와 7-술어 스크립트 게이트가 사전 조건·도달 가능성·퀘스트 단계·간접 비밀 연쇄를 검사하며, (3)~정책 누락은 상태 비참조 방식으로 0-토큰 수정하되 규칙·비밀 위반은 차단하고, (4)~검증된 행동만 공식 엔진 상태를 갱신하고 SHA-256 원장에 기록한다. 특히 이 아키텍처는 플레이 가능한 3D Godot~4.7.1 수직 슬라이스(\texttt{Sealed\allowbreak Lighthouse\allowbreak Machine})와 Python 다중 단계·7-술어 계약을 동일 실행하는 헤드리스 5-세계 GDScript 검증기(\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd})로 구현되어 30/30 SHA-256 아티팩트로 검증되었다. 모델·티어에 무관하게 규칙 유효성과 유효 행동 공간(유효 156/156, 시그니처 11/11, 오거부 0/72)을 보존하므로, 개발자는 취약한 모델별 가드레일 대신 핵심 게임성과 서사 설계에 집중할 수 있다(인간 평가 \texttt{TR01--TR06}은 $N{=}0$). 설계·형식 의미론(\textbf{C1--C2}), 프론티어 모델 실증(\textbf{C3}), 실시간 엔진·오프라인 우회 경계(\textbf{C4--C5})로 이어지는 기여는 다음과 같다.
+본 논문은 신뢰할 수 없는 LLM 제안을 저작된 게임 규칙 내부로 제한하는 모델 비종속 뉴로-심볼릭 검증 아키텍처 \system{}를 제안한다. 매 게임 턴마다 네 단계 루프가 제안 생성과 상태 변경을 분리한다. 첫째, LLM이 유형화된 행동과 공개 사실 후보를 제안한다. 둘째, 읽기 전용 온톨로지와 7-술어 결정론적 게이트가 정책 규칙, 사전 조건, 객체 도달 가능성, NPC 지식, 퀘스트 단계 경계, 다중 단계(multi-hop) 공개 폐포를 검사한다. 셋째, 결정론적 자동 수정 연산자는 세계 상태를 읽지 않은 채 정책 누락만 보정하고 권한·비밀 위반은 원형 그대로 차단하여 상태 세탁을 원천 방지한다. 넷째, 모든 검사를 통과한 행동만 공식 엔진 상태를 갱신하고 암호키 없는 SHA-256 재현 원장에 기록된다.
+
+단일 일체형 실행체를 주장하는 대신, 상호 보완적인 세 모듈로 이 계약을 구현하고 검증하였다. 구체적으로 Python 기준 검증기, 30/30 체크섬 아티팩트에 걸쳐 Python의 다중 단계·7-술어 계약을 일치 실행하는 헤드리스 5-세계 Godot~4.7.1 GDScript 검증기, 그리고 실시간 플레이 중 핵심 1단계 계약을 강제하는 플레이 가능한 3D Godot~4.7.1 수직 슬라이스(\emph{The Sealed Lighthouse})로 구성된다. 게이트가 제안 모델에 관계없이 유효 행동 공간을 보존하므로(유효 행동 156/156, 구조적 시그니처 11/11, 정상 대화 오거부 0/72), 개발자는 취약한 모델별 프롬프트 가드레일 대신 메커니즘과 서사 설계에 집중할 수 있다. 저작자 및 플레이어 인간 평가는 향후 과제($N{=}0$)로 남겨 둔다. 본 연구의 주요 기여는 다음 다섯 가지이다.
 \begin{description}
-\item[\textbf{C1.}] {\bfseries 감사 가능한 제안--반영 아키텍처와 형식 불변식} (Sec.~\ref{sec:method}--\ref{sec:runtime}, Table~\ref{tab:design-origins}, Figs.~\ref{fig:architecture}--\ref{fig:ontology-graph}). 8-역할 읽기 전용 온톨로지 위의 7-술어 결정론적 게이트, 상태 비참조 자동 수정 $\rho(a,E)$, 정리 1--4, 암호키 없는 SHA-256 해시 체인 재현.
-\item[\textbf{C2.}] {\bfseries 교차 솔버 형식 KR 의미론과 프레임 예산 절벽} (Sec.~\ref{sec:eval_det}, Tables~\ref{tab:p18a}--\ref{tab:p18b}). Clingo 해답 집합 프로그래밍(ASP) \cite{gebser2019clingo}, Z3 $\mu Z$ 고정점 Datalog(SMT) \cite{demoura2008z3,hoder2011muz}, W3C 웹 온톨로지 언어(OWL)~2~RL \cite{motik2012owl2profiles}로의 정확한 번역, 120개 5-세계 탐침 및 1,080개 확장 사례 100\% 의미 동치, $R\ge128$에서의 60\,Hz 프레임 예산 절벽.
-\item[\textbf{C3.}] {\bfseries 호출 기록이 검증된 폐루프 차폐와 구성 요소 비교 증거} (Sec.~\ref{sec:eval_live}). 호출 기록 검증 Claude~5.5 105개 궤적(P15, 7개 조건), 전향적 요인 비교 60개 에피소드(P16A), 교차 계열 CLI 기준선(P11--P13)으로 비세탁 보장 하의 무토큰 $\rho$ 자동 수정과 LLM 재지정을 대비한다.
-\item[\textbf{C4.}] {\bfseries 실시간 Godot~4.7.1 검증과 5,000틱 연속 구동 테스트} (Sec.~\ref{sec:eval_live_godot}, Fig.~\ref{fig:engine-cutscenes}). 플레이 가능 3D 슬라이스 재생(\texttt{Sealed\allowbreak Lighthouse\allowbreak Machine}: 검증된 21개 폐루프, 6/6 종단 해시 일치, A4 1,600틱 구동)과 헤드리스 5-세계 GDScript 검증기(\texttt{godot\_\allowbreak phase6\_\allowbreak multiworld\_\allowbreak bench.gd}: 120/120 비트 일치 p50 5.0\,$\mu$s, 비안전 반영 0건·계층별 p50 0.010--0.016\,ms·최대 틱 1.863\,ms의 5,000틱 연속 구동)의 이원 검증.
-\item[\textbf{C5.}] {\bfseries 2단계 한·영 대사 우회 누출 선별과 실험 출처 관리} (Sec.~\ref{sec:eval_live_escape}, Table~\ref{tab:p20-lodo}). 검증된 540회 EN/KO Claude~5.5 평가(P17, 오거부율 FRR 0/72)와 1,200건·6개 도메인 EN/KO 도메인 교차(LODO) 우회 선별(P20, 정확도 97.17\%, Stratum-4 FRR 1.25\%)을 \texttt{DATASHEET\_v6.md}·Croissant~1.0~v6(30/30 SHA-256)와 공개하며, 인간 평가 \texttt{TR01--TR06}은 $N{=}0$으로 격리한다.
+\item[\textbf{C1.}] {\bfseries 제안--상태 반영 아키텍처와 형식 의미론} (제\ref{sec:method}--\ref{sec:runtime}절, 그림~\ref{fig:architecture}--\ref{fig:ontology-graph}, 표~\ref{tab:design-origins}). 8-역할 읽기 전용 온톨로지, 7개 런타임 술어의 정확한 수학적 정의, 검증된 4가지 안전 불변식(\textbf{I1--I4})을 갖춘 상태 비참조 자동 수정, 암호키 없는 SHA-256 해시 체인 재현을 정식화한다.
+\item[\textbf{C2.}] {\bfseries 다중 솔버 KR 동치성과 실시간 확장 절벽} (제\ref{sec:eval_det}절, 연구~2, 그림~\ref{fig:kr-scaling-cliff}, 표~\ref{tab:p18a}--\ref{tab:p18b}). 네이티브 폐포, Clingo 해답 집합 프로그래밍(ASP) \cite{gebser2019clingo}, Z3 $\mu Z$ 고정점 Datalog \cite{demoura2008z3,hoder2011muz}, OWL~2~RL \cite{motik2012owl2profiles} 간의 최소 고정점 동치성(\textbf{정리~1})을 증명하고, 1,080개 확장 사례에서 불일치 0건($\le$0.358\,ms)을 확인하며 Z3($R\ge128$)와 OWL~2~RL($R\ge64$)의 60\,Hz 예산 절벽을 규명한다.
+\item[\textbf{C3.}] {\bfseries 결정론적 경계 보존과 폐루프 차폐 실증} (제\ref{sec:eval_det}--\ref{sec:eval_live}절, 연구~1 및 연구~3, 그림~\ref{fig:p15_safety_tradeoff}). 결정론적 경계 감사에서 스키마 적합 위반 260/416건을 차단하고 유효 시그니처 11/11과 무토큰 자동 수정 128/260건을 달성하였다. 호출이 검증된 Claude~5.5 폐루프 105개 에피소드에서는 다중 단계 게이팅으로 15/15 무누출 안전성을 유지하고 60개 요인 실험으로 표현과 게이트의 결합 효과를 분석한다.
+\item[\textbf{C4.}] {\bfseries Godot~4.7.1 엔진 실행, 동등성 및 연속 구동 안정성} (제\ref{sec:eval_live_godot}절, 연구~4, 그림~\ref{fig:engine-cutscenes}). 플레이 가능 3D 슬라이스의 21개 검증 폐루프 재현(종단 해시 6/6 일치 및 1,600틱 계측)과 헤드리스 5-세계 GDScript 검증기(120/120 비트 동등성 중앙값 5.0\,$\mu$s, 5,000틱 연속 구동 비안전 반영 0건 및 60/120\,Hz 100\% 준수)를 결합 검증한다.
+\item[\textbf{C5.}] {\bfseries 오프라인 한·영 자유 대사 우회 선별 및 아티팩트 관리} (제\ref{sec:eval_live_escape}절, 연구~5, 표~\ref{tab:p17-escape}--\ref{tab:p20-lodo}). 2단계 한·영 대화 선별기는 540회 라이브 API 점검에서 0/72 오거부율, 1,200건의 우회·코드스위칭·어휘 난제 벤치마크에서 97.17\% 도메인 교차(LODO) 정확도를 달성했으며 Croissant~1.0 체크섬 매니페스트와 함께 공개된다.
 \end{description}
 
-\emph{구성.} 최근 뉴로-심볼릭 게임 논문들의 학술적 전개 축을 따라, 본 논문은 게임 동기 및 비교 선행 연구(Secs.~\ref{sec:intro}--\ref{sec:related})에서 출발해 문제 정식화·8-역할 온톨로지·Godot~4.7.1 플레이 가능 월드 구현(Sec.~\ref{sec:method})과 검증 가능한 런타임 아키텍처·오류 기반 수정·형식 KR(Sec.~\ref{sec:runtime})로 이어진다. 이어서 비합산 실험 설계 및 평가 프로토콜(Sec.~\ref{sec:methodology}), 기호 게이트 안전성 및 형식 KR 솔버 검증(Sec.~\ref{sec:eval_det}), 실모델 폐루프 게임플레이 차폐·Godot~4.7.1 엔진 실행·자유 대사 경계·정성적 트레이스 분석(Sec.~\ref{sec:eval_live})을 제시하고, 실무 지침과 타당성 경계, 결론(Secs.~\ref{sec:discussion}--\ref{sec:conclusion})으로 마무리한다.
+제\ref{sec:related}절은 선행 연구를 검토하고 본 연구의 비교 위치를 제시한다. 제\ref{sec:method}--\ref{sec:runtime}절은 형식 문제 정식화, 3-모듈 아키텍처, 불변식 I1--I4, 교차 솔버 정리를 다룬다. 제\ref{sec:methodology}--\ref{sec:eval_live}절은 다섯 가지 실험 설계와 정량·정성 결과를 보고하며, 제\ref{sec:discussion}--\ref{sec:conclusion}절에서 실무 지침, 타당성 경계, 결론을 정리한다.
 
-\section{관련 연구 및 비교적 위치}\label{sec:related}
+\section{선행 연구 비교 분석}\label{sec:related}
 \subsection{LLM 기반 NPC와 상호작용형 서사 시스템}
-생성형 에이전트와 캐릭터 기반 모델은 NPC에 기억과 페르소나를 부여하며 \cite{S07_park2023generative,S08_shao2023character}, 실증 플레이어 연구는 생성형 대화에 대한 플레이어 인식을 평가한다 \cite{S21_akoury2023player}. 지식 그래프·온톨로지·프롬프트 스캐폴드 연구는 대화를 게임 세계관에 연동하고 \cite{S20_ashby2023personalized,S03_weir2024ontologically,S02_figueiredo2025scaffolded}, 도구 기반 RPG 시험대는 상태 추적 함수 API를 통해 에이전트 행동을 실행하며 \cite{S53_li2025settingdc}, PANGeA·Story2Game·IVIE 같은 절차적 서사 시스템은 LLM 생성과 검증 규칙을 결합한다 \cite{S42_buongiorno2024pangea,S54_zhou2025story2game,S01_vaucher2026ivie}. 특히 KNUDGE \cite{S03_weir2024ontologically}는 \emph{저작 시점} 설정 충실성을, PANGeA \cite{S42_buongiorno2024pangea}는 Unity 내 LLM 기반 규칙 검증과 메모리 서버를, Story2Game \cite{S54_zhou2025story2game}은 실행 가능한 행동 사전 조건·효과 합성을, IVIE \cite{S01_vaucher2026ivie}는 인터랙티브 픽션 저작 중 기호적 세계 상태 검사를 수행한다. 그러나 어느 연구도 모델 비종속 커밋 경계 아래 \emph{런타임} 다중 단계 역할/사실 폐포, 3-솔버 교차 검증, 무토큰 상태 비참조 수정, 60/120\,Hz Godot 연속 구동 검증을 결합하지 않는다. 서사 중재 \cite{S37_riedl2003managing}, 시뮬레이션주의 사회적 실천 계획 \cite{S38_evans2013versu}, 믿음 인식 서사 계획 \cite{S41_ware2021sabre}, 그리고 NCP-Bench 같은 장기 일관성 벤치마크 \cite{S58_ma2026ncpbench}는 비신뢰 LLM 제안에 대한 런타임 다중 단계 공개 인가 게이팅이 아니라 줄거리 일관성·인물 믿음·서사 약속을 다룬다.
+생성형 에이전트 연구는 NPC에 일화 기억과 일관된 페르소나를 부여하며 \cite{S07_park2023generative,S08_shao2023character}, 실증 플레이어 연구는 플레이어가 비제약 LLM 대화를 어떻게 수용하는지 평가해 왔다 \cite{S21_akoury2023player}. 지식 그래프나 상태 추적기 기반 접근 \cite{S20_ashby2023personalized,S53_li2025settingdc,S02_figueiredo2025scaffolded} 가운데 KNUDGE \cite{S03_weir2024ontologically}는 45개 퀘스트와 159개 분기 대화 트리를 세계관 규칙과 짝지어 저작 시점의 규칙 비위반성(맥락 내 학습 최고 3.97/4)을 유창성과 분리 평가하였다. PANGeA \cite{S42_buongiorno2024pangea}는 Unity 환경에 메모리 서버와 LLM 기반 검증 계층을 결합해 Llama-3~8B의 규칙 준수율을 28\%에서 98\%로, GPT-4를 71\%에서 99\%로 끌어올려 외부 검증 계층이 단순 모델 크기보다 중요할 수 있음을 보여 주었다. Story2Game \cite{S54_zhou2025story2game}은 스토리 구성 중 실행 가능한 행동 사전 조건·효과를 합성하고, IVIE \cite{S01_vaucher2026ivie}는 인터랙티브 픽션 저작 중 기호적 정합성 검사를 수행한다. 흥미롭게도 IVIE는 제약 생성 모드에서 100\% 목표 달성(영감 모드 50\%)을 기록했으나 위치 미배치 아이템으로 인한 해결 불가 목표 2건을 통과시켜, 기호 게이트는 명시적으로 부호화된 술어만 강제할 수 있음을 실증하였다. 같은 계열의 세계 상태 변환 연구 \cite{S44_gongora2026worldstate}는 LLM이 임의 필드를 고치는 대신 사전 저작된 변환만 선택하도록 제한한다.
+
+고전적 서사 중재, 사회적 실천 엔진, 인식론적 서사 계획기인 드라마 매니지먼트 \cite{S37_riedl2003managing}, Versu \cite{S38_evans2013versu}, Sabre \cite{S41_ware2021sabre}는 오프라인에서 줄거리 정합성과 다중 인물 믿음을 모형화한다. Sabre의 절제 실험에서는 믿음 제약을 제거할 때 유효 해는 하나도 복구하지 못한 채 무효 계획 110건이 통과되어, 인식론적 제약이 사후 휴리스틱이 아니라 허용 행동 공간을 직접 규정해야 함을 보여 준다. NCP-Bench \cite{S58_ma2026ncpbench}는 다중 턴에 걸친 장기 서사 약속 일관성을 시험한다. 이러한 저작 시점, 오프라인 계획, LLM 판정 중심 접근과 달리 \system{}은 60/120\,Hz 엔진 예산 안에서 비신뢰 런타임 제안에 대해 결정론적 다중 단계 공개 폐포와 무토큰 상태 반영 게이팅을 강제한다.
 
 \subsection{제약 디코딩, 가드레일, 런타임 차폐}
-문법 및 스키마 제약 \cite{S09_geng2023grammar,S10_beurerkellner2023prompting,S36_scholak2021picard,S57_geng2025jsonschemabench}은 구문적 유효성을 보장한다. 실행 모니터링 이론 \cite{S40_schneider2000enforceable}은 런타임 차폐, 프로그래밍 가능한 대화 레일, 에이전트 규칙 강제기 \cite{alshiekh2018shield,rebedea2023nemo,S52_wang2025agentspec}에 동기를 부여하며, LLM-Modulo \cite{S50_kambhampati2024llmmodulo}는 생성기를 외부 모델 기반 검증기와 결합하고 SayCan \cite{S51_ichter2023saycan}은 학습된 로봇 어포던스 점수로 제안을 가중한다. 이들만으로는 세계 상태에 대한 연쇄 추론 누출을 막지 못한다.
+PICARD \cite{S36_scholak2021picard}, 문법 제약 디코딩 \cite{S09_geng2023grammar,S10_beurerkellner2023prompting}, JSONSchemaBench \cite{S57_geng2025jsonschemabench} 같은 토큰 수준 디코딩 제약은 구문 구조를 보장한다. PICARD는 디코딩 도중 잘못된 부분 파싱을 거절해 SQL 실행 오류를 12\%에서 2\%로 낮추었고, 입력 의존 문법 마스크는 미세 조정 없이 유효 구문 트리 비율을 64.2\%에서 100\%까지 끌어올렸다. 그러나 구문 제약만으로는 도달 불가능한 열쇠를 요구하거나 퀘스트 단계를 되돌리거나 다중 단계 함의로 비밀을 누출하는 상태 의존 오류를 탐지할 수 없다.
 
-\subsection{오류 기반 수정, 형식 KR 솔버, 결정론적 재현}
-사전 조건·효과 기반 행동 모델링은 STRIPS \cite{S39_fikes1971strips}에, 반례 유도 합성은 조합적 스케칭 \cite{S47_solarlezama2006sketching}에 뿌리를 두며, LLM 변형은 자기 피드백 \cite{S45_madaan2023selfrefine}이나 실행·언어적 반성 피드백 \cite{S46_chen2023selfdebug,S48_shinn2023reflexion}으로 반복한다. 이와 달리 본 연구는 트랜잭션 커밋 의미론 \cite{S49_haerder1983transaction}, 암호키 없는 SHA-256 감사 체인으로 확장된 기록--재현 계보 \cite{S56_feng2025agentrr}, 그리고 형식 KR 백엔드 \cite{gebser2019clingo,demoura2008z3,hoder2011muz,motik2012owl2profiles}와 함께 게임 상태를 보지 않는 무토큰 자동 수정을 사용한다. 최근의 뉴로-심볼릭 인터랙티브 픽션 연구 \cite{S01_vaucher2026ivie,S44_gongora2026worldstate}는 명시적 상태 권한의 필요성을 뒷받침한다.
+행동 계층에서는 Schneider의 실행 모니터링 이론 \cite{S40_schneider2000enforceable}이 상태 변경 직전에 비안전 전이를 가로채는 런타임 강제기의 토대를 제공한다. 안전 강화학습 차폐 \cite{alshiekh2018shield}는 유한 오토마타 위에서 위험 행동을 여과하며, NeMo Guardrails \cite{rebedea2023nemo}는 Colang 기반 입출력 대화 레일을 적용하고, AgentSpec \cite{S52_wang2025agentspec}은 도구 사용 에이전트용 사용자 정의 런타임 규칙을 컴파일한다. LLM-Modulo \cite{S50_kambhampati2024llmmodulo}는 비신뢰 생성기를 건전한 외부 검증기와 결합하고, SayCan \cite{S51_ichter2023saycan}은 학습된 행위 가능성 점수로 제안을 가중한다. 그러나 이들 어느 기법도 전이적 역할 상속·사실 파생 폐포를 상태 비참조 자동 수정 및 실시간 게임 엔진 연속 구동 검증과 결합하지 않는다.
+
+\subsection{반례 기반 수정, 형식 KR, 결정론적 재현}
+사전 조건과 효과로 행동을 기술하는 방식은 STRIPS \cite{S39_fikes1971strips} 계획 체계에, 반례 유도 합성은 조합적 스케칭 \cite{S47_solarlezama2006sketching}에 뿌리를 둔다. 최근 LLM 수정 기법은 외부 검증기 없이 모델 자기 비평을 반복하는 Self-Refine \cite{S45_madaan2023selfrefine}(7개 과제 평균 약 20\% 선호도 향상)과 실행 오류·언어적 반성 피드백을 쓰는 Self-Debugging \cite{S46_chen2023selfdebug}·Reflexion \cite{S48_shinn2023reflexion}으로 나뉘지만, 모두 추가 토큰과 왕복 지연을 수반한다. 반대로 본 연구의 자동 수정 연산자 $\rho$는 세계 상태를 참조하지 않고 정책 누락만 결정론적으로 보정하며 권한 위반은 단일 패스에서 차단해 상태 세탁을 막고 원자적 상태 반영 의미론 \cite{S49_haerder1983transaction}을 보장한다. 형식 감사와 재현성을 위해 기록--재현 계보 \cite{S56_feng2025agentrr}를 암호키 없는 SHA-256 상태 체인으로 확장하고 Clingo \cite{gebser2019clingo}, Z3 $\mu Z$ \cite{demoura2008z3,hoder2011muz}, OWL~2~RL \cite{motik2012owl2profiles} 간 동치성을 증명한다. 최근 뉴로-심볼릭 인터랙티브 픽션 연구 \cite{S01_vaucher2026ivie,S44_gongora2026worldstate} 역시 언어 유창성과 형식 상태 권한 분리의 필요성을 뒷받침한다.
 
 \subsection{벤치마크, 통계적 엄밀성, 산출물 문서화}
-텍스트 게임 및 상호작용형 에이전트 벤치마크 \cite{S11_cote2019textworld,S16_ma2024agentboard,S17_zhou2024sotopia,S18_paglieri2025balrog}는 결정론적 반영 안전성이 아니라 과업 수행 능력이나 판정자 기반 사회적 결과를 측정한다. 본 프로토콜은 LLM 판정자 신뢰도에 대한 주의 \cite{S29_zheng2023judging,S30_chen2024judgement}, 강건한 통계와 재현성 관행 \cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}, 산출물 문서화 \cite{gebru2021datasheets,akhtar2024croissant}를 따른다.
+텍스트 월드 및 에이전트 벤치마크 \cite{S11_cote2019textworld,S16_ma2024agentboard,S17_zhou2024sotopia,S18_paglieri2025balrog}는 주로 개방형 과업 수행력이나 LLM 판정자 점수를 측정한다. LLM 판정자는 위치 편향과 길이 편향을 보이므로 \cite{S29_zheng2023judging,S30_chen2024judgement}, 본 연구는 결정론적 검증기와 프로그램적 오라클만 사용하고 비합산 구간 추정과 비모수 검정 \cite{S31_agarwal2021precipice,S33_pineau2021reproducibility}을 보고하며 데이터시트와 Croissant 메타데이터 \cite{gebru2021datasheets,akhtar2024croissant}를 제공한다. 표~\ref{tab:prior-comparison}은 다섯 가지 설계 축에서 선행 연구와 본 연구의 적용 범위를 비교한다.
 
 \begin{table*}[!tbp]
 \centering
-\caption{TRACE-RPG와 대표적 기존 시스템의 체계적 아키텍처 비교}
+\caption{선행 연구 대비 \system{}의 설계 범위 비교}
 \label{tab:prior-comparison}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
 \toprule
-시스템 & \shortstack{제안--반영\\분리} & \shortstack{다중 단계\\연쇄 차단} & \shortstack{상태 비참조\\자동 수정} & \shortstack{교차 솔버\\KR} & \shortstack{무LLM 해시\\재현} & \shortstack{60\,Hz 엔진\\연속 구동} & \shortstack{EN/KO\\우회 선별} \\
+시스템 / 연구 계열 & 강제 시점 & 공개 / 규칙 범위 & 수정 / 재시도 & 형식 KR & 엔진 / 재현 \\
 \midrule
-Generative Agents \cite{S07_park2023generative} & -- & -- & -- & -- & -- & -- & -- \\
-PANGeA \cite{S42_buongiorno2024pangea} & \textit{부분} & -- & -- & -- & -- & -- & -- \\
-Story2Game / IVIE \cite{S54_zhou2025story2game,S01_vaucher2026ivie} & \textit{부분} & -- & -- & -- & -- & -- & -- \\
-Ontologically Faithful NPCs \cite{S03_weir2024ontologically} & -- & -- & -- & -- & -- & -- & -- \\
-Grammar / JSON Schema \cite{S09_geng2023grammar,S57_geng2025jsonschemabench} & \textit{부분} & -- & -- & -- & -- & -- & -- \\
-Safe-RL Shielding \cite{alshiekh2018shield} & \checkmark & -- & -- & -- & -- & -- & -- \\
-NeMo Guardrails \cite{rebedea2023nemo} & \textit{부분} & -- & -- & -- & -- & -- & -- \\
-AgentSpec \cite{S52_wang2025agentspec} & \textit{부분} & -- & -- & -- & -- & -- & -- \\
-LLM-Modulo / AgentRR \cite{S50_kambhampati2024llmmodulo,S56_feng2025agentrr} & \textit{부분} & -- & -- & -- & \textit{부분} & -- & -- \\
+Generative Agents \cite{S07_park2023generative} & 비제약 생성 & 프롬프트 기억 & 없음 & 없음 & Python 샌드박스 \\
+KNUDGE \cite{S03_weir2024ontologically} & 저작 시점 설정 대조 & 직접 사실 충실성 & 프롬프팅 / ICL & 그래프 & 정적 데이터셋 평가 \\
+PANGeA \cite{S42_buongiorno2024pangea} & 런타임(LLM 검증기) & 스크립트 메모리 규칙 & LLM 재시도 & JSON & Unity 메모리 서버 \\
+Story2Game / IVIE \cite{S54_zhou2025story2game,S01_vaucher2026ivie} & 저작 / 월드 구축 시점 & 사전 조건--효과 규칙 & 프롬프트 재생성 & 규칙 기반 & 텍스트 게임 생성 \\
+Grammar / JSON Schema \cite{S09_geng2023grammar,S57_geng2025jsonschemabench} & 토큰 디코딩 단계 & 구문 구조 & 디코딩 마스크 & CFG & 추론 엔진 \\
+Safe-RL Shielding \cite{alshiekh2018shield} & 런타임 행동 필터 & 안전 오토마타 & 행동 덮어쓰기 & FSM & 제어 환경 \\
+NeMo / AgentSpec \cite{rebedea2023nemo,S52_wang2025agentspec} & 런타임 입출력 레일 & 직접 레일 / 술어 규칙 & 스크립트 / 재시도 & DSL & 에이전트 런타임 \\
+LLM-Modulo / AgentRR \cite{S50_kambhampati2024llmmodulo,S56_feng2025agentrr} & 제안 후 외부 비평 & 외부 모델 검증기 & LLM 재프롬프트 & 솔버 & 트레이스 재현(비해시) \\
 \midrule
-\system{} (본 연구) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\system{} (본 연구) & 런타임 상태 반영 게이트 & 다중 단계 폐포 + 단계 & 상태 비참조 $\rho$ (0-토큰) & 3종 KR & Godot~4.7.1 + SHA-256 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 
 \vspace{2pt}
-\parbox{0.92\textwidth}{\scriptsize \checkmark: 해당 속성이 명시되고 평가된 설계 요소임. --: 인용된 연구의 명시적 목표가 아니며, 이는 해당 연구에 대한 비판이 아님. \textit{부분}: 인용된 연구가 인접하거나 관련된 메커니즘(예: 출력 검증, 규칙 강제, 또는 AgentRR \cite{S56_feng2025agentrr}의 암호화 해시 체인 없는 경험 재생)을 제공하나, 발표된 바로는 여기서 정의한 속성을 충족하지 않음. 열 설명: 제안--반영 분리 = 제안과 상태 변경 권한 분리; 다중 단계 연쇄 차단 = 역할/사실 연쇄 추론 차단; 상태 비참조 자동 수정 = \texttt{WorldState} 비참조 수정; 교차 솔버 KR = 다중 솔버 의미 동치 검증; 무LLM 해시 재현 = 모델 호출 없는 해시 체인 재현; 60\,Hz 엔진 연속 구동 = 실시간 게임 엔진 연속 구동 검증; EN/KO 우회 선별 = 한·영 자유 대사 우회 누출 선별. 이 비교는 각 논문의 범위에 대한 저자의 해석과 Sec.~\ref{sec:method}--\ref{sec:runtime}의 속성 정의를 반영한다.}
+\parbox{0.96\textwidth}{\scriptsize 각 행의 속성은 선행 연구의 결함이 아니라 각 논문이 설정한 주된 설계 목표를 나타낸다. \emph{3종 KR}은 Python Datalog 폐포, Clingo ASP, Z3 $\mu Z$, OWL~2~RL 간 교차 검증을 의미하며, AgentRR \cite{S56_feng2025agentrr}은 암호키 없는 SHA-256 공식 상태 검증 없이 에이전트 경험 기록--재현을 지원한다.}
 \end{table*}
