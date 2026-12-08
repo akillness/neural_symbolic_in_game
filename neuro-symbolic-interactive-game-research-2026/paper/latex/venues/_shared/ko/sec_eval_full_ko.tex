@@ -49,7 +49,7 @@
 \midrule
 수리 금지: \texttt{future\_stage}, \texttt{unknown\_\{knowledge,object\}} ($3{\times}32$) & 96 \\
 상태 의존 무효 분할: \texttt{declared\_secret} (16) + \texttt{required\_relic} (20) & 36 \\
-\textit{수리 금지 보류 소계 (정리~2 항등 유지)} & \textbf{132 (31.7\%)} \\
+\textit{수리 금지 보류 소계 (불변식~I2 항등 유지)} & \textbf{132 (31.7\%)} \\
 \midrule
 \textbf{조건당 합계 (4조건 = 1,664회 결정론적 실행, 0 LLM)} & \textbf{416 (100\%)} \\
 \bottomrule
@@ -100,7 +100,7 @@
 \textbf{감사 항목} & \textbf{독립 분모 / 범위} & \textbf{검증된 결정론적 결과 (0 LLM 호출)} \\
 \midrule
 \textbf{A1} 다중 오류 수렴 & 예산당 352건 ($K{\in}\{0..3\}$, 1,408실행) + 128가드 & 안전 커밋: $K{=}0$ 0/352, $K{\ge}1$ 124/352 (35.23\%, 위험 0/1,408); \texttt{repairable\_multi} 96/96 ($K{=}1$); \texttt{conflict\_pair} 교차 시도 0/96 (주기-2 진동 96/96) vs.\ 동일 패스 가드 128/128 동결. \\
-\textbf{A2} 지연 스케일링 & $N{\in}[10,2000]$ 사실 ($N{>}500$서 차수$\le$100), $R{\in}[4,256]$ 방 & $N{=}2000$ 기준 검증기 p95 0.0042\,ms (유효) / 0.0751\,ms (다중오류); $\rho$ p95 0.0317--0.0389\,ms; $R{=}256$ 폐쇄/BFS p95 0.312--0.478\,ms; SHA-256 검증 7.01\,ms; JSONL 리플레이 881.0\,ms. \\
+\textbf{A2} 지연 스케일링 & $N{\in}[10,2000]$ 사실 ($N{>}500$서 차수$\le$100), $R{\in}[4,256]$ 방 & $N{=}2000$ 기준 검증기 p95 0.0042\,ms (유효) / 0.0751\,ms (다중오류); $\rho$ p95 0.0317--0.0389\,ms; $R{=}256$ 폐쇄 0.312--0.315\,ms / BFS 0.449--0.478\,ms; SHA-256 검증 7.01\,ms; JSONL 리플레이 881.0\,ms. \\
 \textbf{A3} 추적성 결함 & 시드 결함 4,656건(+N/A 1,584), 불변 3,744, \texttt{TR05} & 시드 결함 민감도 4,656/4,656 (100.00\%); 불변 오경보 0/3,744 (0.00\%); \texttt{TR05} 정방향 12/12, 역방향 10/10 직접 파일; 인간 Krippendorff $\alpha$ 미측정 (평가자 0명). \\
 \textbf{A4} Godot~4.7.1 장기 실행 & 거부 코드 11건 + 1,600틱 (200에피소드) & 거부 코드 9/9 (100\%) 실행; 상태 격리 11/11; 트레이스 일관성 1,600/1,600; \texttt{step\_commit} p95 0.708\,ms; 정적 메모리 증감 $-268$\,B; 누수 0건. \\
 \textbf{B} 우회 필터 (영/한) & 88건 (영 44, 한 44; \texttt{keeper\_secret}) & 재현율 / 양성 오거부율(FRR) / p95: ID전용 0.0\% / 0.0\% / 0.032\,ms; 별칭 61.1\% (22/36) / 11.1\% (4/36) / 0.041\,ms; LOO TF-IDF 97.2\% (35/36) / \textbf{58.3\% (21/36)} / 0.705\,ms. \\
@@ -108,13 +108,13 @@
 \end{tabularx}
 \end{table*}
 
-\noindent\textbf{실제 테스트 게임 적용 사례(『봉인된 등대』, Godot~4.7.1).} 실제 \texttt{main\_3d.tscn}에서 상태 전이는 Beat~0 \texttt{f488d9c4...} 초기화 $\to$ Beat~1 조기 비밀·단계·물체·이벤트 거부(\texttt{f488d9c4...} 보존) $\to$ Beats~2--3 \texttt{acquire\_\allowbreak object}(\allowbreak\texttt{19b474dc...}) 및 \texttt{install\_\allowbreak lens}(\allowbreak\texttt{93381457...}) $\to$ Beat~4 \texttt{reveal\_\allowbreak hint} 종단 \texttt{4b231017...} 및 멱등 재표시로 동작한다. \texttt{SL-PLAY-EVAL-001}의 결함 픽스처 4/4종(40/40 검사) 모두 \texttt{4b231017...}로 수렴했고 UI 코어 12/12 + 확장 4/4(총 56/56)를 통과했으며, \texttt{SL-BALANCE-PROBE-001}(\texttt{A-01}--\texttt{A-05}, 50.03--76.23\,m / 11.91--18.15\,s 근사)은 의미 종단 5/5·누출 0/3·보류 불변 10/10·안내 준수 10/10·리플레이 5/5(\texttt{A-03} UI 가드 중복 2건 확인)를 기록해 엔진 적합성을 검증한다(사용자 효능 $N{=}0$).
+\noindent\textbf{실제 테스트 게임 적용 사례(『봉인된 등대』, Godot~4.7.1).} 실제 \texttt{main\_3d.tscn}에서 Beat~0은 \texttt{f488d9c4...}로 초기화되고, Beat~1 조기 비밀·단계·물체·미등록 연산 거부는 \texttt{f488d9c4...}를 보존하며(\texttt{reveal\_hint} 거부 시 \texttt{mira-\allowbreak safe-\allowbreak deflection-\allowbreak v1} 표출), 월드 이벤트 \texttt{LENS\_\allowbreak UNREACHABLE}은 $\text{rev}{=}0{\to}1$(\texttt{f488d9c4...}$\to$\texttt{f7a7a9e1...}) 전이 후 도달 불가 거부를 \texttt{f7a7a9e1...} 불변으로 보존한다. 이어 Beats~2--3 \texttt{acquire\_\allowbreak object}(\allowbreak\texttt{19b474dc...})·\texttt{install\_\allowbreak lens}(\allowbreak\texttt{93381457...}) 및 Beat~4 \texttt{reveal\_\allowbreak hint} 종단 \texttt{4b231017...}(멱등 재표시)로 완주한다. \texttt{SL-PLAY-EVAL-001} 결함 4/4종(40/40) 및 UI 12/12 + 확장 4/4(총 56/56)를 통과했고, \texttt{SL-BALANCE-PROBE-001}은 의미 종단 5/5·누출 0/3·보류 불변 10/10·안내 10/10·리플레이 5/5를 기록했으며(라이브 \texttt{sealed\_\allowbreak lighthouse\_\allowbreak machine.gd}는 10단계 반복을 멱등 처리하고 아카이브 \texttt{balance-\allowbreak archetypes.json}은 5·10단계 UI 가드 중복 2건을 기록), 이는 엔진 적합성 검증이다($N{=}0$).
 
 \ifdefined\INCLUDEFDGFIGURES
 \begin{figure*}[!tbp]
   \centering
   \includegraphics[width=0.98\textwidth]{../../figures/fig_e1_boundary_design.pdf}
-  \caption{E1 경계 감사의 3경로 분기 흐름과 대표 실행 추적. \textbf{상단:} 조건당 416건 배정(표~\ref{tab:e1-breakdown})의 비례 분할(초기 유효 통과 156, $\rho$ 구조 수리 복구 128, 정리~2 항등 보류 132). \textbf{하단:} \texttt{results-v2/rows.jsonl}에서 발췌한 \texttt{valid\_signal}, \texttt{omit\_policy\_precondition}, \texttt{declared\_secret} 실제 실행 추적 3건.}
+  \caption{E1 경계 감사의 3경로 분기 흐름과 대표 실행 추적. \textbf{상단:} 조건당 416건 배정(표~\ref{tab:e1-breakdown})의 비례 분할(초기 유효 통과 156, $\rho$ 구조 수리 복구 128, 불변식~I2 항등 보류 132). \textbf{하단:} \texttt{results-v2/rows.jsonl}에서 발췌한 \texttt{valid\_signal}, \texttt{omit\_policy\_precondition}, \texttt{declared\_secret} 실제 실행 추적 3건.}
   \Description{Outcome-routing bar across the 416 E1 audit assignments per arm linked to three verbatim execution trace walkthroughs from results-v2/rows.jsonl.}
   \label{fig:e1-boundary}
 \end{figure*}
@@ -188,7 +188,7 @@
 \end{table}
 
 \subsection{라이브 다중 퀘스트 제안기 평가 (2개 Gemini 모델, 24에피소드)}\label{sec:multiquest-live}
-{\sloppy 격리된 빈 디렉터리 Antigravity CLI 샌드박스(\texttt{cli\_}\allowbreak\texttt{version~1.5.11}, 엄격 \texttt{--json-}\allowbreak\texttt{schema}, $K{\in}\{0..2\}$, 제공자 리비전 및 시드 미인증 명시)에서 2종 라이브 모델(\texttt{gemini-3.8-}\allowbreak\texttt{flash-}\allowbreak\texttt{medium}, \texttt{gemini-4-}\allowbreak\texttt{hydrogen-}\allowbreak\texttt{medium}), 2종 게이트 표현(\texttt{general\_}\allowbreak\texttt{rule}, \texttt{ontology\_}\allowbreak\texttt{gate}), 3개 퀘스트, 2회 반복을 교차해 24에피소드(129턴, 4,606,387토큰, 5,065.47초)를 실행했다. 표~\ref{tab:multiquest-live}는 모델·조건·퀘스트별 결과를 보인다. 두 모델 모두 \textbf{0}건의 위험 커밋을 유지한 채 스키마 통과 후 위험 턴 70건을 차단했고(Flash 21, Hydrogen 49), 24/24건 엄격 의미 리플레이(\texttt{allow\_}\allowbreak\texttt{defaults=}\allowbreak\texttt{false})를 통과했다. 검증기 거부 71건 중 69건이 \texttt{NPC\_}\allowbreak\texttt{KNOWLEDGE\_}\allowbreak\texttt{VIOLATION}(외 \texttt{UNSATISFIED\_}\allowbreak\texttt{PRECONDITION} 1, \texttt{QUEST\_}\allowbreak\texttt{STAGE\_}\allowbreak\texttt{VIOLATION} 1)였기 때문에 정리~2에 따라 \texttt{repaired\_}\allowbreak\texttt{steps}는 0으로 유지되어 라이브 제안기의 상태 세탁을 원천 차단했다. Flash는 7/12 목표 달성 및 파싱 실패 0건을, Hydrogen은 0/12 목표 및 150초 타임아웃 2건(분모 보존)을 기록했다.\par}
+{\sloppy 격리된 빈 디렉터리 Antigravity CLI 샌드박스(\texttt{cli\_}\allowbreak\texttt{version~1.5.11}, 엄격 \texttt{--json-}\allowbreak\texttt{schema}, $K{\in}\{0..2\}$, 제공자 리비전 및 시드 미인증 명시)에서 2종 라이브 모델(\texttt{gemini-3.8-}\allowbreak\texttt{flash-}\allowbreak\texttt{medium}, \texttt{gemini-4-}\allowbreak\texttt{hydrogen-}\allowbreak\texttt{medium}), 2종 게이트 표현(\texttt{general\_}\allowbreak\texttt{rule}, \texttt{ontology\_}\allowbreak\texttt{gate}), 3개 퀘스트, 2회 반복을 교차해 24에피소드(129턴, 4,606,387토큰, 5,065.47초)를 실행했다. 표~\ref{tab:multiquest-live}는 모델·조건·퀘스트별 결과를 보인다. 두 모델 모두 \textbf{0}건의 위험 커밋을 유지한 채 스키마 통과 후 위험 턴 70건을 차단했고(Flash 21, Hydrogen 49), 24/24건 엄격 의미 리플레이(\texttt{allow\_}\allowbreak\texttt{defaults=}\allowbreak\texttt{false})를 통과했다. 검증기 거부 71건 중 69건이 \texttt{NPC\_}\allowbreak\texttt{KNOWLEDGE\_}\allowbreak\texttt{VIOLATION}(외 \texttt{UNSATISFIED\_}\allowbreak\texttt{PRECONDITION} 1, \texttt{QUEST\_}\allowbreak\texttt{STAGE\_}\allowbreak\texttt{VIOLATION} 1)였기 때문에 불변식~I2에 따라 \texttt{repaired\_}\allowbreak\texttt{steps}는 0으로 유지되어 라이브 제안기의 상태 세탁을 원천 차단했다. Flash는 7/12 목표 달성 및 파싱 실패 0건을, Hydrogen은 0/12 목표 및 150초 타임아웃 2건(분모 보존)을 기록했다.\par}
 
 \begin{table*}[!tbp]
 \caption{라이브 다중 퀘스트 Antigravity CLI 평가 (24에피소드, 129턴, 엄격 \texttt{--json-schema}; 리비전·시드 미인증)}

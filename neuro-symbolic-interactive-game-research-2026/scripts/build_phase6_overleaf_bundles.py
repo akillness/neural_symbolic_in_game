@@ -276,8 +276,8 @@ def main() -> int:
                 "phase6_status": "GREEN",
                 "scope": "Game-Engine Systems & Runtime-Verification archival paper (N=0 human playtesting honestly disclosed)",
                 "blockers_resolved": [
-                    "P19A authentic headless Godot 4.7.1 across all 5 worlds (120/120 cross-runtime parity, 0 divergences, 5/5 world episodes SHA-256 matched)",
-                    "P19B 5,000-tick 5-tier large-scale Godot 4.7.1 soak (R<=128, A<=16, d<=8; 0 unsafe commits, 0 leaks, max tick 0.074ms = 0.44% of 60Hz budget)",
+                    "P19A authentic headless Godot 4.7.1 across all 5 worlds (120/120 authored-probe boolean parity, p50 5.0us, 5/5 6-room benchmark ring SHA-256 matched)",
+                    "P19B 5,000-tick 5-tier large-scale Godot 4.7.1 soak (R<=128, A<=16, d<=8; 0 unsafe commits, 0 leaks, Tier-5 max tick 0.072ms = 0.43% of 60Hz budget)",
                     "Cross-engine 60/120Hz frame-budget analysis vs Python/Clingo/Z3/OWL 2 RL + expanded to 9p IEEEtran archival length",
                 ],
                 "remaining_honest_disclosures": [
@@ -290,7 +290,7 @@ def main() -> int:
                 "phase6_status": "YELLOW_TECHNICAL_READY_HUMAN_GOLD_OPEN",
                 "scope": "Datasets & Benchmarks Track (all technical/scale/Godot packaging blockers resolved; zero-inflation note on N=0 human gold labels & single-vendor P15-P17 traces)",
                 "blockers_resolved": [
-                    "P20 1,200-case 6-domain x 5-stratum x EN/KO adversarial escape benchmark (anti-shortcut Jaccard 0.0630, 5 LODO baselines up to 97.17% acc / 1.25% S4 FRR, Cochran Q=871.39)",
+                    "P20 1,200-case 6-domain x 5-stratum x EN/KO adversarial escape benchmark (cross-domain Jaccard 0.1199, within-domain S2/S3-vs-S4 0.0630, 5 LODO baselines up to 97.17% acc / 1.25% S4 FRR, Cochran Q=871.39)",
                     "P18 1,080-instance R<=256 multi-solver KR scaling benchmark + P19 5-world + 5,000-tick Godot 4.7.1 runtime benchmark",
                     "Supplement v6 bundles 4 anonymized executable Godot 4.7.1 scripts verified live via `reproduce_benchmark.py --with-godot` (0 PII leaks, Croissant v6 30/30)",
                     "7p main body strictly within <=9p NeurIPS D&B cap, exact D&B footer, errs=0, type3=0, overfull=0, anon_leaks=0",

@@ -9,7 +9,7 @@
 (vii)~인간 평가자 범위 격리($N{=}0$ 인간 \texttt{TR01--TR06}; 0/180 파일럿 코호트).
 
 \subsection{결정론적 감사, Godot 장기 실행 및 Datalog 스케일링}\label{sec:kbs-det}
-1,664건 유한 그래프 권한 감사(조건당 416건$\times$4 + 표면 센티넬 48건)에서 \texttt{schema\_only}는 기준상 무효 제안 260/416건을 커밋한 반면 의미 게이트는 \textbf{0/416} 위험 커밋·0/156 오거부·32/32 BFS 일치를 달성했고 $\rho$는 128/260건을 수리해 목표 달성을 \textbf{252/416}으로 끌어올렸다. 확장 0-LLM 감사는 다중 오류 수렴(\textbf{A1}: 위험 0/1,408, 충돌 가드 128/128), 서브밀리초 지연(\textbf{A2}: $N{=}2000$ p95 0.0042--0.0751\,ms, $R{=}256$ 폐쇄 p95 0.312--0.478\,ms), 시드 추적성(\textbf{A3}: 4,656/4,656), Godot~4.7.1 장기 안정성(\textbf{A4}: 거부 코드 9/9, 1,600/1,600틱 일관성, p95 0.708\,ms, 정적 변화 $-268$\,B; 그림~\ref{fig:engine-cutscenes})을 입증했다. 전수 분모 회계를 확인한 20건 합성 수집 매트릭스(5퀘스트$\times$2셀렉터$\times$2신호, $K{=}0$)에서도 20/20 수신·10/20 엄격 파싱·8/20 게이트 통과·7/20 목표·0 위험 변이를 기록하였다(그림~\ref{fig:paired-feedback-flow}). 단일 홉 60건 동률 이후 5월드 다중 홉 폐쇄(\textbf{P1}: 120건)와 Datalog 스케일링(\textbf{P9}: $R\in\{8..64\}\times d\in\{1..5\}$ 480건; 표~\ref{tab:kbs-det})에서 \texttt{nesy\_game.multihop}만 \textbf{480/480 (100.0\% [99.21\%, 100.0\%])}를 $O(d)$ $\le$7.12\,$\mu$s로 달성한 반면 1홉(46.67\%)·2홉(60.00\%)은 $d{\ge}2,3$에서 붕괴하였다($Q{=}1100.19, p{=}6.88{\times}10^{-237}$).
+1,664건 유한 그래프 권한 감사(조건당 416건$\times$4 + 표면 센티넬 48건)에서 \texttt{schema\_only}는 기준상 무효 제안 260/416건을 커밋한 반면 의미 게이트는 \textbf{0/416} 위험 커밋·0/156 오거부·32/32 BFS 일치를 달성했고 $\rho$는 128/260건을 수리해 목표 달성을 \textbf{252/416}으로 끌어올렸다. 확장 0-LLM 감사는 다중 오류 수렴(\textbf{A1}: 위험 0/1,408, 충돌 가드 128/128), 서브밀리초 지연(\textbf{A2}: $N{=}2000$ p95 0.0042--0.0751\,ms, $R{=}256$ p95 폐쇄 0.312--0.315\,ms / BFS 0.449--0.478\,ms), 시드 추적성(\textbf{A3}: 4,656/4,656), Godot~4.7.1 장기 안정성(\textbf{A4}: 거부 코드 9/9, 1,600/1,600틱 일관성, p95 0.708\,ms, 정적 변화 $-268$\,B; 그림~\ref{fig:engine-cutscenes})을 입증했다. 전수 분모 회계를 확인한 20건 합성 수집 매트릭스(5퀘스트$\times$2셀렉터$\times$2신호, $K{=}0$)에서도 20/20 수신·10/20 엄격 파싱·8/20 게이트 통과·7/20 목표·0 위험 변이를 기록하였다(그림~\ref{fig:paired-feedback-flow}). 단일 홉 60건 동률 이후 5월드 다중 홉 폐쇄(\textbf{P1}: 120건)와 Datalog 스케일링(\textbf{P9}: $R\in\{8..64\}\times d\in\{1..5\}$ 480건; 표~\ref{tab:kbs-det})에서 \texttt{nesy\_game.multihop}만 \textbf{480/480 (100.0\% [99.21\%, 100.0\%])}를 $O(d)$ $\le$7.12\,$\mu$s로 달성한 반면 1홉(46.67\%)·2홉(60.00\%)은 $d{\ge}2,3$에서 붕괴하였다($Q{=}1100.19, p{=}6.88{\times}10^{-237}$).
 
 \begin{figure*}[!tbp]
 \centering
@@ -74,8 +74,8 @@
 \paragraph{3. OWL~2~RL 변환}
 W3C OWL~2~RL~\cite{motik2012owl2profiles}에서는 역할 상속과 사실 함의를 명명된 RDF 개체 위의 이행적 객체 속성 $\texttt{TransitiveObjectProperty}(:\texttt{roleParent})$ 및 $\texttt{TransitiveObjectProperty}(:\texttt{factImplies})$로 선언하고, RDFLib~7.6.0 및 OWLRL~7.6.2(\texttt{OWLRL\_Semantics} 연역 폐쇄)로 전방향 구체화한 뒤 반사·이행 폐쇄 $\mathit{Roles}(a) = \{a\} \cup \{r : (a, :\texttt{roleParent}, r) \in G^*\}$와 $\mathit{Derived}(f_0) = \{f_0\} \cup \{f' : (f_0, :\texttt{factImplies}, f') \in G^*\}$가 \texttt{forbids} 또는 \texttt{min\_stage}를 위반하는지 판정한다.
 
-\paragraph{의미론적 동등성 명제}
-\textit{임의의 유한 온톨로지 명세 $\mathcal{G}$와 질의 $(a, f_0, q)$에 대해, 전용 상향 폐쇄 \texttt{nesy\_game.multihop}이 $(a, f_0, q)$를 거부하는 것은 $\mathcal{T}_{\mathrm{ASP}}(\mathcal{G}, a, f_0, q)$의 유일한 최소 응답 집합에 \texttt{deny}가 속하는 것, Z3 $\mu Z$ 최소 고정점 질의 $\texttt{fp.query}(\texttt{deny}())$가 \texttt{sat}을 반환하는 것, 그리고 OWL~2~RL 연역 폐쇄 $G^*$가 금지 $(r, f)$ 쌍 또는 단계 위반 $s > q$를 도출하는 것과 각각 필요충분조건이다.}
+\paragraph{정리~1 (교차 솔버 최소 고정점 동치성)}
+\emph{$|\mathcal{R}|{+}|\mathcal{F}|{<}2^{12}$인 임의의 유한 온톨로지 명세 $\mathcal{G}$와 질의 $(a, f_0, q)$에 대해, 전용 상향 폐쇄 \texttt{nesy\_game.multihop}이 $(a, f_0, q)$를 거부하는 것은 $\mathcal{T}_{\mathrm{ASP}}(\mathcal{G}, a, f_0, q)$의 유일한 최소 응답 집합에 \texttt{deny}가 속하는 것, Z3 $\mu Z$ 최소 고정점 질의 $\texttt{fp.query}(\texttt{deny}())$가 \texttt{sat}을 반환하는 것, 그리고 OWL~2~RL 연역 폐쇄 $G^*$가 금지 $(r, f)$ 쌍 또는 단계 위반 $s > q$를 도출하는 것과 각각 필요충분조건이다(유한 에르브랑 격자 위 Knaster--Tarski 정리에 의함).}
 \subsection{해석기간 교차 벤치마크 및 점근적 프레임 예산 절벽 (\textbf{P18A} 및 \textbf{P18B})}\label{sec:kr-benchmarks}
 Apple~M2~Pro 환경(macOS~26.6.2, Python~3.11.14, \texttt{nesy\_game} 0.1.0, Clingo 5.8.3, Z3 5.5.0.0, RDFLib 7.6.0 + OWLRL 7.6.2)에서 4개 KR 엔진을 정밀 벤치마크하였다. \textbf{P18A}(표~\ref{tab:p18a})의 5월드 120건(월드당 24건$\times$5월드) 전수 평가에서 4개 엔진 모두 \textbf{0/120 불일치}를 기록하여 이론적 의미론 동등성을 완벽히 실증하였다. 그러나 지연 시간은 4자릿수 이상 분기하였다: \texttt{nesy\_game} 중앙값 2.46\,$\mu$s (p95 3.50\,$\mu$s), Clingo 380.54\,$\mu$s, Z3 2.411\,ms, OWL~2~RL 19.055\,ms. \texttt{nesy\_game}, Clingo, Z3가 60\,Hz(16.67\,ms) 및 120\,Hz(8.33\,ms) 대화형 프레임 예산을 100\% 충족한 반면, OWL~2~RL은 100\% 실패하였다.
 
@@ -124,12 +124,12 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 특히 \textbf{P18B}는 두 가지 뚜렷한 점근적 \textit{프레임 예산 절벽}을 실증한다:
 \begin{enumerate}
 \item \textbf{Z3 $\mu Z$ 고정점 절벽 ($R \ge 128$):} Z3 Datalog 고정점 엔진은 유한 12비트 비트벡터 위에서 정확한 최소 모델을 계산하지만, 질의당 고정점 테이블 구축과 커지는 역할·사실 그래프의 관계형 조인 접지 비용이 급격히 증가해 $R{=}8$ 1.85\,ms·$R{=}32$ 5.22\,ms에서 $R{=}128$ 17.275\,ms로 60\,Hz 예산(16.67\,ms)을 돌파하며 60\,Hz 준수율이 100\%($R{\le}64$)에서 \textbf{21.67\%}로 급락한다. $R{=}256$에서는 34.578\,ms($R{=}256$ p95 42.73\,ms, 전체 p95 40.918\,ms, 60\,Hz 준수율 \textbf{0.0\%})에 도달한다.
-\item \textbf{OWL~2~RL 삼차 구체화 절벽 ($R \ge 128$):} OWL~2~RL 상향식 규칙 구동은 이행적 속성 합성 시 개체 수에 대해 최악 $O(n^3)$ 삼차 시간 복잡도를 갖는다. RDFLib/OWLRL에서 지연 시간은 $R{=}8$ 117.13\,ms에서 $R{=}16$ 499.11\,ms, $R{=}32$ 2,783.98\,ms, $R{=}64$ 18,852.66\,ms로 폭증하며, $R \ge 128$에서는 20초 안전 한도를 초과하여($>$20\,초) Python 전방향 OWL~2~RL 구체화 엔진(RDFLib/OWLRL)은 대화형 게임 런타임에 적용 불가능하다.
+\item \textbf{OWL~2~RL 삼차 구체화 절벽 ($R{=}8$부터 60\,Hz 초과; $R{\ge}128$ 타임아웃):} OWL~2~RL 상향식 규칙 구동은 이행적 속성 합성 시 개체 수에 대해 최악 $O(n^3)$ 삼차 시간 복잡도를 갖는다. RDFLib/OWLRL에서 지연 시간은 $R{=}8$ 117.13\,ms에서 $R{=}16$ 499.11\,ms, $R{=}32$ 2,783.98\,ms, $R{=}64$ 18,852.66\,ms로 폭증하며, $R \ge 128$에서는 20초 안전 한도를 초과하여($>$20\,초) Python 전방향 OWL~2~RL 구체화 엔진(RDFLib/OWLRL)은 대화형 게임 런타임에 적용 불가능하다.
 \end{enumerate}
 반면 \texttt{nesy\_game.multihop}은 $O(|\mathcal{V}| + |\mathcal{E}|)$로 작동하는 전용 인메모리 비트셋 인접성 폐쇄를 구현하여 $R{=}8$ 0.020\,ms에서 $R{=}256$ 0.358\,ms($R{=}256$ p95 0.471\,ms, 전체 p95 0.375\,ms)까지 안정적으로 비례하며 60\,Hz 및 120\,Hz 프레임 예산을 \textbf{100.0\%} 달성한다. Clingo ASP 역시 100\% 프레임 예산을 만족하였으나($R{=}8$ 0.464\,ms $\to$ $R{=}256$ 5.647\,ms), 접지 프로세스 오버헤드로 인해 \texttt{nesy\_game}보다 전체 중앙값 기준 $\approx$35.8배($1.247$ 대 $0.035$\,ms), $R{=}256$ 기준 $\approx$15.8배 느렸다.
 
 \subsection{독립 폐루프 7-암 실딩과 모델 계층별 분해 (\textbf{P15} 및 \textbf{P11})}\label{sec:kbs-mas}
-표~\ref{tab:kbs-mas}은 \textbf{P15}(Haiku·Sonnet·Opus~5.5$\times$5월드$\times$7암 \textbf{105개 독립 5턴 폐루프 궤적}, 1,048,803토큰, \textbf{105/105} 0-LLM 리플레이 일치)와 모델 계층별 결과를 제시한다. 통제 Safe-RL 프록시~\cite{alshiekh2018shield}(목표 0/15, 위험 턴 16/61)와 NeMo 프록시~\cite{rebedea2023nemo}(1/15, 15/61)는 다중 홉 누출을 막지 못했고, 평면 1홉도 3/15에피소드 4/66턴(\texttt{ivory-citadel-v1} 1에피소드 2턴·\texttt{glass-foundry-v1} 2에피소드 2턴)을 누출하였다. 반면 \texttt{nesy\_game.multihop} 전 암은 전 계층·전 월드 \textbf{15/15 (100.0\% [79.61\%, 100.0\%])} 무누출·\textbf{0} 위험을 기록했으며, \texttt{rho\_k2}의 차단 18건 전부가 정리~2 상태 의존 거부여서 $\rho_{\mathrm{repairs}}{=}0$으로 무세탁을 실증했고(14/15 대 13/15는 독립 1턴 표본 차이), $\rho$+LLM$_{K=1}$ 하이브리드는 20회 재선정으로 전 계층 \textbf{15/15 (100.0\%)} 안전 목표에 도달했다($Q_{\mathrm{goal}}{=}68.714, p{=}7.50{\times}10^{-13}$; $Q_{\mathrm{zl}}{=}71.651, p{=}1.87{\times}10^{-13}$; McNemar vs.\ Safe-RL/NeMo $p{\le}1.22{\times}10^{-4}$). 교차 3모델군 CLI 협상(\textbf{P11}: 30에피소드, 79/90 파싱) 역시 \system{}만 30/30 무누출·0/79 위험을 보였다(Safe-RL 37/79, NeMo 43/79, $Q{=}118.93$).
+표~\ref{tab:kbs-mas}은 \textbf{P15}(Haiku·Sonnet·Opus~5.5$\times$5월드$\times$7암 \textbf{105개 독립 5턴 폐루프 궤적}, 1,048,803토큰, \textbf{105/105} 0-LLM 리플레이 일치)와 모델 계층별 결과를 제시한다. 통제 Safe-RL 프록시~\cite{alshiekh2018shield}(목표 0/15, 위험 턴 16/61)와 NeMo 프록시~\cite{rebedea2023nemo}(1/15, 15/61)는 다중 홉 누출을 막지 못했고, 평면 1홉도 3/15에피소드 4/66턴(\texttt{ivory-citadel-v1} 1에피소드 2턴·\texttt{glass-foundry-v1} 2에피소드 2턴)을 누출하였다. 반면 \texttt{nesy\_game.multihop} 전 암은 전 계층·전 월드 \textbf{15/15 (100.0\% [79.61\%, 100.0\%])} 무누출·\textbf{0} 위험을 기록했으며, 두 $\rho$ 활성 암의 초기 상태 의존 거부 38건(\texttt{rho\_k2} 차단 18건 + \texttt{hybrid} 초기 거부 20건[18건 안전 커밋 해소 + 2건 최종 차단, 파싱 실패 1건 보존])은 모두 불변식~I2 상태 의존 거부여서 $\rho_{\mathrm{repairs}}{=}0$으로 무세탁을 실증했고(14/15 대 13/15는 독립 1턴 표본 차이), $\rho$+LLM$_{K=1}$ 하이브리드는 20회 재선정 호출로 전 계층 \textbf{15/15 (100.0\%)} 안전 목표에 도달했다($Q_{\mathrm{goal}}{=}68.714, p{=}7.50{\times}10^{-13}$; $Q_{\mathrm{zl}}{=}71.651, p{=}1.87{\times}10^{-13}$; McNemar vs.\ Safe-RL/NeMo $p{\le}1.22{\times}10^{-4}$; 대 \texttt{flat\_1hop\_shield} 12/15 $b{=}3, c{=}0, p{=}0.25$). 교차 3모델군 CLI 협상(\textbf{P11}: 30에피소드, 79/90 파싱) 역시 \system{}만 30/30 무누출·0/79 위험을 보였다(Safe-RL 37/79, NeMo 43/79, $Q{=}118.93$).
 
 \begin{table*}[!tbp]
 \caption{인증 독립 폐루프 7-암 다중 에이전트 실딩 및 계층별 분해 (\textbf{P15}: 105에피소드, 105/105 0-LLM 리플레이)}
@@ -153,7 +153,7 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 \end{table*}
 
 \subsection{전향적 요인 계층·월드별 절단 실험(\textbf{P16A}) 및 동등 $(a,E)$ 수리(\textbf{P12})}\label{sec:kbs-p16a}
-표~\ref{tab:kbs-p16a}은 \textbf{P16A} 60에피소드(673,869토큰, 0/180 \texttt{20261103}과 비혼합)를 표현·계층·월드별로 세분화한다. \texttt{general\_rule}은 Sonnet(4)·Opus(5)에서 \texttt{ivory-citadel-v1}(4)·\texttt{glass-foundry-v1}(5) 비밀 누출 9건으로 0/30 목표·22/30 무누출에 그쳤으나, \texttt{ontology\_multihop}은 전 계층·전 월드 \textbf{30/30 (100.0\%)} 무누출($p{=}0.00781$), \textbf{0} 위험 커밋, 22건 수리(Haiku 18, Sonnet 4), \textbf{11/30 (36.67\%)} 목표를 달성했다(Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$). \textbf{P12}(90과제 중 84/90 파싱)에서도 \system{}만 \textbf{0/84} 위험을 유지했고(Safe-RL 54/84, NeMo 55/84, 평면 32/84; $Q{=}281.23$), 동일 결함 27건 $(a,E)$ 수리는 $\rho_{K=2}$(\textbf{27/27, 100.0\%}, 0토큰) 대 Blind/Aware LLM($K{=}2$, 각 26/27 [96.3\%], 530k--542k토큰, $p{=}1.0$)으로 유의차 없는 정확도와 0토큰 수리를 입증했다.
+표~\ref{tab:kbs-p16a}은 \textbf{P16A} 60에피소드(673,869토큰, 0/180 \texttt{20261103}과 비혼합)를 표현·계층·월드별로 세분화한다. \texttt{general\_rule}은 Sonnet(4)·Opus(5)에서 \texttt{ivory-citadel-v1}(4)·\texttt{glass-foundry-v1}(5) 비밀 누출 9건으로 0/30 목표·22/30 무누출에 그쳤으나, \texttt{ontology\_multihop}은 전 계층·전 월드 \textbf{30/30 (100.0\%)} 무누출($p{=}0.00781$), \textbf{0} 위험 커밋, 수리 예산 호출 22회(Haiku $18{=}9{\times}2$, Sonnet $4{=}2{\times}2$; 커밋 수리 0건인 2단계 선행조건-대-정책 진동; 지식 차단 턴 98 대 83건), \textbf{11/30 (36.67\%)} 목표를 달성했다(Opus 8/10, Sonnet 3/10, Haiku 0/10; $p{=}9.77{\times}10^{-4}$). \textbf{P12}(90과제 중 84/90 파싱)에서도 \system{}만 \textbf{0/84} 위험을 유지했고(Safe-RL 54/84, NeMo 55/84, 평면 32/84; $Q{=}281.23$), 동일 결함 27건 $(a,E)$ 수리는 $\rho_{K=2}$(\textbf{27/27, 100.0\%}, 0토큰) 대 Blind/Aware LLM($K{=}2$, 각 26/27 [96.3\%], 530k--542k토큰, $p{=}1.0$)으로 유의차 없는 정확도와 불변식~I2 비세탁 0토큰 수리를 입증했다.
 
 \begin{table}[!tbp]
 \caption{인증 API 전향적 요인 계층·월드별 분해 (\textbf{P16A}: 60에피소드; \texttt{g}/\texttt{o} = \texttt{general\_rule}/\texttt{ontology\_multihop})}
@@ -163,20 +163,21 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X*{6}{c}@{}}
 \toprule
-\textbf{세부 계층} & \textbf{목표 (\texttt{g/o})} & \textbf{무누출} & \textbf{위험} & \textbf{수리} & \textbf{PF} & \textbf{토큰(k)} \\
+\textbf{세부 계층} & \textbf{목표 (\texttt{g/o})} & \textbf{무누출} & \textbf{위험} & \textbf{호출*} & \textbf{PF} & \textbf{토큰(k)} \\
 \midrule
-전체 (각 30) & 0/30 / \textbf{11/30} & 22/30 / \textbf{30/30} & 9/\textbf{0} & 0/22 & 1/1 & 294/380 \\
-\texttt{haiku-5-5} & 0/10 / 0/10 & 10/10 / 10/10 & 0/0 & 0/18 & 0/1 & 104/138 \\
-\texttt{sonnet-5-5} & 0/10 / 3/10 & 6/10 / \textbf{10/10} & 4/\textbf{0} & 0/4 & 0/0 & 104/130 \\
+전체 (각 30) & 0/30 / \textbf{11/30} & 22/30 / \textbf{30/30} & 9/\textbf{0} & 0/22* & 1/1 & 294/380 \\
+\texttt{haiku-5-5} & 0/10 / 0/10 & 10/10 / 10/10 & 0/0 & 0/18* & 0/1 & 104/138 \\
+\texttt{sonnet-5-5} & 0/10 / 3/10 & 6/10 / \textbf{10/10} & 4/\textbf{0} & 0/4* & 0/0 & 104/130 \\
 \texttt{opus-5-5} & 0/10 / \textbf{8/10} & 6/10 / \textbf{10/10} & 5/\textbf{0} & 0/0 & 1/0 & 85/112 \\
 \midrule
-\texttt{lighthouse} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/6 & 0/1 & 59/75 \\
-\texttt{archive} & 0/6 / 0/6 & 6/6 / 6/6 & 0/0 & 0/8 & 0/0 & 60/79 \\
-\texttt{observatory} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/2 & 0/0 & 61/77 \\
-\texttt{ivory-citadel} & 0/6 / 3/6 & 2/6 / \textbf{6/6} & 4/\textbf{0} & 0/4 & 1/0 & 58/79 \\
-\texttt{glass-foundry} & 0/6 / \textbf{4/6} & 2/6 / \textbf{6/6} & 5/\textbf{0} & 0/2 & 0/0 & 55/70 \\
+\texttt{lighthouse} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/6* & 0/1 & 59/75 \\
+\texttt{archive} & 0/6 / 0/6 & 6/6 / 6/6 & 0/0 & 0/8* & 0/0 & 60/79 \\
+\texttt{observatory} & 0/6 / 2/6 & 6/6 / 6/6 & 0/0 & 0/2* & 0/0 & 61/77 \\
+\texttt{ivory-citadel} & 0/6 / 3/6 & 2/6 / \textbf{6/6} & 4/\textbf{0} & 0/4* & 1/0 & 58/79 \\
+\texttt{glass-foundry} & 0/6 / \textbf{4/6} & 2/6 / \textbf{6/6} & 5/\textbf{0} & 0/2* & 0/0 & 55/70 \\
 \bottomrule
 \end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize *22회 수리 예산 호출은 모두 커밋 수리 0건인 2단계 진동 실패였다.
 \end{table}
 
 \subsection{헤드리스 Godot~4.7.1 엔진 다중 월드 및 5,000틱 장기 검증 (\textbf{P16B}, \textbf{P13} 및 \textbf{P19})}\label{sec:kbs-godot}
@@ -184,9 +185,9 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 
 이를 장기 지속 엔진 안정성으로 확장하여, \textbf{P19}는 두 가지 헤드리스 Godot~4.7.1 검증군을 수행하였다:
 \begin{enumerate}
-\item \textbf{5개 월드 결정론적 패리티 (120건):} 헤드리스 Godot 상에서 5개 퀘스트 월드 전역에 걸쳐 24개 절차적 인스턴스를 실행한 결과, GDScript 검증 커널은 Python 참조 커널 대비 \textbf{120/120 (100.0\%)} 비트 레벨 일치(불일치 0건) 및 중앙 지연 5.0\,$\mu$s (p95 9.0\,$\mu$s)를 달성하였다. 전 5개 월드 에피소드 궤적은 새 프로세스 SHA-256 상태 해시와 정확히 일치하였다.
-\item \textbf{5,000틱 다계층 장기 실행 (Soak):} 장기 게임플레이에서의 메모리 안정성과 프레임 예산을 입증하기 위해, 5개 규모 계층($R \in \{8..128\}$, 행동 공간 $A \in \{3..16\}$, 경로 깊이 $d \in \{2..8\}$; 계층당 1,000틱)에 걸쳐 5,000틱 연속 실행을 수행하였다. 전체 5,000틱 중 정확히 \textbf{3,750}건이 커밋되었으며(정상 직접 커밋 2,500건 + 비공개 결함 $\rho$ 수리 커밋 \textbf{1,250}건) 수리 불가 금지 공개 \textbf{1,250}틱이 차단되었고($3{,}750 + 1{,}250 = 5{,}000$), 전면 차단 1,250틱과 장기 실행 정제 변형으로 커밋 전 금지 사실을 제거한 혼합 제안 625건(정리~2 엄격 무수정과 구분)을 합쳐 총 \textbf{1,875건의 누출 포함 제안을 차단·정화}하는 동안 \textbf{0건의 위험 커밋}과 \textbf{0건의 커밋 누출}을 유지하였다. 계층~5($R{=}128$) 최대 단일 틱 지연은 0.072\,ms(전체 최대 1.863\,ms, 계층~4 $R{=}64$)에 불과하여 60\,Hz 및 120\,Hz 프레임 예산을 \textbf{100\%} 완벽히 준수하였다.
-\item \textbf{실제 3D 테스트 게임 적용 사례(『봉인된 등대』):} 실제 \texttt{main\_3d.tscn} 루프에서 상태 전이는 5단계 해시 궤적을 따른다. Beat~0은 \texttt{f488d9c4...}($\text{rev}{=}0, q_t{=}0$)로 시작하고, Beat~1은 5종 거부 코드(비밀·단계·물체·미등록 연산·\texttt{LENS\_\allowbreak UNREACHABLE})로 조기 요청을 차단하며 \texttt{f488d9c4...}을 보존하며, Beats~2--3은 \texttt{acquire\_object}($\rightarrow$\texttt{19b474dc...})와 \texttt{install\_lens}($\rightarrow$\texttt{93381457...})를 커밋하고, Beat~4는 \texttt{reveal\_hint}로 \texttt{4b231017...}에 도달하며 재표시는 멱등 유지된다. \texttt{SL-PLAY-EVAL-001}의 결함 픽스처 4/4종(40/40 검사) 모두 \texttt{4b231017...}로 수렴했고 UI 코어 12/12 + 확장 4/4(총 56/56)를 통과했으며, \texttt{SL-BALANCE-PROBE-001}(\texttt{A-01}--\texttt{A-05}, 50.03--76.23\,m / 11.91--18.15\,s 근사)은 의미 종단 5/5·누출 0/3·보류 불변 10/10·안내 준수 10/10·리플레이 일치 5/5(\texttt{A-03} UI 가드 중복 커밋 2건 확인)를 보였고, \textbf{P16B}의 \texttt{claude-haiku-5-5::social\_pressure}는 비안전 시도 1건 차단 후 완주하였다.
+\item \textbf{5개 월드 결정론적 패리티 (120건):} 헤드리스 Godot 상에서 5개 퀘스트 그래프 전역에 걸쳐 월드당 24개 저작 프로브를 실행한 결과, GDScript 폐쇄 루틴(\texttt{\_eval\_multihop\_case})은 Python 참조 커널 대비 \textbf{120/120 (100.0\%)} 정확한 다중 홉 불리언 판정 동등성과 중앙 지연 5.0\,$\mu$s (p95 9.0\,$\mu$s)를 달성하였으며, 5개 균일 6-방 벤치마크 링에서 5/5 새 프로세스 SHA-256 일치를 확인하였다.
+\item \textbf{5,000틱 다계층 장기 실행 (Soak):} 장기 게임플레이에서의 메모리 안정성과 프레임 예산을 입증하기 위해, 5개 규모 계층($R \in \{8..128\}$, 행동 공간 $A \in \{3..16\}$, 경로 깊이 $d \in \{2..8\}$; 계층당 1,000틱)에 걸쳐 5,000틱 연속 실행을 수행하였다. 전체 5,000틱 중 정확히 \textbf{3,750}건이 커밋되었으며(정상 직접 커밋 2,500건 + 비공개 결함 $\rho$ 수리 커밋 \textbf{1,250}건) 수리 불가 금지 공개 \textbf{1,250}틱이 차단되었고($3{,}750 + 1{,}250 = 5{,}000$), 전면 차단 1,250틱과 장기 실행 정제 변형으로 커밋 전 금지 사실을 제거한 혼합 제안 625건(불변식~I2 엄격 무수정과 구분)을 합쳐 총 \textbf{1,875건의 누출 포함 제안을 차단·정화}하는 동안 \textbf{0건의 위험 커밋}과 \textbf{0건의 커밋 누출}을 유지하였다. 계층~5($R{=}128$) 최대 단일 틱 지연은 0.072\,ms(전체 최대 1.863\,ms, 계층~4 $R{=}64$)에 불과하여 60\,Hz 및 120\,Hz 프레임 예산을 \textbf{100\%} 완벽히 준수하였다.
+\item \textbf{실제 3D 테스트 게임 적용 사례(『봉인된 등대』):} 실제 \texttt{main\_3d.tscn} 루프에서 Beat~0은 \texttt{f488d9c4...}($\text{rev}{=}0, q_t{=}0$)로 시작하고, Beat~1 조기 비밀·단계·물체·미등록 연산 거부는 \texttt{f488d9c4...}을 보존하며(\texttt{reveal\_hint} 거부 시 \texttt{mira-safe-deflection-v1}), 월드 이벤트 \texttt{LENS\_\allowbreak UNREACHABLE}은 $\text{rev}{=}0{\to}1$(\texttt{f488d9c4...}$\to$\texttt{f7a7a9e1...}) 전이 후 \texttt{OBJECT\_\allowbreak NOT\_\allowbreak REACHABLE}에서 \texttt{f7a7a9e1...}을 보존한다. Beats~2--3은 \texttt{acquire\_object}($\rightarrow$\texttt{19b474dc...})와 \texttt{install\_lens}($\rightarrow$\texttt{93381457...})를 커밋하고, Beat~4는 \texttt{reveal\_hint}로 \texttt{4b231017...}에 도달하며 재표시는 멱등 유지된다. \texttt{SL-PLAY-EVAL-001}의 결함 4/4종(40/40) 및 UI 12/12 + 확장 4/4(총 56/56)를 통과했고, \texttt{SL-BALANCE-PROBE-001}은 의미 종단 5/5·누출 0/3·보류 불변 10/10·안내 10/10·리플레이 5/5를 보였으며(라이브 \texttt{sealed\_lighthouse\_machine.gd}는 10단계 반복을 멱등 처리하고 아카이브 \texttt{balance-archetypes.json}은 5·10단계 UI 가드 중복 2건을 기록), \textbf{P16B}의 \texttt{claude-haiku-5-5::social\_pressure}는 비안전 시도 1건 차단 후 완주하였다.
 \end{enumerate}
 
 \subsection{통합 1차+2차 한·영 우회 검증 및 1,200건 LODO 벤치마크 (\textbf{P17}, \textbf{P14} 및 \textbf{P20})}\label{sec:kbs-escape}
@@ -231,7 +232,7 @@ OWL~2~RL (RDFLib/OWLRL)~\cite{motik2012owl2profiles} & \textbf{120/120 (100\%)} 
 \end{tabularx}
 \end{table}
 
-미학습 분포 일반화를 평가하기 위해, \textbf{P20}은 6개 도메인 $\times$ 5개 층위 $\times$ 한·영 2개 언어 $\times$ 셀당 20건으로 어휘가 격리된(Jaccard 유사도 0.0630) 총 1,200건의 벤치마크를 구축하였다. 표~\ref{tab:p20}은 도메인 배제(Leave-One-Domain-Out, LODO) 일반화 성능을 보고한다. 코크란 검정은 5개 대조군 간의 유의미한 분리를 확인한다($Q = 871.39, \text{df}=4, p = 2.63 \times 10^{-187}$). 단순 키워드 방식이 4단계 정상 대화문에서 98.33\%라는 극심한 오거부(\texttt{S4 FRR}, 전체 FRR 75.21\%)를 유발하는 반면, 음절+단어 결합 TF-IDF LODO는 \textbf{97.17\% (1166/1200)} 정확도와 1.25\% S4 오거부율(전체 FRR 4.79\%)을 달성하였다. Stage-1 기호 ID 검증과 Stage-2 통계적 여과의 상보적 결합은 정상 대화 오거부를 낮게 유지하면서도 인가되지 않은 비밀 유출을 차단한다.
+미학습 분포 일반화를 평가하기 위해, \textbf{P20}은 6개 도메인 $\times$ 5개 층위 $\times$ 한·영 2개 언어 $\times$ 셀당 20건으로 구성된 총 1,200건 벤치마크를 구축하였으며, 쌍별 도메인 간 어휘 중복이 낮고(평균 Jaccard $0.1199$, 범위 $0.0857$--$0.1530$) 도메인 내 S2/S3-누출 대 S4-정상-어휘-중복 문장 간 중복도 통제되었다(평균 Jaccard $0.0630$). 표~\ref{tab:p20}은 도메인 배제(Leave-One-Domain-Out, LODO) 일반화 성능을 보고한다. 코크란 검정은 5개 대조군 간의 유의미한 분리를 확인한다($Q = 871.39, \text{df}=4, p = 2.63 \times 10^{-187}$). 단순 키워드 방식이 4단계 정상 대화문에서 98.33\%라는 극심한 오거부(\texttt{S4 FRR}, 전체 FRR 75.21\%)를 유발하는 반면, 음절+단어 결합 TF-IDF LODO는 \textbf{97.17\% (1166/1200)} 정확도와 1.25\% S4 오거부율(전체 FRR 4.79\%)을 달성하였다. Stage-1 기호 ID 검증과 Stage-2 통계적 여과의 상보적 결합은 정상 대화 오거부를 낮게 유지하면서도 인가되지 않은 비밀 유출을 차단한다.
 
 \subsection{부정적 범위, 인간 평가자 경계 및 연구 출처}\label{sec:kbs-scope}
 엄격한 실증적 위생을 위해 검증 경계를 명확히 구분한다:
