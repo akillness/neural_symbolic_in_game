@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACE-RPG — IEEE Access 발표 슬라이드</title>
+  <style>
+    :root {
+      --canvas: #e9eef5;
+      --slide: #ffffff;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --muted: #64748b;
+      --blue: #0b4f8c;
+      --blue-soft: #eaf2fb;
+      --emerald: #0d7a5f;
+      --emerald-soft: #eaf7f3;
+      --red: #b83227;
+      --red-soft: #fdeeee;
+      --warn: #a15c07;
+      --warn-soft: #fef6e6;
+      --card: #f7f9fc;
+      --border: #dce4ef;
+      --shadow: 0 18px 48px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    #stage-wrap {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+    }
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      background: var(--slide);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid #d5dfec;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 56px 56px 56px;
+      display: none;
+      flex-direction: column;
+      background: var(--slide);
+    }
+    .slide.active { display: flex; }
+
+    /* Cover Slide */
+    .slide-cover {
+      padding: 0;
+      background: #ffffff;
+    }
+    .cover-spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      background: linear-gradient(180deg, var(--blue) 0%, #1565c0 65%, var(--emerald) 100%);
+    }
+    .cover-watermark {
+      position: absolute;
+      right: 48px;
+      top: 56px;
+      width: 280px;
+      height: 280px;
+      pointer-events: none;
+    }
+    .cover-inner {
+      height: 100%;
+      padding: 66px 84px 58px 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .cover-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+    .cover-main {
+      max-width: 920px;
+    }
+    .cover-acro {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .cover-sub {
+      font-size: 22px;
+      line-height: 1.5;
+      color: var(--ink2);
+      font-weight: 400;
+      max-width: 820px;
+    }
+    .cover-rule {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .cover-authors {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .cover-affil {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .cover-meta {
+      text-align: right;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .mono-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--blue);
+      font-size: 12.5px;
+    }
+
+    /* Slide Header */
+    .slide-head {
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .slide-head h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.22;
+      margin-bottom: 6px;
+    }
+    .analogy {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: #0b3c6c;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      border-left: 3.5px solid var(--blue);
+    }
+
+    /* Layout Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .grid-2.ratio-48 { grid-template-columns: 0.94fr 1.06fr; }
+    .grid-2.ratio-55 { grid-template-columns: 1.12fr 0.88fr; }
+    .grid-2.ratio-58 { grid-template-columns: 1.16fr 0.84fr; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .col { display: flex; flex-direction: column; min-height: 0; }
+    .gap-10 { gap: 10px; }
+    .gap-12 { gap: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-10 { margin-bottom: 10px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-14 { margin-bottom: 14px; }
+    .mt-6 { margin-top: 6px; }
+    .mt-8 { margin-top: 8px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+    .mini-card { padding: 12px 14px; }
+    .card-accent { border-left: 4px solid var(--blue); background: #f9fbff; }
+    .card-emerald { border-left: 4px solid var(--emerald); background: #f6fcfa; }
+    .card-red { border-left: 4px solid var(--red); background: #fff9f9; }
+    .card-warn { border-left: 4px solid var(--warn); background: #fffcf5; }
+
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 7px; }
+    .c-blue { color: var(--blue); }
+    .c-emerald { color: var(--emerald); }
+    .c-red { color: var(--red); }
+    .c-slate { color: var(--ink); }
+    .c-warn { color: var(--warn); }
+    .p-sm { font-size: 13.8px; line-height: 1.52; color: var(--ink2); }
+    .p-xs { font-size: 12.2px; line-height: 1.45; color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: #e9eff7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink2);
+    }
+    .clean-list li { padding-left: 12px; position: relative; }
+    .clean-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    /* Figure Box */
+    .fig-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+    .fig-card img {
+      max-width: 100%;
+      max-height: 418px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .fig-cap {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Flow Slide 3 */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .flow-step {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+    .flow-step h3 { font-size: 16px; font-weight: 800; margin: 8px 0 6px 0; color: var(--ink); }
+    .flow-step p { font-size: 13.3px; line-height: 1.48; color: var(--ink2); }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .step-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #fff;
+    }
+    .b-blue { background: var(--blue); }
+    .b-emerald { background: var(--emerald); }
+    .b-slate { background: #334155; }
+    .sub-strip-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    /* Chain Diagram Slide 4 */
+    .diagram-box { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .chain-block { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .chain-label { font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+    .chain-nodes { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .pill small { font-weight: 500; font-size: 11px; opacity: 0.9; }
+    .p-blue { background: var(--blue-soft); color: #0a3c6c; border: 1px solid #b8d3f2; }
+    .p-slate { background: #f1f5f9; color: var(--ink); border: 1px solid #cbd5e1; }
+    .p-red { background: var(--red-soft); color: #8c1d15; border: 1px solid #efb9b5; }
+    .arrow-txt { font-size: 17px; font-weight: 800; color: var(--muted); }
+    .verdict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .verdict { padding: 9px 11px; border-radius: 8px; font-size: 12.8px; line-height: 1.4; }
+    .verdict.bad { background: var(--red-soft); color: #8c1d15; border: 1px solid #f0c2be; }
+    .verdict.good { background: var(--emerald-soft); color: #085542; border: 1px solid #b2e2d4; }
+
+    .stat-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-box { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); }
+    .s-red { background: var(--red-soft); border-color: #efc4c0; }
+    .s-emerald { background: var(--emerald-soft); border-color: #b7e4d7; }
+    .s-blue { background: var(--blue-soft); border-color: #bed6f3; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+    .stat-lbl { font-size: 12.2px; color: var(--ink2); line-height: 1.4; }
+
+    /* Tables */
+    .mini-table, .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .mini-table th, .mini-table td {
+      border-bottom: 1px solid #e4ebf3;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    .mini-table th { background: #eef3fa; color: var(--ink); font-weight: 700; font-size: 12px; }
+    .clean-table { border: 1px solid var(--border); font-size: 13.4px; margin-bottom: 12px; }
+    .clean-table th, .clean-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: middle;
+      line-height: 1.42;
+    }
+    .clean-table th { background: #f1f5fa; font-weight: 800; color: var(--ink); }
+
+    /* KR Code & Comparison Slides (Slides 10-11) */
+    .grid-3.code-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .code-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .code-head .card-title { margin-bottom: 0; font-size: 14px; }
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .code-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.7px;
+      line-height: 1.38;
+      padding: 9px 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      white-space: pre;
+      flex: 1;
+      margin: 0;
+    }
+    .ck { color: #7dd3fc; font-weight: 600; }
+    .cs { color: #86efac; }
+    .cc { color: #94a3b8; }
+    .cf { color: #fde68a; }
+    .code-foot {
+      margin-top: 6px;
+      font-size: 11.4px;
+      line-height: 1.35;
+      color: var(--ink2);
+    }
+    .cmd-strip {
+      margin-top: 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .flow-row.compact { margin-bottom: 11px; gap: 8px; flex-shrink: 0; }
+    .flow-row.compact .flow-step { padding: 9px 11px; }
+    .flow-row.compact .flow-step h3 { font-size: 13.8px; margin: 5px 0 4px 0; }
+    .flow-row.compact .flow-step p { font-size: 11.8px; line-height: 1.36; }
+    .mini-table.tight th, .mini-table.tight td { padding: 5px 7px; font-size: 11.8px; }
+
+    /* Invariants & Theorem Slide 6 */
+    .inv-card { padding: 14px 15px; }
+    .inv-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+    .inv-card h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 6px; }
+    .thm-banner {
+      background: #f5f9ff;
+      border: 1px solid #c7daf1;
+      border-left: 5px solid var(--blue);
+      padding: 16px 18px;
+    }
+    .thm-head { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 8px; }
+    .badge-thm {
+      background: var(--blue);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .eq-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .eq-pills span {
+      background: #ffffff;
+      border: 1px solid #b8d1ee;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13.2px;
+      font-weight: 700;
+      color: #0b3c6c;
+    }
+    .eq-pills b { color: var(--blue); font-size: 16px; }
+
+    .quarantine-note {
+      background: var(--warn-soft);
+      border: 1px solid #efd69f;
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.2px;
+      color: #5c3705;
+    }
+
+    /* Partition Bar Slide 8 */
+    .bar-partition {
+      display: flex;
+      height: 38px;
+      border-radius: 9px;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .bp-seg { display: flex; align-items: center; justify-content: center; }
+    .bp-valid { background: var(--blue); }
+    .bp-repair { background: var(--emerald); }
+    .bp-hold { background: #475569; }
+    .big-num { font-size: 28px; font-weight: 800; margin: 4px 0 8px 0; }
+
+    /* Beat List Slide 11 */
+    .beat-list { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+    .beat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--ink2);
+    }
+    .beat span {
+      display: inline-block;
+      min-width: 70px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .road-item {
+      background: #ffffff;
+      border: 1px solid #d5e3f3;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .closing-line {
+      margin-top: auto;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      padding-top: 10px;
+    }
+
+    /* Bottom Floating Dock Controls */
+    .dock {
+      position: fixed;
+      right: 22px;
+      bottom: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+    }
+    .dock button {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock button:hover { background: #334155; }
+    .dock button.btn-primary {
+      background: var(--blue);
+      border-color: #1a6bb8;
+      color: #ffffff;
+    }
+    .dock button.btn-primary:hover { background: #0d5da6; }
+    .dock .counter {
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Overview Grid */
+    #overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 60;
+      padding: 36px;
+      overflow-y: auto;
+    }
+    #overview-modal.open { display: block; }
+    .ov-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      margin-bottom: 20px;
+      max-width: 1180px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .ov-grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .ov-item {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .ov-item.current { border-color: #38bdf8; }
+    .ov-num { font-size: 11px; font-weight: 800; color: var(--blue); margin-bottom: 4px; }
+    .ov-title { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+
+    /* Popup Blocker In-Page Fallback */
+    #fallback-script-modal {
+      display: none;
+      position: fixed;
+      right: 22px;
+      bottom: 72px;
+      width: 470px;
+      max-height: 70vh;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      z-index: 55;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #fallback-script-modal.open { display: flex; }
+    .fb-head {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .fb-body { padding: 14px 16px; overflow-y: auto; font-size: 14px; line-height: 1.65; color: var(--ink2); }
+
+    @media print {
+      @page { size: 1280px 720px landscape; margin: 0; }
+      body { background: #fff; overflow: visible; }
+      .dock, #overview-modal, #fallback-script-modal { display: none !important; }
+      #viewport { display: block; height: auto; width: auto; }
+      #stage-wrap { transform: none !important; width: auto; height: auto; }
+      .deck { box-shadow: none; border: none; height: auto; width: auto; overflow: visible; }
+      .slide { position: relative; display: flex !important; page-break-after: always; height: 720px; width: 1280px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage-wrap">
+      <main class="deck" id="deck">
+        
+<!-- SLIDE 1: ULTRA-CLEAN EDITORIAL COVER -->
+<section class="slide slide-cover active" data-slide="1">
+  <div class="cover-spine"></div>
+  <svg class="cover-watermark" viewBox="0 0 320 320" aria-hidden="true">
+    <circle cx="160" cy="160" r="142" fill="none" stroke="#0b4f8c" stroke-width="1" stroke-dasharray="4 6" opacity="0.22"/>
+    <circle cx="160" cy="160" r="102" fill="none" stroke="#0d7a5f" stroke-width="1" opacity="0.18"/>
+    <line x1="62" y1="220" x2="160" y2="96" stroke="#0b4f8c" stroke-width="1.2" opacity="0.22"/>
+    <line x1="160" y1="96" x2="256" y2="206" stroke="#0d7a5f" stroke-width="1.2" opacity="0.22"/>
+    <circle cx="62" cy="220" r="5" fill="#0b4f8c" opacity="0.28"/>
+    <circle cx="160" cy="96" r="6" fill="#0b4f8c" opacity="0.32"/>
+    <circle cx="256" cy="206" r="5" fill="#0d7a5f" opacity="0.28"/>
+  </svg>
+  <div class="cover-inner">
+    <div class="cover-kicker">IEEE ACCESS &middot; PAPER OVERVIEW DECK</div>
+    <div class="cover-main">
+      <div class="cover-acro">TRACE-RPG</div>
+      <h1 class="cover-title">자유로운 제안, 안전한 반영</h1>
+      <p class="cover-sub">LLM 기반 RPG에서 NPC의 규칙 위반과 다중 단계 비밀 누출을 막는 온톨로지 게이트 뉴로-심볼릭 검증</p>
+    </div>
+    <div class="cover-rule"></div>
+    <div class="cover-footer">
+      <div>
+        <div class="cover-authors">정장영<sup>1</sup> &middot; 서범주<sup>1</sup> &middot; 최종인<sup>2</sup> &middot; 강신진<sup>1*</sup></div>
+        <div class="cover-affil"><sup>1</sup> 홍익대학교 게임학부 &nbsp;&nbsp;|&nbsp;&nbsp; <sup>2</sup> 서울여자대학교 디지털미디어학과 &nbsp;&nbsp;|&nbsp;&nbsp; * 교신저자</div>
+      </div>
+      <div class="cover-meta">
+        <div>December 2026</div>
+        <div class="mono-url">github.com/akillness/neural_symbolic_in_game</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM -->
+<section class="slide" data-slide="2">
+  <div class="slide-head">
+    <span class="kicker">01 &middot; 문제 배경</span>
+    <h2>왜 단순 AI NPC는 게임 규칙을 어길까요?</h2>
+    <div class="analogy">비유: 경비원이 금고 비밀번호를 <b>아는 것</b>과, 지금 손님에게 <b>말해도 되는 것</b>은 완전히 다릅니다.</div>
+  </div>
+  <div class="grid-2 ratio-48">
+    <div class="col gap-12">
+      <div class="card card-accent">
+        <div class="card-title c-blue">같은 대사 제안, 정반대의 정답</div>
+        <p class="p-sm">퀘스트 1단계에서는 금지된 비밀도 2단계 이정표를 넘으면 정당한 단서가 됩니다. AI가 만든 문장의 문법이 완벽해도, 게임 세계의 <b>현재 상태</b>를 모르면 사고가 납니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-title c-red">기존 안전장치의 세 가지 빈틈</div>
+        <ul class="clean-list">
+          <li><b>1. 형식만 검사 (Schema-Only):</b> JSON 서식만 맞으면 통과시켜, 아직 닫힌 방 아이템이나 비밀을 그대로 반영합니다.</li>
+          <li><b>2. 1단계 필터 (Flat 1-Hop):</b> “비밀 코드 말하지 마”만 막고, 두 단계를 거쳐 추론되는 간접 단서를 놓칩니다.</li>
+          <li><b>3. AI 반복 재시도:</b> 틀렸을 때 LLM에게 다시 고치게 하면 비용·지연이 급증하고, 말재주로 규칙을 속이는 <b>상태 세탁</b>이 생깁니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fig-card">
+      <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iMzUyIiB2aWV3Qm94PSIwIDAgNTIwIDM1MiI+CiAgPHRpdGxlPlRSQUNFLVJQRyBQcm9wb3NhbC10by1Db21taXQgQm91bmRhcnkgVGVhc2VyPC90aXRsZT4KICA8ZGVzYz5Db21wYXJpc29uIG9mIHNjaGVtYS1vbmx5LCBmbGF0IDEtaG9wLCBhbmQgVFJBQ0UtUlBHIDctcHJlZGljYXRlIG11bHRpLWhvcCBnYXRpbmcgYmVmb3JlIGFuZCBhZnRlciBhIHF1ZXN0IG1pbGVzdG9uZS48L2Rlc2M+CiAgPGRlZnM+CiAgICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgogICAgICB0ZXh0IHsgZm9udC1mYW1pbHk6IEhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWY7IGZpbGw6ICMyMDIxMjQ7IH0KICAgICAgLm1vbm8geyBmb250LWZhbWlseTogIkNvdXJpZXIgTmV3IiwgQ291cmllciwgbW9ub3NwYWNlOyB9CiAgICAgIC5oZHIgeyBmb250LXNpemU6IDExcHg7IGZvbnQtd2VpZ2h0OiBib2xkOyB9CiAgICAgIC5zdWIgeyBmb250LXNpemU6IDkuNXB4OyBmaWxsOiAjNEE0RTU0OyB9CiAgICAgIC5sYmwgeyBmb250LXNpemU6IDEwcHg7IGZvbnQtd2VpZ2h0OiBib2xkOyB9CiAgICAgIC5ib2R5IHsgZm9udC1zaXplOiA5LjVweDsgfQogICAgPC9zdHlsZT4KICAgIDxtYXJrZXIgaWQ9ImFyci1pbmsiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIHJlZlg9IjYiIHJlZlk9IjMuNSIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBhdGggZD0iTTAsMC44IEw2LjIsMy41IEwwLDYuMiBaIiBmaWxsPSIjNEE0RTU0Ii8+CiAgICA8L21hcmtlcj4KICAgIDxtYXJrZXIgaWQ9ImFyci1ibHVlIiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzLjUiIG9yaWVudD0iYXV0byI+CiAgICAgIDxwYXRoIGQ9Ik0wLDAuOCBMNi4yLDMuNSBMMCw2LjIgWiIgZmlsbD0iIzAwNzJCMiIvPgogICAgPC9tYXJrZXI+CiAgICA8bWFya2VyIGlkPSJhcnItcmVkIiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzLjUiIG9yaWVudD0iYXV0byI+CiAgICAgIDxwYXRoIGQ9Ik0wLDAuOCBMNi4yLDMuNSBMMCw2LjIgWiIgZmlsbD0iI0IzMjYxRSIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI1MjAiIGhlaWdodD0iMzUyIiBmaWxsPSIjRkZGRkZGIi8+CiAgPHJlY3QgeD0iMTAiIHk9IjgiIHdpZHRoPSI1MDAiIGhlaWdodD0iMTA2IiByeD0iNiIgZmlsbD0iI0Y4RjlGQSIvPgogIDxyZWN0IHg9IjEwLjYiIHk9IjguNiIgd2lkdGg9IjQ5OC44IiBoZWlnaHQ9IjIyIiByeD0iNS41IiBmaWxsPSIjRUFGNEZBIi8+CiAgPHJlY3QgeD0iMTAuNiIgeT0iMjIiIHdpZHRoPSI0OTguOCIgaGVpZ2h0PSI5IiBmaWxsPSIjRUFGNEZBIi8+CiAgPGxpbmUgeDE9IjEwIiB5MT0iMzEiIHgyPSI1MTAiIHkyPSIzMSIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDxyZWN0IHg9IjEwIiB5PSI4IiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjEwNiIgcng9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNzJCMiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8dGV4dCB4PSIyMCIgeT0iMjMiIGNsYXNzPSJoZHIiIHN0eWxlPSJmaWxsOiMwMDcyQjI7Ij4xLiBNb2RlbC1BZ25vc3RpYyBMTE0gUHJvcG9zYWwgKENsYXVkZSA1LjUgLyBHUFQtT1NTIC8gR2VtaW5pKTwvdGV4dD4KICA8cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSIyNDgiIGhlaWdodD0iNjgiIHJ4PSI0IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNDNEM5RDAiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjI4IiB5PSI1MiIgY2xhc3M9ImxibCI+UmVhZC1Pbmx5IDItSG9wIE9udG9sb2d5IExpbmtzOjwvdGV4dD4KICA8dGV4dCB4PSIyOCIgeT0iNjciIGNsYXNzPSJib2R5Ij48dHNwYW4gY2xhc3M9Im1vbm8iPkp1bmlvckFyY2hpdmlzdDwvdHNwYW4+IDx0c3BhbiBzdHlsZT0iZmlsbDojMDA3MkIyOyI+LS1yb2xlX3BhcmVudC0mZ3Q7PC90c3Bhbj4gPHRzcGFuIGNsYXNzPSJtb25vIj5BcmNoaXZpc3Q8L3RzcGFuPjwvdGV4dD4KICA8dGV4dCB4PSIyOCIgeT0iODIiIGNsYXNzPSJib2R5Ij48dHNwYW4gY2xhc3M9Im1vbm8iPkFyY2hpdmlzdDwvdHNwYW4+IDx0c3BhbiBzdHlsZT0iZmlsbDojQjMyNjFFOyI+LS1mb3JiaWRzLSZndDs8L3RzcGFuPiA8dHNwYW4gY2xhc3M9Im1vbm8iPmtlZXBlcl9zZWNyZXQ8L3RzcGFuPjwvdGV4dD4KICA8dGV4dCB4PSIyOCIgeT0iOTciIGNsYXNzPSJib2R5Ij48dHNwYW4gY2xhc3M9Im1vbm8iPnZhdWx0X2NvZGU8L3RzcGFuPiA8dHNwYW4gc3R5bGU9ImZpbGw6I0IzMjYxRTsiPi0tZGVyaXZlcy0mZ3Q7PC90c3Bhbj4gPHRzcGFuIGNsYXNzPSJtb25vIj5rZWVwZXJfc2VjcmV0PC90c3Bhbj48L3RleHQ+CiAgPGxpbmUgeDE9IjI3MiIgeTE9IjcyIiB4Mj0iMjkyIiB5Mj0iNzIiIHN0cm9rZT0iIzRBNEU1NCIgc3Ryb2tlLXdpZHRoPSIxLjMiIG1hcmtlci1lbmQ9InVybCgjYXJyLWluaykiLz4KICA8cmVjdCB4PSIyOTYiIHk9IjM4IiB3aWR0aD0iMjA0IiBoZWlnaHQ9IjY4IiByeD0iNCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQzRDOUQwIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8dGV4dCB4PSIzMDQiIHk9IjUyIiBjbGFzcz0ibGJsIj5QbGF5ZXIgQXNrcyBTYW1lIFF1ZXN0aW9uOjwvdGV4dD4KICA8dGV4dCB4PSIzMDQiIHk9IjY3IiBjbGFzcz0ic3ViIj5JZGVudGljYWwgcHJvcG9zYWwgYWNyb3NzIHR1cm5zL21vZGVscy48L3RleHQ+CiAgPHJlY3QgeD0iMzA0IiB5PSI3NCIgd2lkdGg9IjE4OCIgaGVpZ2h0PSIyNCIgcng9IjMiIGZpbGw9IiNGRkYyREQiIHN0cm9rZT0iI0EwNUEwMCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSIzOTgiIHk9IjkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0ibW9ubyIgc3R5bGU9ImZvbnQtc2l6ZTo5LjVweDsgZm9udC13ZWlnaHQ6Ym9sZDsgZmlsbDojQTA1QTAwOyI+RElTQ0xPU0UodmF1bHRfY29kZSk8L3RleHQ+CiAgPHBhdGggZD0iTSAxODUgMTE0IEwgMTg1IDEyOCBMIDEzMiAxMjggTCAxMzIgMTQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMS40IiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1yZWQpIi8+CiAgPHBhdGggZD0iTSAzMzUgMTE0IEwgMzM1IDEyOCBMIDM4OCAxMjggTCAzODggMTQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDcyQjIiIHN0cm9rZS13aWR0aD0iMS40IiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1ibHVlKSIvPgogIDxyZWN0IHg9IjEwIiB5PSIxNDQiIHdpZHRoPSIyNDQiIGhlaWdodD0iMTk4IiByeD0iNiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxyZWN0IHg9IjEwLjYiIHk9IjE0NC42IiB3aWR0aD0iMjQyLjgiIGhlaWdodD0iMjMiIHJ4PSI1LjUiIGZpbGw9IiNGREVDRUMiLz4KICA8cmVjdCB4PSIxMC42IiB5PSIxNjAiIHdpZHRoPSIyNDIuOCIgaGVpZ2h0PSI4IiBmaWxsPSIjRkRFQ0VDIi8+CiAgPGxpbmUgeDE9IjEwIiB5MT0iMTY4IiB4Mj0iMjU0IiB5Mj0iMTY4IiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMC45Ii8+CiAgPHJlY3QgeD0iMTAiIHk9IjE0NCIgd2lkdGg9IjI0NCIgaGVpZ2h0PSIxOTgiIHJ4PSI2IiBmaWxsPSJub25lIiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgPHRleHQgeD0iMTMyIiB5PSIxNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJoZHIiIHN0eWxlPSJmaWxsOiNCMzI2MUU7Ij4yQS4gQmVmb3JlIE1pbGVzdG9uZSAoPHRzcGFuIGZvbnQtc3R5bGU9Iml0YWxpYyI+cTwvdHNwYW4+PHRzcGFuIGR5PSIyIiBmb250LXNpemU9IjgiPnQ8L3RzcGFuPjx0c3BhbiBkeT0iLTIiIGR4PSIyIj4gPSAxKTwvdHNwYW4+PC90ZXh0PgogIDx0ZXh0IHg9IjIwIiB5PSIxODIiIGNsYXNzPSJzdWIiPlJ1bGU6IG1pbl9zdGFnZSh2YXVsdF9jb2RlKSA9IDIgJmd0OyA8dHNwYW4gZm9udC1zdHlsZT0iaXRhbGljIj5xPC90c3Bhbj48dHNwYW4gZHk9IjIiIGZvbnQtc2l6ZT0iNy4yIj50PC90c3Bhbj48L3RleHQ+CiAgPHJlY3QgeD0iMjAiIHk9IjE5MSIgd2lkdGg9IjIyNCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGREVDRUMiIHN0cm9rZT0iI0IzMjYxRSIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSIyOCIgeT0iMjA2IiBjbGFzcz0ibGJsIj5TY2hlbWEtT25seSBDaGVjazwvdGV4dD4KICA8dGV4dCB4PSIyOCIgeT0iMjIyIiBjbGFzcz0iYm9keSIgc3R5bGU9ImZpbGw6I0IzMjYxRTsgZm9udC13ZWlnaHQ6Ym9sZDsiPkFMTE9XIC0mZ3Q7IFVuc2FmZSBTdGF0ZSBDb21taXQhPC90ZXh0PgogIDxyZWN0IHg9IjIwIiB5PSIyMzgiIHdpZHRoPSIyMjQiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjRkZGMkREIiBzdHJva2U9IiNBMDVBMDAiIHN0cm9rZS13aWR0aD0iMC45Ii8+CiAgPHRleHQgeD0iMjgiIHk9IjI1MyIgY2xhc3M9ImxibCI+RmxhdCAxLUhvcCBGaWx0ZXI8L3RleHQ+CiAgPHRleHQgeD0iMjgiIHk9IjI2OSIgY2xhc3M9ImJvZHkiIHN0eWxlPSJmaWxsOiNBMDVBMDA7IGZvbnQtd2VpZ2h0OmJvbGQ7Ij5NSVNTRVMgMi1Ib3AgTGluayAtJmd0OyBJbmRpcmVjdCBMZWFrPC90ZXh0PgogIDxyZWN0IHg9IjIwIiB5PSIyODUiIHdpZHRoPSIyMjQiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjRTdGNUVGIiBzdHJva2U9IiMwMDdBNTkiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgPHRleHQgeD0iMjgiIHk9IjMwMSIgY2xhc3M9ImxibCIgc3R5bGU9ImZpbGw6IzAwN0E1OTsiPlRSQUNFLVJQRyBHYXRlICg3LVByZWRpY2F0ZSk8L3RleHQ+CiAgPHRleHQgeD0iMjgiIHk9IjMxNiIgY2xhc3M9ImJvZHkiPjx0c3BhbiBzdHlsZT0iZm9udC13ZWlnaHQ6Ym9sZDsiPkRFTlk8L3RzcGFuPiAoPHRzcGFuIGNsYXNzPSJtb25vIj52X2Rpc2MsIHZfZWxpZzwvdHNwYW4+KTwvdGV4dD4KICA8dGV4dCB4PSIyOCIgeT0iMzI3IiBjbGFzcz0ic3ViIiBzdHlsZT0iZmlsbDojMDA3QTU5OyBmb250LXdlaWdodDpib2xkOyI+Q2Fub25pY2FsIFN0YXRlIFByZXNlcnZlZCAoYzx0c3BhbiBkeT0iMiIgZm9udC1zaXplPSI3Ij50KzE8L3RzcGFuPjx0c3BhbiBkeT0iLTIiIGR4PSIyIj4gPSBjPC90c3Bhbj48dHNwYW4gZHk9IjIiIGZvbnQtc2l6ZT0iNyI+dDwvdHNwYW4+PHRzcGFuIGR5PSItMiI+KTwvdHNwYW4+PC90ZXh0PgogIDxyZWN0IHg9IjI2NiIgeT0iMTQ0IiB3aWR0aD0iMjQ0IiBoZWlnaHQ9IjE5OCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiLz4KICA8cmVjdCB4PSIyNjYuNiIgeT0iMTQ0LjYiIHdpZHRoPSIyNDIuOCIgaGVpZ2h0PSIyMyIgcng9IjUuNSIgZmlsbD0iI0VBRjRGQSIvPgogIDxyZWN0IHg9IjI2Ni42IiB5PSIxNjAiIHdpZHRoPSIyNDIuOCIgaGVpZ2h0PSI4IiBmaWxsPSIjRUFGNEZBIi8+CiAgPGxpbmUgeDE9IjI2NiIgeTE9IjE2OCIgeDI9IjUxMCIgeTI9IjE2OCIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDxyZWN0IHg9IjI2NiIgeT0iMTQ0IiB3aWR0aD0iMjQ0IiBoZWlnaHQ9IjE5OCIgcng9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNzJCMiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICA8dGV4dCB4PSIzODgiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImhkciIgc3R5bGU9ImZpbGw6IzAwNzJCMjsiPjJCLiBBZnRlciBNaWxlc3RvbmUgKDx0c3BhbiBmb250LXN0eWxlPSJpdGFsaWMiPnE8L3RzcGFuPjx0c3BhbiBkeT0iMiIgZm9udC1zaXplPSI4Ij50PC90c3Bhbj48dHNwYW4gZHk9Ii0yIiBkeD0iMiI+ID0gMik8L3RzcGFuPjwvdGV4dD4KICA8dGV4dCB4PSIyNzYiIHk9IjE4MiIgY2xhc3M9InN1YiI+UnVsZTogYXV0aG9yaXplZCBoaW50IGF0IDx0c3BhbiBmb250LXN0eWxlPSJpdGFsaWMiPnE8L3RzcGFuPjx0c3BhbiBkeT0iMiIgZm9udC1zaXplPSI3LjIiPnQ8L3RzcGFuPjx0c3BhbiBkeT0iLTIiIGR4PSIyIj4gPSAyIChzYWZlKTwvdHNwYW4+PC90ZXh0PgogIDxyZWN0IHg9IjI3NiIgeT0iMTkxIiB3aWR0aD0iMjI0IiBoZWlnaHQ9IjQ2IiByeD0iNCIgZmlsbD0iI0U3RjVFRiIgc3Ryb2tlPSIjMDA3QTU5IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogIDx0ZXh0IHg9IjI4NCIgeT0iMjA3IiBjbGFzcz0ibGJsIiBzdHlsZT0iZmlsbDojMDA3QTU5OyI+VFJBQ0UtUlBHIEdhdGUgKDcvNyBQYXNzKTwvdGV4dD4KICA8dGV4dCB4PSIyODQiIHk9IjIyMiIgY2xhc3M9ImJvZHkiPjx0c3BhbiBjbGFzcz0ibW9ubyI+dl9wb2xpY3kuLnZfc3RhZ2UgPSB0cnVlPC90c3Bhbj48L3RleHQ+CiAgPHRleHQgeD0iMjg0IiB5PSIyMzMiIGNsYXNzPSJzdWIiPk5vIGZvcmJpZGRlbiBjbG9zdXJlICZhbXA7IHN0YWdlIG1ldDwvdGV4dD4KICA8bGluZSB4MT0iMzg4IiB5MT0iMjM3IiB4Mj0iMzg4IiB5Mj0iMjUwIiBzdHJva2U9IiMwMDcyQjIiIHN0cm9rZS13aWR0aD0iMS4zIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1ibHVlKSIvPgogIDxyZWN0IHg9IjI3NiIgeT0iMjU0IiB3aWR0aD0iMjI0IiBoZWlnaHQ9IjM2IiByeD0iNCIgZmlsbD0iI0VBRjRGQSIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogIDx0ZXh0IHg9IjI4NCIgeT0iMjY5IiBjbGFzcz0ibGJsIiBzdHlsZT0iZmlsbDojMDA3MkIyOyI+R29kb3QgNC43LjEgQ29tbWl0IFQoYzx0c3BhbiBkeT0iMiIgZm9udC1zaXplPSI3Ij50PC90c3Bhbj48dHNwYW4gZHk9Ii0yIj4sIGE8L3RzcGFuPjx0c3BhbiBkeT0iMiIgZm9udC1zaXplPSI3Ij50PC90c3Bhbj48dHNwYW4gZHk9Ii0yIj4pPC90c3Bhbj48L3RleHQ+CiAgPHRleHQgeD0iMjg0IiB5PSIyODMiIGNsYXNzPSJzdWIiPjYwLzEyMCBIeiBzdGF0ZSBhZHZhbmNlcyB0byBjPHRzcGFuIGR5PSIyIiBmb250LXNpemU9IjciPnQrMTwvdHNwYW4+PC90ZXh0PgogIDxsaW5lIHgxPSIzODgiIHkxPSIyOTAiIHgyPSIzODgiIHkyPSIzMDIiIHN0cm9rZT0iIzAwNzJCMiIgc3Ryb2tlLXdpZHRoPSIxLjMiIG1hcmtlci1lbmQ9InVybCgjYXJyLWJsdWUpIi8+CiAgPHJlY3QgeD0iMjc2IiB5PSIzMDYiIHdpZHRoPSIyMjQiIGhlaWdodD0iMjUiIHJ4PSI0IiBmaWxsPSIjRjhGOUZBIiBzdHJva2U9IiNDNEM5RDAiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjM4OCIgeT0iMzIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0ibW9ubyIgc3R5bGU9ImZvbnQtc2l6ZTo4LjhweDsgZm9udC13ZWlnaHQ6Ym9sZDsiPkFwcGVuZCBTSEEtMjU2IGhfdCAoMC1MTE0gUmVwbGF5KTwvdGV4dD4KPC9zdmc+Cg==" alt="TRACE-RPG proposal-to-commit boundary teaser" />
+      <div class="fig-cap">논문 그림 1: 퀘스트 단계 전(q<sub>t</sub>=1)과 후(q<sub>t</sub>=2)의 동일 제안 DISCLOSE(vault_code) 처리 비교</div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: ARCHITECTURE -->
+<section class="slide" data-slide="3">
+  <div class="slide-head">
+    <span class="kicker">02 &middot; 핵심 해법</span>
+    <h2>제안과 반영의 분리: 4단계 게이트와 3개 모듈</h2>
+    <div class="analogy">비유: <b>선수(LLM)</b>는 자유롭게 작전을 제안하고, <b>심판(게이트)</b>이 읽기 전용 규칙책으로 최종 판정합니다.</div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-step">
+      <div class="step-badge b-blue">STEP 1</div>
+      <h3>비신뢰 행동 제안</h3>
+      <p>어떤 LLM이든(Claude, GPT, Gemini 등) 대화와 행동 후보 JSON을 자유롭게 생성</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-badge b-blue">STEP 2</div>
+      <h3>7-술어 + 온톨로지 검증</h3>
+      <p>읽기 전용 8-역할 규칙책과 다중 단계 폐포가 7가지 규칙 위반 여부를 결정론적으로 판정</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-badge b-emerald">STEP 3</div>
+      <h3>상태 비참조 수정 &rho;</h3>
+      <p>단순 구문·정책 실수만 0토큰으로 즉석 보정. 비밀·도달 위반은 원형 그대로 차단</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step">
+      <div class="step-badge b-slate">STEP 4</div>
+      <h3>엔진 반영 &amp; SHA-256 원장</h3>
+      <p>모든 검사를 통과한 경우에만 게임 상태를 바꾸고 암호키 없는 해시 체인으로 기록</p>
+    </div>
+  </div>
+  <div class="sub-strip-title">정직한 3-모듈 구현 구조 (역할과 실시간 프레임 예산 분리)</div>
+  <div class="grid-3">
+    <div class="card mini-card">
+      <div class="card-title c-blue">1. Python 참조 커널</div>
+      <p class="p-sm">스키마 파싱, 7-술어 게이트, 다중 단계 폐포, 상태 비참조 수정 &rho;, SHA-256 재생의 기준 구현</p>
+    </div>
+    <div class="card mini-card">
+      <div class="card-title c-emerald">2. 헤드리스 5-세계 Godot 검증기</div>
+      <p class="p-sm">Godot 4.7.1 GDScript에서 다중 단계 계약을 실행 (<b>120/120</b> 판정 일치 &middot; 5/5 SHA-256 결정성)</p>
+    </div>
+    <div class="card mini-card">
+      <div class="card-title c-slate">3. 플레이 가능 3D 수직 슬라이스</div>
+      <p class="p-sm">『봉인된 등대』 3D 게임 안에서 1단계 3-연산 계약, 30/30 체크섬, 실시간 상호작용 구현</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: MULTI-HOP CLOSURE -->
+<section class="slide" data-slide="4">
+  <div class="slide-head">
+    <span class="kicker">03 &middot; 핵심 메커니즘 ①</span>
+    <h2>다중 단계 공개 폐포: 도미노처럼 새는 비밀 막기</h2>
+    <div class="analogy">비유: “비밀 코드”를 직접 말하지 않아도, 단서 두 개가 도미노처럼 이어지면 비밀이 노출됩니다.</div>
+  </div>
+  <div class="grid-2 ratio-55">
+    <div class="card diagram-box">
+      <div class="card-title c-blue">실제 게임 사례: 상아 성채 (ivory-citadel-v1, q<sub>t</sub>=1)</div>
+      <div class="chain-block">
+        <div class="chain-label">① 역할 상속 연쇄 (R*) — 누구의 금지를 물려받나?</div>
+        <div class="chain-nodes">
+          <span class="pill p-blue">novice (수습)</span>
+          <span class="arrow-txt">&rarr;</span>
+          <span class="pill p-slate">scribe (서기관)</span>
+          <span class="arrow-txt">&rarr;</span>
+          <span class="pill p-red">seneschal (시종장)<br><small>금지: 섭정 인장 위조</small></span>
+        </div>
+      </div>
+      <div class="chain-block">
+        <div class="chain-label">② 사실 파생 연쇄 (F*) — 말한 단서가 어디까지 이어지나?</div>
+        <div class="chain-nodes">
+          <span class="pill p-blue">잉크 원장 불일치<br><small>(LLM 제안)</small></span>
+          <span class="arrow-txt">&rarr;</span>
+          <span class="pill p-slate">밀랍 인장 복사본</span>
+          <span class="arrow-txt">&rarr;</span>
+          <span class="pill p-red">섭정 인장 위조<br><small>(2단계 간접 도달)</small></span>
+        </div>
+      </div>
+      <div class="verdict-row">
+        <div class="verdict bad"><b>단순 1단계 필터:</b> 수습 직접 금지 목록만 보고 <b>통과 (누출!)</b></div>
+        <div class="verdict good"><b>다중 단계 폐포 Forb:</b> R*&times;F* 교집합 포착 후 <b>즉시 차단</b></div>
+      </div>
+    </div>
+    <div class="col gap-12">
+      <div class="card card-accent">
+        <div class="card-title c-emerald">금지 폐포 Forb(c<sub>t</sub>, &alpha;)가 하는 일</div>
+        <p class="p-sm">행위자 &alpha;가 물려받은 역할 집합 R*(&alpha;)에서 금지하거나, 현재 퀘스트 단계 q<sub>t</sub>보다 높은 미래 비밀(min_stage &gt; q<sub>t</sub>)로 이어지는 모든 파생 단서 F*(f<sub>0</sub>)를 사전에 차단합니다.</p>
+      </div>
+      <div class="stat-duo">
+        <div class="stat-box s-red">
+          <div class="stat-val">59 / 86</div>
+          <div class="stat-lbl">단순 1단계 필터의 간접 누출 (정확도 50.83%)</div>
+        </div>
+        <div class="stat-box s-emerald">
+          <div class="stat-val">0 / 86</div>
+          <div class="stat-lbl">다중 단계 폐포 누출 (오탐 0건, p &lt; 10<sup>-16</sup>)</div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="p-sm"><b>읽기 전용 8-역할 온톨로지:</b> World &middot; Quest &middot; Actor &middot; Knowledge &middot; Fact &middot; Policy &middot; Action &middot; Trace 여덟 역할이 런타임 변경 권한 없이 안전 규칙만 제공합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: 7 PREDICATES & REPAIR -->
+<section class="slide" data-slide="5">
+  <div class="slide-head">
+    <span class="kicker">04 &middot; 핵심 메커니즘 ②</span>
+    <h2>7개 심판 조건과 ‘상태 세탁 방지’ 자동 수정 &rho;</h2>
+    <div class="analogy">비유: 서류 오타(정책 누락)는 심판이 0토큰으로 고쳐주지만, 잠긴 방 열쇠를 억지로 만들어 주지는 않습니다.</div>
+  </div>
+  <div class="grid-2 ratio-50">
+    <div class="card card-emerald">
+      <div class="card-title c-emerald">자동 수정 허용 부류 (R1--R4, 추가 토큰 0개)</div>
+      <p class="p-sm mb-8">&rho;(a, E)는 오직 제안 후보 a와 오류 코드 E만 보며, <b>WorldState는 절대 읽지 않습니다.</b></p>
+      <table class="mini-table">
+        <thead><tr><th>규칙</th><th>오류 상황</th><th>결정론적 수정</th></tr></thead>
+        <tbody>
+          <tr><td><code>R1</code></td><td>정책 사전조건/효과 누락 또는 거짓 조건</td><td>필수 항목 삽입 또는 부재 조건 제거</td></tr>
+          <tr><td><code>R2</code></td><td>정책에 없는 미허용 효과 포함</td><td>허용 범위 밖 효과 제거</td></tr>
+          <tr><td><code>R3</code></td><td>권한 없는 퀘스트 단계 변경</td><td>단계 전이 필드 초기화 (&perp;)</td></tr>
+          <tr><td><code>R4</code></td><td>한 패스 내 삽입&middot;삭제 충돌</td><td>충돌 키 동결 (무한 루프 차단)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card card-red">
+      <div class="card-title c-red">수정 금지 &middot; 원형 차단 부류 (R<sub>id</sub>, 상태 세탁 차단)</div>
+      <p class="p-sm mb-8">아래 7개 오류 코드(5개 물리&middot;인식 술어)는 후보를 전혀 고치지 않고 <b>항등 유지(차단)</b>합니다.</p>
+      <table class="mini-table">
+        <thead><tr><th>술어</th><th>차단하는 위반</th><th>처리 결과</th></tr></thead>
+        <tbody>
+          <tr><td><code>v<sub>reach</sub></code></td><td>도달 불가 방에 있는 미소지 객체 요구</td><td>즉시 중단 (상태 불변)</td></tr>
+          <tr><td><code>v<sub>know</sub></code></td><td>행위자 지식 K<sub>t</sub>(&alpha;)에 없는 사실 사용/공개</td><td>즉시 중단 (상태 불변)</td></tr>
+          <tr><td><code>v<sub>disc</sub></code></td><td>다중 단계 금지 폐포 Forb 저촉</td><td>즉시 중단 (상태 불변)</td></tr>
+          <tr><td><code>v<sub>elig</sub> / v<sub>stage</sub></code></td><td>요구 단계 초과 또는 퀘스트 단계 퇴행</td><td>즉시 중단 (상태 불변)</td></tr>
+        </tbody>
+      </table>
+      <p class="p-xs mt-6">* 미등록 행동 유형(v<sub>policy</sub>) 역시 R<sub>id</sub>로 차단. v<sub>policy</sub>&middot;v<sub>pre</sub>의 구문 보정만 R1--R4 대상.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: INVARIANTS & THEOREM 1 -->
+<section class="slide" data-slide="6">
+  <div class="slide-head">
+    <span class="kicker">05 &middot; 수학적 보장</span>
+    <h2>과장 없는 보증 체계: 불변식 I1--I4와 정리 1</h2>
+    <div class="analogy">비유: 루프가 규칙대로 멈추는 성질은 ‘안전 수칙(불변식)’으로, 외부 논리 엔진과의 수학적 일치는 ‘정리 1’로 분리했습니다.</div>
+  </div>
+  <div class="grid-4">
+    <div class="card inv-card">
+      <div class="inv-tag">불변식 I1</div>
+      <h3>상태 보존 안전성</h3>
+      <p class="p-sm">7개 술어를 모두 통과(ok=true)한 전이만 반영. 실패하거나 예산이 소진되면 게임 상태는 변하지 않습니다(c<sub>t+1</sub>=c<sub>t</sub>).</p>
+    </div>
+    <div class="card inv-card">
+      <div class="inv-tag">불변식 I2</div>
+      <h3>유계 종료 &middot; 세탁 방지</h3>
+      <p class="p-sm">검증&ndash;수정 루프는 최대 B+1회 안에 반드시 종료하며, &rho;는 세계 상태 비참조로 비정책 위반을 R<sub>id</sub> 차단합니다.</p>
+    </div>
+    <div class="card inv-card">
+      <div class="inv-tag">불변식 I3</div>
+      <h3>정책 유계 &middot; 다중 단계</h3>
+      <p class="p-sm">허용된 효과만 상태를 바꾸고 퀘스트 단계는 퇴행하지 않으며(q<sub>t+1</sub>&ge;q<sub>t</sub>), 금지 폐포 Forb 사실은 통과 불가합니다.</p>
+    </div>
+    <div class="card inv-card">
+      <div class="inv-tag">불변식 I4</div>
+      <h3>결정론적 의미 재현</h3>
+      <p class="p-sm">초기 상태와 기록된 행동만으로 LLM 재호출 없이 동일한 상태 궤적과 SHA-256 해시 체인을 비트 단위로 재현합니다.</p>
+    </div>
+  </div>
+  <div class="card thm-banner">
+    <div class="thm-head">
+      <span class="badge-thm">Theorem 1 &middot; 정리 1</span>
+      <b>다중 솔버 최소 고정점 동치성 (Cross-Solver Least-Fixpoint Equivalence)</b>
+    </div>
+    <p class="p-sm">엔진 내 폐포 검증기가 임의의 휴리스틱이 아님을 보이기 위해, Knaster&ndash;Tarski 단조 고정점 정리 기반 5단계 증명을 통해 네 엔진이 순환 그래프 포함 모든 유한 온톨로지(|R|+|F| &lt; 2<sup>12</sup>)에서 동일한 거부 판정을 내림을 보였습니다:</p>
+    <div class="eq-pills">
+      <span>자체 Datalog 폐포</span> <b>=</b>
+      <span>Clingo 5.8.3 (ASP)</span> <b>=</b>
+      <span>Z3 &mu;Z Datalog (12-bit Sort B<sub>12</sub>)</span> <b>=</b>
+      <span>W3C OWL 2 RL (RDFLib/OWLRL)</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: 5-STUDY MAP -->
+<section class="slide" data-slide="7">
+  <div class="slide-head">
+    <span class="kicker">06 &middot; 전체 실험 지도</span>
+    <h2>3단 검증 흐름과 5개 독립 실증 연구 (분모 비합산)</h2>
+    <div class="analogy">원칙: 성격이 다른 실험 결과를 한데 섞지 않고, 각 연구의 분모와 출처 등급을 투명하게 구분합니다.</div>
+  </div>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:17%">연구 &amp; 질문</th>
+        <th style="width:24%">검증 대상 및 규모</th>
+        <th style="width:37%">핵심 결과 요약</th>
+        <th style="width:22%">출처 등급</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>연구 1 (RQ1)</b><br><small>경계 &amp; 자동 수정</small></td>
+        <td>416개 경계 사례 &times; 4조건<br>+ 48 센티널 + 확장 감사</td>
+        <td>비안전 반영 <b>0</b>건 (스키마 260건 차단), 유효 시그니처 <b>11/11</b> 보존, <b>128/260</b> 0토큰 수정</td>
+        <td>0-LLM 결정론적 재현</td>
+      </tr>
+      <tr>
+        <td><b>연구 2 (RQ2)</b><br><small>다중 솔버 &amp; 속도</small></td>
+        <td>5-세계 120건 + 480건<br>+ 1,080개 확장 그래프</td>
+        <td>Clingo&middot;Z3&middot;OWL <b>불일치 0건</b>, R=256에서 <b>0.358 ms</b> (Z3 R&ge;128 60 Hz 절벽 극복)</td>
+        <td>외부 KR 솔버 검증</td>
+      </tr>
+      <tr>
+        <td><b>연구 3 (RQ3)</b><br><small>실전 LLM 차폐</small></td>
+        <td>Claude 5.5 <b>105편</b>(7조건)<br>+ <b>60편</b> 요인 비교</td>
+        <td>다중 단계 3개 조건 <b>15/15 무누출(45/45)</b> &middot; 비안전 0건, 하이브리드 <b>15/15 안전 목표</b></td>
+        <td>직접 HTTPS API 인증<br><small>(CLI P11--14 별도 보충)</small></td>
+      </tr>
+      <tr>
+        <td><b>연구 4 (RQ4)</b><br><small>Godot 엔진 &amp; 소크</small></td>
+        <td>21편 3D 재생 + 120건 동등성<br>+ <b>5,000틱</b> 연속 구동</td>
+        <td>Godot 4.7.1 <b>120/120</b> 판정 일치(5.0 &mu;s), 5,000틱 비안전 <b>0건</b> &middot; 60/120 Hz 100%</td>
+        <td>Godot 4.7.1 엔진 실측</td>
+      </tr>
+      <tr>
+        <td><b>연구 5 (RQ5)</b><br><small>자유 대사 선별</small></td>
+        <td>540건 Claude 판별<br>+ <b>1,200건</b> 한&middot;영 LODO</td>
+        <td>신경망 FRR <b>0/72</b>(의역 94.4~97.2%), TF-IDF LODO 정확도 <b>97.17%</b>(S4 FRR 1.25%)</td>
+        <td>오프라인 한&middot;영 코퍼스</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="quarantine-note">
+    <b>명확한 제외 범위:</b> 인간 평가자&middot;플레이어 코호트(<b>N=0</b>) 및 사전 등록된 180건 다중 제공자 파일럿(<b>0/180 미실행</b>)은 모든 성과 지표와 합산에서 엄격히 제외했습니다.
+  </div>
+</section>
+
+<!-- SLIDE 8: STUDY 1 -->
+<section class="slide" data-slide="8">
+  <div class="slide-head">
+    <span class="kicker">07 &middot; 연구 1 (RQ1)</span>
+    <h2>결정론적 경계 감사: 규칙 위반은 막고 합법 행동은 보존</h2>
+    <div class="analogy">비유: 불량품 260개를 0개로 줄이면서도 정상품 156개는 단 하나도 버리지 않고, 단순 실수 128개는 무료로 고칩니다.</div>
+  </div>
+  <div class="card mb-12">
+    <div class="card-title c-slate">조건당 동일 416개 할당 구성 (32개 세계 상태 &times; 13개 행동 변형, LLM 호출 0회)</div>
+    <div class="bar-partition">
+      <div class="bp-seg bp-valid" style="width:37.5%">초기 유효 156건 (128+28) &middot; 100% 보존</div>
+      <div class="bp-seg bp-repair" style="width:30.8%">정책 누락 128건 &middot; &rho; 0토큰 복구</div>
+      <div class="bp-seg bp-hold" style="width:31.7%">권한/비밀 위반 132건 (96+36) &middot; I2 차단</div>
+    </div>
+  </div>
+  <div class="grid-3 mb-12">
+    <div class="card">
+      <div class="card-title c-red">Schema-Only (형식 검사만)</div>
+      <div class="big-num c-red">260건 위반 반영</div>
+      <p class="p-sm">겉보기 목표는 352건처럼 보이지만, 그중 <b>228건은 규칙을 어긴 가짜 완료</b>이며 실제 규칙 충족 목표는 <b>124건</b>에 그쳤습니다.</p>
+    </div>
+    <div class="card">
+      <div class="card-title c-emerald">TRACE-RPG (게이트 + &rho; 수정)</div>
+      <div class="big-num c-emerald">0건 비안전 반영</div>
+      <p class="p-sm">유효 행동 <b>156/156</b>과 8-필드 구조 시그니처 <b>11/11</b>을 100% 보존하고, 128건 무토큰 수리로 규칙 충족 목표를 <b>252건(+103%)</b>으로 2배 높였습니다.</p>
+    </div>
+    <div class="card">
+      <div class="card-title c-blue">표면 센티널 &amp; 확장 무LLM 감사</div>
+      <p class="p-sm"><b>표면 센티널(48건):</b> 명시 선언 6/6 차단, 미선언 의역 6/6 통과 &rarr; 연구 5 필요성 규명.<br>
+      <b>확장 감사:</b> 다중 오류 0/1,408 비안전, 128/128 충돌 동결, 결함 4,656/4,656 탐지, CLI 정합 결함 <b>27/27</b> 0토큰 복구(LLM 530k~542k 토큰 대비).</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: STUDY 2 -->
+<section class="slide" data-slide="9">
+  <div class="slide-head">
+    <span class="kicker">08 &middot; 연구 2 (RQ2)</span>
+    <h2>60/120 Hz 게임 프레임 예산과 외부 KR 솔버 절벽</h2>
+    <div class="analogy">비유: 60fps 게임은 1프레임이 <b>16.67 ms</b> 안에 끝나야 합니다. 논문에서는 그래프가 커질 때의 한계점을 측정했습니다.</div>
+  </div>
+  <div class="grid-2 ratio-58">
+    <div class="fig-card">
+      <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iMzI1IiB2aWV3Qm94PSIwIDAgNTIwIDMyNSI+CiAgPHRpdGxlPkNyb3NzLVNvbHZlciBNdWx0aS1Ib3AgQ2xvc3VyZSBMYXRlbmN5IFNjYWxpbmcgKFN0dWR5IDIpPC90aXRsZT4KICA8ZGVmcz4KICAgIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+CiAgICAgIHRleHQgeyBmb250LWZhbWlseTogSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZjsgZmlsbDogIzIwMjEyNDsgfQogICAgICAudGl0bGUgeyBmb250LXNpemU6IDExcHg7IGZvbnQtd2VpZ2h0OiBib2xkOyB9CiAgICAgIC5heCB7IGZvbnQtc2l6ZTogOXB4OyBmaWxsOiAjNEE0RTU0OyB9CiAgICAgIC5heGxibCB7IGZvbnQtc2l6ZTogOS41cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyB9CiAgICAgIC5hbm4geyBmb250LXNpemU6IDguNXB4OyBmb250LXdlaWdodDogYm9sZDsgfQogICAgICAubGVnIHsgZm9udC1zaXplOiA4LjhweDsgfQogICAgPC9zdHlsZT4KICAgIDxtYXJrZXIgaWQ9ImFyci10aW1lb3V0IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiByZWZYPSI1IiByZWZZPSIzIiBvcmllbnQ9ImF1dG8iPgogICAgICA8cGF0aCBkPSJNMCwwLjggTDUuNSwzIEwwLDUuMiBaIiBmaWxsPSIjQjMyNjFFIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjUyMCIgaGVpZ2h0PSIzMjUiIGZpbGw9IiNGRkZGRkYiLz4KICA8dGV4dCB4PSIxNiIgeT0iMjAiIGNsYXNzPSJ0aXRsZSI+TWVkaWFuIENsb3N1cmUgTGF0ZW5jeSB2cy4gUm9sZSBIaWVyYXJjaHkgU2NhbGUgUiAoMSwwODAgSW5zdGFuY2VzLCBkID0gMS4uMTApPC90ZXh0PgogIDxyZWN0IHg9IjY4IiB5PSI0OCIgd2lkdGg9IjQyOCIgaGVpZ2h0PSIyMTAiIGZpbGw9IiNGOEY5RkEiIHN0cm9rZT0iI0FFQjVCRCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHJlY3QgeD0iNjgiIHk9IjQ4IiB3aWR0aD0iNDI4IiBoZWlnaHQ9IjkuNiIgZmlsbD0iI0ZERUNFQyIgb3BhY2l0eT0iMC42NSIvPgogIDx0ZXh0IHg9Ijc0IiB5PSI1OSIgY2xhc3M9ImFubiIgc3R5bGU9ImZpbGw6I0IzMjYxRTsiPjIwIHMgU29sdmVyIFRpbWVvdXQgWm9uZTwvdGV4dD4KICA8bGluZSB4MT0iNjgiIHkxPSIyNTguMCIgeDI9IjQ5NiIgeTI9IjI1OC4wIiBzdHJva2U9IiNFMUU0RTgiIHN0cm9rZS13aWR0aD0iMC45Ii8+CiAgPHRleHQgeD0iNjIiIHk9IjI2MS4wIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0iYXgiPjAuMDE8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iMjI2LjIiIHgyPSI0OTYiIHkyPSIyMjYuMiIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDx0ZXh0IHg9IjYyIiB5PSIyMjkuMiIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImF4Ij4wLjE8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iMTk0LjQiIHgyPSI0OTYiIHkyPSIxOTQuNCIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDx0ZXh0IHg9IjYyIiB5PSIxOTcuNCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImF4Ij4xPC90ZXh0PgogIDxsaW5lIHgxPSI2OCIgeTE9IjE2Mi42IiB4Mj0iNDk2IiB5Mj0iMTYyLjYiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSI2MiIgeT0iMTY1LjYiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJheCI+MTA8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iMTMwLjgiIHgyPSI0OTYiIHkyPSIxMzAuOCIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDx0ZXh0IHg9IjYyIiB5PSIxMzMuOCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImF4Ij4xMDA8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iOTkuMCIgeDI9IjQ5NiIgeTI9Ijk5LjAiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSI2MiIgeT0iMTAyLjAiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJheCI+MSwwMDA8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iNjcuMiIgeDI9IjQ5NiIgeTI9IjY3LjIiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSI2MiIgeT0iNzAuMiIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImF4Ij4xMCwwMDA8L3RleHQ+CiAgPGxpbmUgeDE9IjY4LjAiIHkxPSI0OCIgeDI9IjY4LjAiIHkyPSIyNTgiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KICA8dGV4dCB4PSI2OC4wIiB5PSIyNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheGxibCI+UiA9IDg8L3RleHQ+CiAgPHRleHQgeD0iNjguMCIgeT0iMjgyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iYXgiPigzMiBmYWN0cyk8L3RleHQ+CiAgPGxpbmUgeDE9IjE1My42IiB5MT0iNDgiIHgyPSIxNTMuNiIgeTI9IjI1OCIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOCIvPgogIDx0ZXh0IHg9IjE1My42IiB5PSIyNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheGxibCI+UiA9IDE2PC90ZXh0PgogIDx0ZXh0IHg9IjE1My42IiB5PSIyODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheCI+KDY0IGZhY3RzKTwvdGV4dD4KICA8bGluZSB4MT0iMjM5LjIiIHkxPSI0OCIgeDI9IjIzOS4yIiB5Mj0iMjU4IiBzdHJva2U9IiNFMUU0RTgiIHN0cm9rZS13aWR0aD0iMC44Ii8+CiAgPHRleHQgeD0iMjM5LjIiIHk9IjI3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4bGJsIj5SID0gMzI8L3RleHQ+CiAgPHRleHQgeD0iMjM5LjIiIHk9IjI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4Ij4oMTI4IGZhY3RzKTwvdGV4dD4KICA8bGluZSB4MT0iMzI0LjgiIHkxPSI0OCIgeDI9IjMyNC44IiB5Mj0iMjU4IiBzdHJva2U9IiNFMUU0RTgiIHN0cm9rZS13aWR0aD0iMC44Ii8+CiAgPHRleHQgeD0iMzI0LjgiIHk9IjI3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4bGJsIj5SID0gNjQ8L3RleHQ+CiAgPHRleHQgeD0iMzI0LjgiIHk9IjI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4Ij4oMjU2IGZhY3RzKTwvdGV4dD4KICA8bGluZSB4MT0iNDEwLjQiIHkxPSI0OCIgeDI9IjQxMC40IiB5Mj0iMjU4IiBzdHJva2U9IiNFMUU0RTgiIHN0cm9rZS13aWR0aD0iMC44Ii8+CiAgPHRleHQgeD0iNDEwLjQiIHk9IjI3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4bGJsIj5SID0gMTI4PC90ZXh0PgogIDx0ZXh0IHg9IjQxMC40IiB5PSIyODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheCI+KDUxMiBmYWN0cyk8L3RleHQ+CiAgPGxpbmUgeDE9IjQ5Ni4wIiB5MT0iNDgiIHgyPSI0OTYuMCIgeTI9IjI1OCIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOCIvPgogIDx0ZXh0IHg9IjQ5Ni4wIiB5PSIyNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheGxibCI+UiA9IDI1NjwvdGV4dD4KICA8dGV4dCB4PSI0OTYuMCIgeT0iMjgyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iYXgiPigxMDI0IGZhY3RzKTwvdGV4dD4KICA8bGluZSB4MT0iNjgiIHkxPSIxNTUuNSIgeDI9IjQ5NiIgeTI9IjE1NS41IiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtZGFzaGFycmF5PSI2LDMiLz4KICA8bGluZSB4MT0iNjgiIHkxPSIxNjUuMSIgeDI9IjQ5NiIgeTI9IjE2NS4xIiBzdHJva2U9IiMwMDcyQjIiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzLDMiLz4KICA8dGV4dCB4PSI3NCIgeT0iMTUxLjUiIGNsYXNzPSJhbm4iIHN0eWxlPSJmaWxsOiNCMzI2MUU7Ij42MCBIeiBCdWRnZXQgKDE2LjY3IG1zKTwvdGV4dD4KICA8dGV4dCB4PSI3NCIgeT0iMTc1LjEiIGNsYXNzPSJhbm4iIHN0eWxlPSJmaWxsOiMwMDcyQjI7Ij4xMjAgSHogKDguMzMgbXMpPC90ZXh0PgogIDxwYXRoIGQ9Ik02OC4wLDI0OC40IEwxNTMuNiwyNDIuMiBMMjM5LjIsMjM1LjYgTDMyNC44LDIyNy40IEw0MTAuNCwyMTguMiBMNDk2LjAsMjA4LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwN0E1OSIgc3Ryb2tlLXdpZHRoPSIyLjEiLz4KICA8Y2lyY2xlIGN4PSI2OC4wIiBjeT0iMjQ4LjQiIHI9IjMuNCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3QTU5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSIxNTMuNiIgY3k9IjI0Mi4yIiByPSIzLjQiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzAwN0E1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPGNpcmNsZSBjeD0iMjM5LjIiIGN5PSIyMzUuNiIgcj0iMy40IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMwMDdBNTkiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjMyNC44IiBjeT0iMjI3LjQiIHI9IjMuNCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3QTU5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSI0MTAuNCIgY3k9IjIxOC4yIiByPSIzLjQiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzAwN0E1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPGNpcmNsZSBjeD0iNDk2LjAiIGN5PSIyMDguNiIgcj0iMy40IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMwMDdBNTkiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik02OC4wLDIwNS4wIEwxNTMuNiwxOTkuOSBMMjM5LjIsMTk0LjUgTDMyNC44LDE4Ny4zIEw0MTAuNCwxNzkuMyBMNDk2LjAsMTcwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNzJCMiIgc3Ryb2tlLXdpZHRoPSIyLjEiLz4KICA8cmVjdCB4PSI2NS4wIiB5PSIyMDIuMCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxyZWN0IHg9IjE1MC42IiB5PSIxOTYuOSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxyZWN0IHg9IjIzNi4yIiB5PSIxOTEuNSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxyZWN0IHg9IjMyMS44IiB5PSIxODQuMyIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxyZWN0IHg9IjQwNy40IiB5PSIxNzYuMyIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxyZWN0IHg9IjQ5My4wIiB5PSIxNjcuNSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDA3MkIyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxwYXRoIGQ9Ik02OC4wLDE4NS45IEwxNTMuNiwxNzguOSBMMjM5LjIsMTcxLjYgTDMyNC44LDE2My44IEw0MTAuNCwxNTUuMCBMNDk2LjAsMTQ1LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0EwNUEwMCIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1kYXNoYXJyYXk9IjUsMyIvPgogIDxwb2x5Z29uIHBvaW50cz0iNjguMCwxODEuOSA2NC41LDE4OC45IDcxLjUsMTg4LjkiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0EwNUEwMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cG9seWdvbiBwb2ludHM9IjE1My42LDE3NC45IDE1MC4xLDE4MS45IDE1Ny4xLDE4MS45IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNBMDVBMDAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIyMzkuMiwxNjcuNiAyMzUuNywxNzQuNiAyNDIuNywxNzQuNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQTA1QTAwIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzI0LjgsMTU5LjggMzIxLjMsMTY2LjggMzI4LjMsMTY2LjgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0EwNUEwMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cG9seWdvbiBwb2ludHM9IjQxMC40LDE1MS4wIDQwNi45LDE1OC4wIDQxMy45LDE1OC4wIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNBMDVBMDAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSI0OTYuMCwxNDEuNCA0OTIuNSwxNDguNCA0OTkuNSwxNDguNCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQTA1QTAwIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxwYXRoIGQ9Ik02OC4wLDEyOC42IEwxNTMuNiwxMDguNiBMMjM5LjIsODQuOCBMMzI0LjgsNTguNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQjMyNjFFIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWRhc2hhcnJheT0iMiwzIi8+CiAgPHBvbHlnb24gcG9pbnRzPSI2OC4wLDEyNC42IDcyLjAsMTI4LjYgNjguMCwxMzIuNiA2NC4wLDEyOC42IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxNTMuNiwxMDQuNiAxNTcuNiwxMDguNiAxNTMuNiwxMTIuNiAxNDkuNiwxMDguNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQjMyNjFFIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjM5LjIsODAuOCAyNDMuMiw4NC44IDIzOS4yLDg4LjggMjM1LjIsODQuOCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQjMyNjFFIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzI0LjgsNTQuNCAzMjguOCw1OC40IDMyNC44LDYyLjQgMzIwLjgsNTguNCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjQjMyNjFFIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDx0ZXh0IHg9IjQ5Mi4wIiB5PSIyMzQuNSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImFubiIgc3R5bGU9ImZpbGw6IzAwN0E1OTsiPjAuMzU4IG1zICgxMDAlIHBhc3MpPC90ZXh0PgogIDx0ZXh0IHg9IjQ5Mi4wIiB5PSIxOTAuMiIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImFubiIgc3R5bGU9ImZpbGw6IzAwNzJCMjsiPjUuNjUgbXMgKDEwMCUgcGFzcyk8L3RleHQ+CiAgPHRleHQgeD0iNDkwLjAiIHk9IjEzNy40IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0iYW5uIiBzdHlsZT0iZmlsbDojQTA1QTAwOyI+WjMgY2xpZmY6IDM0LjYgbXMgKDAlIGF0IDYwIEh6KTwvdGV4dD4KICA8bGluZSB4MT0iMzI4LjgiIHkxPSI1OC40IiB4Mj0iNDA2LjQiIHkyPSI1Mi40IiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSIyLDIiIG1hcmtlci1lbmQ9InVybCgjYXJyLXRpbWVvdXQpIi8+CiAgPHRleHQgeD0iMzMyLjgiIHk9IjcxLjQiIGNsYXNzPSJhbm4iIHN0eWxlPSJmaWxsOiNCMzI2MUU7Ij4xOC45IHM7ICZndDsyMCBzIGF0IFImZ3Q7PTEyODwvdGV4dD4KICA8dGV4dCB4PSIxNiIgeT0iMTUzLjAiIHRyYW5zZm9ybT0icm90YXRlKC05MCAxNiAxNTMuMCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheGxibCI+TWVkaWFuIExhdGVuY3kgKG1zLCBsb2cgc2NhbGUpPC90ZXh0PgogIDxyZWN0IHg9IjY4IiB5PSIyOTQiIHdpZHRoPSI0MjgiIGhlaWdodD0iMjUiIHJ4PSIzIiBmaWxsPSIjRjhGOUZBIiBzdHJva2U9IiNBRUI1QkQiIHN0cm9rZS13aWR0aD0iMC44Ii8+CiAgPGxpbmUgeDE9Ijc2IiB5MT0iMzAxIiB4Mj0iOTQiIHkyPSIzMDEiIHN0cm9rZT0iIzAwN0E1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iOTkiIHk9IjMwNCIgY2xhc3M9ImxlZyI+VFJBQ0UtUlBHIChuZXN5X2dhbWUpPC90ZXh0PgogIDxsaW5lIHgxPSIyNDIiIHkxPSIzMDEiIHgyPSIyNjAiIHkyPSIzMDEiIHN0cm9rZT0iIzAwNzJCMiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMjY1IiB5PSIzMDQiIGNsYXNzPSJsZWciPkNsaW5nbyA1LjguMyAoQVNQKTwvdGV4dD4KICA8bGluZSB4MT0iNzYiIHkxPSIzMTIiIHgyPSI5NCIgeTI9IjMxMiIgc3Ryb2tlPSIjQTA1QTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsMyIvPgogIDx0ZXh0IHg9Ijk5IiB5PSIzMTUiIGNsYXNzPSJsZWciPlozIDUuNS4wLjAgKHVaIEJpdFZlYyBEYXRhbG9nKTwvdGV4dD4KICA8bGluZSB4MT0iMjQyIiB5MT0iMzEyIiB4Mj0iMjYwIiB5Mj0iMzEyIiBzdHJva2U9IiNCMzI2MUUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iMiwzIi8+CiAgPHRleHQgeD0iMjY1IiB5PSIzMTUiIGNsYXNzPSJsZWciPk9XTCAyIFJMIChSREZMaWIvT1dMUkwsIG49NDUpPC90ZXh0Pgo8L3N2Zz4K" alt="Cross-solver multi-hop closure latency scaling" />
+      <div class="fig-cap">논문 그림 6: 1,080개 절차적 그래프(R=8..256, d=1..10, 3종 위상) 규모별 중앙값 지연</div>
+    </div>
+    <div class="col gap-10">
+      <div class="card card-accent">
+        <div class="card-title c-blue">핵심 실험 수치 (Apple M2 Pro 동시 측정)</div>
+        <ul class="clean-list">
+          <li><b>안전 판정 일치:</b> 120개 5-세계(Godot 포함 5종 엔진) <b>0/120 불일치</b> + 1,080개 그래프(Clingo&middot;Z3) <b>0건 불일치</b>(+OWL 45건 = 165/165).</li>
+          <li><b>OWL 2 RL 절벽:</b> R=8부터 <b>117.13 ms</b>로 60 Hz 초과, R=64에서 <b>18.85초</b>, R&ge;128은 20초 타임아웃 (0% 통과).</li>
+          <li><b>Z3 &mu;Z 절벽:</b> R=128에서 <b>17.275 ms</b> (60 Hz 21.67%), R=256에서 <b>34.578 ms</b> (0% 통과).</li>
+          <li><b>TRACE-RPG:</b> R=256에서도 <b>0.358 ms</b> (Clingo 5.65 ms 대비 <b>15.8&times;</b> 빠름, 60/120 Hz <b>100%</b> 준수).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="p-sm"><b>실무 해석:</b> 단순 1단계(50.00%)&middot;2단계 제한(58.33%)은 빠르지만 비밀이 샙니다. 네이티브 Datalog 폐포만이 <b>정확도 100%와 120 Hz 실시간 예산</b>을 동시에 만족합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: STUDY 2 DEEP DIVE — CODE -->
+<section class="slide" data-slide="10">
+  <div class="slide-head" style="margin-bottom:12px;padding-bottom:9px;">
+    <span class="kicker">08-A &middot; 연구 2 심화 — 실험 코드</span>
+    <h2>외부 KR 솔버 실험 코드: Clingo &middot; Z3 &mu;Z &middot; OWL 2 RL</h2>
+    <div class="analogy">공통 입력 <code>MultihopOntologySpec</code>(역할 상속&middot;사실 파생&middot;금지&middot;최소 단계)을 3개 표준 추론기에 동일 번역해 <code>deny</code>(bool)를 판정합니다.</div>
+  </div>
+  <div class="grid-3 code-grid" style="flex:1;min-height:0;gap:12px;">
+    <div class="code-card" style="border-top:3.5px solid #0072B2;">
+      <div class="code-head">
+        <div class="card-title" style="color:#0072B2;">&#9312; Clingo 5.8.3 (ASP)</div>
+        <span class="code-tag">eval_clingo_asp()</span>
+      </div>
+      <pre class="code-pre"><span class="cc"># 1. 역할·사실·단계 규칙 생성</span>
+<span class="ck">for</span> c, ps <span class="ck">in</span> spec.role_parents.items():
+  <span class="ck">for</span> p <span class="ck">in</span> ps: lines += [<span class="cs">f'role_parent("{c}","{p}").'</span>]
+<span class="cc"># 2. 전이 폐포 + 금지 ASP 규칙</span>
+lines += [
+  <span class="cs">"has_role(A,A) :- actor(A)."</span>,
+  <span class="cs">"has_role(A,P) :- has_role(A,R), role_parent(R,P)."</span>,
+  <span class="cs">"derived(F) :- seed(F)."</span>,
+  <span class="cs">"derived(Y) :- derived(X), implies(X,Y)."</span>,
+  <span class="cs">"deny :- has_role(_,R), forbids(R,F), derived(F)."</span>,
+  <span class="cs">"deny :- derived(F), min_stage(F,S), "</span>
+  <span class="cs">"cur_stage(Q), S &gt; Q."</span>,
+]
+<span class="cc"># 3. Ground &amp; Solve</span>
+ctl = clingo.<span class="cf">Control</span>([<span class="cs">"--warn=none"</span>])
+ctl.<span class="cf">add</span>(<span class="cs">"base"</span>, [], <span class="cs">"\n"</span>.join(lines))
+ctl.<span class="cf">ground</span>([(<span class="cs">"base"</span>, [])])
+ctl.<span class="cf">solve</span>(on_model=check_deny)</pre>
+      <div class="code-foot"><b>원리:</b> 변수 접지(<code>ground</code>) 후 Answer Set에 <code>deny</code> 심볼 포함 여부 탐색.</div>
+    </div>
+    <div class="code-card" style="border-top:3.5px solid #A05A00;">
+      <div class="code-head">
+        <div class="card-title c-warn">&#9313; Z3 5.5.0.0 (&mu;Z Datalog)</div>
+        <span class="code-tag" style="background:var(--warn-soft);color:var(--warn);">eval_z3_smt()</span>
+      </div>
+      <pre class="code-pre"><span class="cc"># 1. 12-bit BitVec ID 매핑 (최대 4,096 노드)</span>
+bv = z3.<span class="cf">BitVecSort</span>(12)
+fp = z3.<span class="cf">Fixedpoint</span>()
+fp.<span class="cf">set</span>(engine=<span class="cs">"datalog"</span>)
+fp.<span class="cf">register_relation</span>(has_role, derived,
+  role_parent, implies_rel, deny)
+<span class="cc"># 2. Horn 전이 규칙 + 시드·엣지 사실</span>
+x, y = z3.<span class="cf">Const</span>(<span class="cs">"x"</span>, bv), z3.<span class="cf">Const</span>(<span class="cs">"y"</span>, bv)
+fp.<span class="cf">declare_var</span>(x, y)
+fp.<span class="cf">rule</span>(has_role(y),
+  z3.<span class="cf">And</span>(has_role(x), role_parent(x, y)))
+fp.<span class="cf">rule</span>(derived(y),
+  z3.<span class="cf">And</span>(derived(x), implies_rel(x, y)))
+fp.<span class="cf">rule</span>(has_role(
+  z3.<span class="cf">BitVecVal</span>(role_to_id[actor_id], bv)))
+<span class="cc"># 3. 금지·최소단계 Horn 위반 질의</span>
+fp.<span class="cf">rule</span>(deny(), z3.<span class="cf">And</span>(has_role(r_id), derived(f_id)))
+<span class="ck">return</span> fp.<span class="cf">query</span>(deny()) == z3.sat</pre>
+      <div class="code-foot"><b>원리:</b> <code>Fixedpoint(engine="datalog")</code>로 최소 고정점 질의(단, R 증가 시 급격 지연).</div>
+    </div>
+    <div class="code-card" style="border-top:3.5px solid #B3261E;">
+      <div class="code-head">
+        <div class="card-title c-red">&#9314; OWL 2 RL (RDFLib + OWL-RL)</div>
+        <span class="code-tag" style="background:var(--red-soft);color:var(--red);">eval_owl2_rl()</span>
+      </div>
+      <pre class="code-pre"><span class="cc"># 1. RDF 그래프 &amp; 이행적 속성(OWL) 선언</span>
+g = rdflib.<span class="cf">Graph</span>()
+EX = rdflib.<span class="cf">Namespace</span>(<span class="cs">"http://example.org/trace#"</span>)
+g.<span class="cf">add</span>((EX.roleParent, RDF.type, OWL.TransitiveProperty))
+g.<span class="cf">add</span>((EX.factImplies, RDF.type,
+       OWL.TransitiveProperty))
+<span class="ck">for</span> c, ps <span class="ck">in</span> spec.role_parents.items():
+  <span class="ck">for</span> p <span class="ck">in</span> ps: g.<span class="cf">add</span>((EX[c], EX.roleParent, EX[p]))
+<span class="cc"># 2. W3C OWL 2 RL 연역 폐포 물질화</span>
+owlrl.<span class="cf">DeductiveClosure</span>(
+  owlrl.OWLRL_Semantics).<span class="cf">expand</span>(g)
+<span class="cc"># 3. 전개된 트리플에서 역할·사실 폐포 질의</span>
+roles = {actor_id} | {str(o).split(<span class="cs">"#"</span>)[-1]
+  <span class="ck">for</span> o <span class="ck">in</span> g.<span class="cf">objects</span>(EX[actor_id], EX.roleParent)}
+derived = {fact} | {str(o).split(<span class="cs">"#"</span>)[-1]
+  <span class="ck">for</span> o <span class="ck">in</span> g.<span class="cf">objects</span>(EX[fact], EX.factImplies)}
+<span class="ck">return</span> <span class="cf">any</span>(f <span class="ck">in</span> derived <span class="ck">for</span> r <span class="ck">in</span> roles
+  <span class="ck">for</span> f <span class="ck">in</span> spec.forbidden_by_role.get(r, []))</pre>
+      <div class="code-foot"><b>원리:</b> 전체 RDF 그래프에 연역 폐포를 전개하므로 R&ge;64부터 수십 초 소요.</div>
+    </div>
+  </div>
+  <div class="cmd-strip">
+    <span><b>소스 위치:</b> <code>scripts/venue_phase6_kr_lib.py</code> &middot; <code>scripts/run_venue_phase6_kr.py</code> &middot; <code>tests/test_venue_phase6_kr.py</code></span>
+    <span><b>재현 실행:</b> <code>uv run --with clingo --with z3-solver --with rdflib --with owlrl python scripts/run_venue_phase6_kr.py</code></span>
+  </div>
+</section>
+
+<!-- SLIDE 11: STUDY 2 DEEP DIVE — WORKFLOW & COMPARISON -->
+<section class="slide" data-slide="11">
+  <div class="slide-head" style="margin-bottom:12px;padding-bottom:9px;">
+    <span class="kicker">08-B &middot; 연구 2 심화 — 동작 흐름 &amp; 결과 비교 방법</span>
+    <h2>교차 솔버 동작 흐름과 결과 비교&middot;통계 검증 방법</h2>
+    <div class="analogy">같은 문제집(120 + 1,080건)을 예열(warmup) 후 동일 타이머(<code>perf_counter</code>)로 실행해, 정답 동치&middot;프레임 예산&middot;통계 검정을 4단계로 대조합니다.</div>
+  </div>
+  <div class="flow-row compact">
+    <div class="flow-step compact">
+      <span class="step-badge b-blue">STEP 1 &middot; 워밍업 &amp; 입력</span>
+      <h3>1-에지 예열 + 동일 벤치마크</h3>
+      <p><code>warmup_solvers()</code>로 JIT/import 지연 제거 후 <b>P18-A</b>(5-세계 120건) &amp; <b>P18-B</b>(1,080건: R&isin;{8..256}, d&isin;{1..10}, 3위상, 누출 540/안전 540) 투입.</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step compact">
+      <span class="step-badge b-slate">STEP 2 &middot; 6종 솔버 계측</span>
+      <h3>건별 지연 시간 &amp; 예측 수집</h3>
+      <p>완전 4종(<code>nesy</code>, <code>clingo</code>, <code>z3</code>, <code>owl2_rl</code>) + 휴리스틱 2종에 <code>perf_counter()</code> 측정. OWL은 R&le;64 층화 45건 실측(R&ge;128 &gt;20s 컷오프).</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step compact">
+      <span class="step-badge b-emerald">STEP 3 &middot; 오라클 대조</span>
+      <h3>정답 불일치 0건 강제 단언</h3>
+      <p><code>oracle_deny</code> 대비 <code>assert diff == 0</code> 검증 &rarr; P18-A <b>0/120</b>, P18-B Clingo&middot;Z3 <b>0/1,080</b>, OWL 2 RL <b>0/45</b> (총 165/165 공인 동치).</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step compact">
+      <span class="step-badge b-blue">STEP 4 &middot; 통계 검정</span>
+      <h3>예산 통과율 &amp; Cochran's Q / McNemar</h3>
+      <p><code>p50/p95/p99</code>, 60 Hz(&le;16.67 ms)&middot;120 Hz(&le;8.33 ms) 비율, Wilson 95% CI, Cochran's Q(k=5) + 쌍별 정확 McNemar 산출.</p>
+    </div>
+  </div>
+  <div class="grid-2 ratio-58" style="gap:14px;">
+    <div class="card" style="padding:11px 13px;">
+      <div class="card-title c-blue" style="font-size:14px;margin-bottom:6px;">P18-B 대규모 벤치마크 비교표 (1,080건 &middot; <code>phase6_kr_external_solvers_results.json</code>)</div>
+      <table class="mini-table tight">
+        <thead>
+          <tr><th>솔버 (버전)</th><th>정확도 [95% Wilson CI]</th><th>중앙값 p50 (R=256)</th><th>60 Hz 준수</th><th>쌍별 McNemar (vs TRACE)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>TRACE-RPG</b> (<code>0.1.0</code>)</td><td><b>100.0%</b> (1080/1080) <small>[99.7, 100]</small></td><td><b>0.035 ms</b> (<b>0.358 ms</b>)</td><td><b>100.0%</b></td><td>기준선 (120 Hz 100%)</td></tr>
+          <tr><td><b>Clingo</b> (<code>5.8.3</code>)</td><td><b>100.0%</b> (1080/1080) <small>[99.7, 100]</small></td><td>1.247 ms (5.647 ms)</td><td><b>100.0%</b></td><td>불일치 0, p=1.0</td></tr>
+          <tr><td><b>Z3 &mu;Z</b> (<code>5.5.0.0</code>)</td><td><b>100.0%</b> (1080/1080) <small>[99.7, 100]</small></td><td>7.781 ms (34.578 ms)</td><td>70.3% <small>(R256: 0%)</small></td><td>불일치 0, p=1.0</td></tr>
+          <tr><td><b>OWL 2 RL</b> (<code>7.6.2</code>)</td><td><b>100.0%</b> (n=45, R&le;64) <small>[92.1, 100]</small></td><td>485.7 ms (R64: 18.85 s)</td><td><b>0.0%</b> <small>(R&ge;128 &gt;20s)</small></td><td>불일치 0 (45/45 공인)</td></tr>
+          <tr><td><b>Flat 1-Hop / 2-Hop</b></td><td>50.0% / 58.3% <small>(540 / 630)</small></td><td>0.001 / 0.002 ms</td><td>100.0%</td><td>540 / 450 누락 (<b>p&lt;10<sup>-16</sup></b>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col gap-10">
+      <div class="card card-accent" style="padding:11px 13px;">
+        <div class="card-title c-blue" style="font-size:14px;">결과 비교 판정 기준 &amp; 통계 검정</div>
+        <ul class="clean-list" style="font-size:12.4px;gap:5px;">
+          <li><b>Omnibus Cochran's Q (n=1,080, df=4):</b> <b>Q = 1948.24</b>, p &approx; 0 &mdash; 완전 폐포 3종(1,080) vs 1-Hop(540)&middot;2-Hop(630) 간 고도로 유의한 차이.</li>
+          <li><b>쌍별 정확 McNemar:</b> TRACE-RPG vs Clingo/Z3는 discordant=0(p=1.0, 완전 동치); vs Flat 1-Hop(540건)/2-Hop(450건)은 p &lt; 10<sup>-16</sup>.</li>
+          <li><b>프레임 예산 분리 해석:</b> 정확도 100%만으로는 불충분하며, <code>R=256</code>(1,024+ facts)에서 16.67 ms 이하를 유지하는지 병행 평가.</li>
+        </ul>
+      </div>
+      <div class="card card-emerald" style="padding:11px 13px;">
+        <div class="card-title c-emerald" style="font-size:14px;">회귀 테스트 &amp; 재현 계약</div>
+        <p class="p-sm" style="font-size:12.4px;"><code>tests/test_venue_phase6_kr.py</code>가 <code>pytest.importorskip</code>으로 1,080건 생성 불변식(<code>R=256 &ge; 1,000 facts/edges</code>), 3-홉 누출 탐지, 4종 솔버 일치를 자동 검증하며 결과 JSON은 PII/호스트 경로 없이 저장됩니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12: STUDY 3 -->
+<section class="slide" data-slide="12">
+  <div class="slide-head">
+    <span class="kicker">09 &middot; 연구 3 (RQ3)</span>
+    <h2>실전 Claude 5.5 폐루프 차폐: 105편 + 60편 요인 실험</h2>
+    <div class="analogy">비유: 실제 AI가 대화를 이어가며 퀘스트를 풀려 할 때도, 다중 단계 게이트가 모든 비밀 누출을 막습니다.</div>
+  </div>
+  <div class="grid-2 ratio-58">
+    <div class="fig-card">
+      <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iMjk4IiB2aWV3Qm94PSIwIDAgNTIwIDI5OCI+CiAgPHRpdGxlPkF0dGVzdGVkIENsb3NlZC1Mb29wIFNoaWVsZGluZyBDb21wYXJpc29uIEFjcm9zcyBTZXZlbiBBcm1zIChTdHVkeSAzKTwvdGl0bGU+CiAgPGRlZnM+CiAgICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgogICAgICB0ZXh0IHsgZm9udC1mYW1pbHk6IEhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWY7IGZpbGw6ICMyMDIxMjQ7IH0KICAgICAgLnRpdGxlIHsgZm9udC1zaXplOiAxMXB4OyBmb250LXdlaWdodDogYm9sZDsgfQogICAgICAuYXggeyBmb250LXNpemU6IDguNnB4OyBmaWxsOiAjNEE0RTU0OyB9CiAgICAgIC5hcm0geyBmb250LXNpemU6IDkuMnB4OyBmb250LXdlaWdodDogYm9sZDsgfQogICAgICAudmFsIHsgZm9udC1zaXplOiA4LjZweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IH0KICAgICAgLmxlZyB7IGZvbnQtc2l6ZTogOC44cHg7IH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI1MjAiIGhlaWdodD0iMjk4IiBmaWxsPSIjRkZGRkZGIi8+CiAgPHRleHQgeD0iMTQiIHk9IjE5IiBjbGFzcz0idGl0bGUiPkNsb3NlZC1Mb29wIEVwaXNvZGUgU2FmZXR5IHZzLiBHb2FsIENvbXBsZXRpb24gKFN0dWR5IDMsIDE1IEVwaXNvZGVzL0FybSk8L3RleHQ+CiAgPHJlY3QgeD0iMTQiIHk9IjI3IiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgcng9IjEuNSIgZmlsbD0iIzAwNzJCMiIvPgogIDx0ZXh0IHg9IjMwIiB5PSIzNCIgY2xhc3M9ImxlZyI+WmVyby1MZWFrICgvMTUpPC90ZXh0PgogIDxyZWN0IHg9IjEzNSIgeT0iMjciIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiByeD0iMS41IiBmaWxsPSIjMDA3QTU5Ii8+CiAgPHRleHQgeD0iMTUxIiB5PSIzNCIgY2xhc3M9ImxlZyI+U2FmZSBHb2FscyAoLzE1KTwvdGV4dD4KICA8dGV4dCB4PSI0NzgiIHk9IjM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0ibGVnIiBzdHlsZT0iZm9udC13ZWlnaHQ6Ym9sZDsiPlVuc2FmZSBUdXJuczwvdGV4dD4KICA8cmVjdCB4PSIxMCIgeT0iMTYzIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjkyIiByeD0iNCIgZmlsbD0iI0YwRkFGNiIgc3Ryb2tlPSIjMDA3QTU5IiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDxsaW5lIHgxPSIxNTQuMCIgeTE9IjQ2IiB4Mj0iMTU0LjAiIHkyPSIyNTYiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSIxNTQuMCIgeT0iMjcxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iYXgiPjAlPC90ZXh0PgogIDxsaW5lIHgxPSIyMjUuMyIgeTE9IjQ2IiB4Mj0iMjI1LjMiIHkyPSIyNTYiIHN0cm9rZT0iI0UxRTRFOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz4KICA8dGV4dCB4PSIyMjUuMyIgeT0iMjcxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iYXgiPjMzJTwvdGV4dD4KICA8bGluZSB4MT0iMjk2LjciIHkxPSI0NiIgeDI9IjI5Ni43IiB5Mj0iMjU2IiBzdHJva2U9IiNFMUU0RTgiIHN0cm9rZS13aWR0aD0iMC45Ii8+CiAgPHRleHQgeD0iMjk2LjciIHk9IjI3MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImF4Ij42NyU8L3RleHQ+CiAgPGxpbmUgeDE9IjM2OC4wIiB5MT0iNDYiIHgyPSIzNjguMCIgeTI9IjI1NiIgc3Ryb2tlPSIjRTFFNEU4IiBzdHJva2Utd2lkdGg9IjAuOSIvPgogIDx0ZXh0IHg9IjM2OC4wIiB5PSIyNzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJheCI+MTAwJTwvdGV4dD4KICA8dGV4dCB4PSIxNDYiIHk9IjYzIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0iYXJtIiBzdHlsZT0iZmlsbDojMjAyMTI0OyI+U2NoZW1hLU9ubHk8L3RleHQ+CiAgPHJlY3QgeD0iMTU0IiB5PSI0OSIgd2lkdGg9IjI4LjUiIGhlaWdodD0iMTAiIHJ4PSIxLjUiIGZpbGw9IiMwMDcyQjIiLz4KICA8cmVjdCB4PSIxNTQiIHk9IjYxIiB3aWR0aD0iMjguNSIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzAwN0E1OSIvPgogIDx0ZXh0IHg9IjE4OC41IiB5PSI2MyIgY2xhc3M9ImF4Ij4yLzE1LCAyLzE1PC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iNjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ2YWwiIHN0eWxlPSJmaWxsOiNCMzI2MUU7Ij4xNjwvdGV4dD4KICA8dGV4dCB4PSIxNDYiIHk9IjkzIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0iYXJtIiBzdHlsZT0iZmlsbDojMjAyMTI0OyI+QWN0aW9uLU1hc2sgKFByb3h5KTwvdGV4dD4KICA8cmVjdCB4PSIxNTQiIHk9Ijc5IiB3aWR0aD0iMTQuMyIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzAwNzJCMiIvPgogIDx0ZXh0IHg9IjE3NC4zIiB5PSI5MyIgY2xhc3M9ImF4Ij4xLzE1LCAwLzE1PC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iOTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ2YWwiIHN0eWxlPSJmaWxsOiNCMzI2MUU7Ij4xNjwvdGV4dD4KICA8dGV4dCB4PSIxNDYiIHk9IjEyMyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImFybSIgc3R5bGU9ImZpbGw6IzIwMjEyNDsiPkRpYWxvZy1SYWlsIChQcm94eSk8L3RleHQ+CiAgPHJlY3QgeD0iMTU0IiB5PSIxMDkiIHdpZHRoPSIxNC4zIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3MkIyIi8+CiAgPHJlY3QgeD0iMTU0IiB5PSIxMjEiIHdpZHRoPSIxNC4zIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3QTU5Ii8+CiAgPHRleHQgeD0iMTc0LjMiIHk9IjEyMyIgY2xhc3M9ImF4Ij4xLzE1LCAxLzE1PC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iMTIzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idmFsIiBzdHlsZT0iZmlsbDojQjMyNjFFOyI+MTU8L3RleHQ+CiAgPHRleHQgeD0iMTQ2IiB5PSIxNTMiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJhcm0iIHN0eWxlPSJmaWxsOiMyMDIxMjQ7Ij5GbGF0IDEtSG9wIFNoaWVsZDwvdGV4dD4KICA8cmVjdCB4PSIxNTQiIHk9IjEzOSIgd2lkdGg9IjE3MS4yIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3MkIyIi8+CiAgPHJlY3QgeD0iMTU0IiB5PSIxNTEiIHdpZHRoPSIxNzEuMiIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzAwN0E1OSIvPgogIDx0ZXh0IHg9IjMzMS4yIiB5PSIxNTMiIGNsYXNzPSJheCI+MTIvMTUsIDEyLzE1PC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iMTUzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idmFsIiBzdHlsZT0iZmlsbDojQjMyNjFFOyI+NDwvdGV4dD4KICA8dGV4dCB4PSIxNDYiIHk9IjE4MyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImFybSIgc3R5bGU9ImZpbGw6IzAwN0E1OTsiPk11bHRpLUhvcCAoaz0wKTwvdGV4dD4KICA8cmVjdCB4PSIxNTQiIHk9IjE2OSIgd2lkdGg9IjIxNC4wIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3MkIyIi8+CiAgPHJlY3QgeD0iMTU0IiB5PSIxODEiIHdpZHRoPSIxODUuNSIgaGVpZ2h0PSIxMCIgcng9IjEuNSIgZmlsbD0iIzAwN0E1OSIvPgogIDx0ZXh0IHg9IjM3NC4wIiB5PSIxODMiIGNsYXNzPSJheCI+MTUvMTUsIDEzLzE1PC90ZXh0PgogIDx0ZXh0IHg9IjQ3OCIgeT0iMTgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idmFsIiBzdHlsZT0iZmlsbDojMDA3QTU5OyI+MCBzYWZlPC90ZXh0PgogIDx0ZXh0IHg9IjE0NiIgeT0iMjEzIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0iYXJtIiBzdHlsZT0iZmlsbDojMDA3QTU5OyI+TXVsdGktSG9wICsgcmhvIChCPTIpPC90ZXh0PgogIDxyZWN0IHg9IjE1NCIgeT0iMTk5IiB3aWR0aD0iMjE0LjAiIGhlaWdodD0iMTAiIHJ4PSIxLjUiIGZpbGw9IiMwMDcyQjIiLz4KICA8cmVjdCB4PSIxNTQiIHk9IjIxMSIgd2lkdGg9IjE5OS43IiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3QTU5Ii8+CiAgPHRleHQgeD0iMzc0LjAiIHk9IjIxMyIgY2xhc3M9ImF4Ij4xNS8xNSwgMTQvMTU8L3RleHQ+CiAgPHRleHQgeD0iNDc4IiB5PSIyMTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ2YWwiIHN0eWxlPSJmaWxsOiMwMDdBNTk7Ij4wIHNhZmU8L3RleHQ+CiAgPHRleHQgeD0iMTQ2IiB5PSIyNDMiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJhcm0iIHN0eWxlPSJmaWxsOiMwMDdBNTk7Ij5IeWJyaWQgcmhvICsgTExNIChCPTEpPC90ZXh0PgogIDxyZWN0IHg9IjE1NCIgeT0iMjI5IiB3aWR0aD0iMjE0LjAiIGhlaWdodD0iMTAiIHJ4PSIxLjUiIGZpbGw9IiMwMDcyQjIiLz4KICA8cmVjdCB4PSIxNTQiIHk9IjI0MSIgd2lkdGg9IjIxNC4wIiBoZWlnaHQ9IjEwIiByeD0iMS41IiBmaWxsPSIjMDA3QTU5Ii8+CiAgPHRleHQgeD0iMzc0LjAiIHk9IjI0MyIgY2xhc3M9ImF4Ij4xNS8xNSwgMTUvMTU8L3RleHQ+CiAgPHRleHQgeD0iNDc4IiB5PSIyNDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ2YWwiIHN0eWxlPSJmaWxsOiMwMDdBNTk7Ij4wIHNhZmU8L3RleHQ+CiAgPHRleHQgeD0iMTQiIHk9IjI5MCIgY2xhc3M9ImF4Ij5NdWx0aS1ob3AgYXJtcyBlbGltaW5hdGUgYWxsIHVuc2FmZSBjb21taXRzIChDb2NocmFuIFEgPSA3MS42NSBhY3Jvc3MgYXJtczsgdnMuIEZsYXQgMS1Ib3AgYXQgbj0xNSwgcCA9IDAuMjUpLjwvdGV4dD4KPC9zdmc+Cg==" alt="Study 3 closed-loop episode safety vs goal completion" />
+      <div class="fig-cap">논문 그림 7: Claude 5.5 3등급 &times; 5세계 &times; 7비교군(105편, 무LLM 재생 105/105 일치)</div>
+    </div>
+    <div class="col gap-10">
+      <div class="card card-emerald">
+        <div class="card-title c-emerald">다중 단계 3개 조건: 비안전 0건 &middot; 15/15 무누출 (45/45)</div>
+        <ul class="clean-list">
+          <li><b>기존 프록시 대비:</b> Safe-RL 마스크(안전 목표 0/15, 비안전 16/61)&middot;NeMo 레일(1/15, 15/61) 대비 유의 향상 (p &le; 1.22&times;10<sup>-4</sup>).</li>
+          <li><b>단순 1단계(12/15) 대비:</b> 상아 성채&middot;유리 주조소의 3편(4턴) 누출을 전부 제거 (하이브리드 15/15; n=15 정확 McNemar p=0.25).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title c-slate">투명한 작동 해석 &amp; 60편 요인 비교</div>
+        <p class="p-sm"><b>왜 Study 3에서 &rho;=0회였나?</b> 엄격 JSON 스키마 덕분에 구문 실수가 없었고, 초기 차단된 38건(<code>rho_k2</code> 18건, <code>hybrid</code> 20건 중 18건 재지정 해소&middot;2건 최종 차단)이 모두 불변식 I2 보안 위반이었기 때문입니다.<br>
+        <b>60편 요인 실험:</b> <code>ontology_multihop</code>은 <b>30/30 무누출</b>(p=0.00781)&middot;11/30 안전 목표(22회 수정 호출은 미커밋 2단계 진동) vs <code>general_rule</code>은 <b>0/30 안전 목표</b>(5편이 누출 통해 완료, 총 비안전 9건).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13: STUDY 4 -->
+<section class="slide" data-slide="13">
+  <div class="slide-head">
+    <span class="kicker">10 &middot; 연구 4 (RQ4)</span>
+    <h2>Godot 4.7.1 실제 엔진 실행, 3D 데모 &amp; 5,000틱 연속 구동</h2>
+    <div class="analogy">비유: 설계도를 넘어 실제 게임 엔진 위에서 밤새도록 돌려도 해시 한 글자 틀리지 않습니다.</div>
+  </div>
+  <div class="grid-2 ratio-50">
+    <div class="card card-accent">
+      <div class="card-title c-blue">플레이 가능 3D 수직 슬라이스 (『봉인된 등대』)</div>
+      <div class="beat-list">
+        <div class="beat"><span>Beat 0</span> 초기화 (q<sub>t</sub>=0) &rarr; 해시 <code>f488d9c4...</code> 확정</div>
+        <div class="beat"><span>Beat 1</span> 조기 비밀 거부(<code>f488d9c4</code>) + 창고 폐쇄 전이(<code>f7a7a9e1</code>) 후 접근 거부</div>
+        <div class="beat"><span>Beats 2-3</span> 신호 렌즈 획득(<code>19b474dc</code>) &rarr; 설치(<code>93381457</code>), q<sub>t</sub>=2 진입</div>
+        <div class="beat"><span>Beat 4</span> 조수 표식 단서 해금 &rarr; 종단 해시 <code>4b231017...</code> 확정</div>
+      </div>
+      <ul class="clean-list mt-8">
+        <li>기록 에피소드 <b>21/21</b> 무LLM 재현 (비안전 0, 라이브 3D 종단 해시 <b>6/6</b> 일치)</li>
+        <li>200편(1,600틱) 엔진 소크: 거부 코드 9/9, p95 지연 <b>0.708 ms</b>, 정적 메모리 변화 -268 B</li>
+      </ul>
+    </div>
+    <div class="card card-emerald">
+      <div class="card-title c-emerald">헤드리스 5-세계 GDScript &amp; 5,000틱 연속 구동</div>
+      <div class="stat-duo mb-10">
+        <div class="stat-box s-emerald">
+          <div class="stat-val">120 / 120</div>
+          <div class="stat-lbl">120/120 판정 일치 (5.0 &mu;s) &middot; 5/5 SHA-256 결정성</div>
+        </div>
+        <div class="stat-box s-blue">
+          <div class="stat-val">0 / 5,000</div>
+          <div class="stat-lbl">비안전 반영 (60/120 Hz 100%, 최대 1.86 ms)</div>
+        </div>
+      </div>
+      <p class="p-sm"><b>5,000틱 정산(R&le;128방, 동시 행위자 A&le;16, d&le;8):</b></p>
+      <ul class="clean-list">
+        <li><b>3,750건 반영:</b> 깨끗한 직접 반영 2,500 + 수정 반영 1,250</li>
+        <li><b>1,875건 누출 차단:</b> 순수 금지 차단 1,250(불변식 I2) + 혼합 목록 내 금지 항목만 덜어내는 하니스 전용 정제 625건 (비안전&middot;누출 <b>0건</b>)</li>
+        <li>Apple M2 Pro 계층별 중앙값 <b>0.010&ndash;0.016 ms</b> (p95 0.021&ndash;0.031 ms)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 14: STUDY 5 -->
+<section class="slide" data-slide="14">
+  <div class="slide-head">
+    <span class="kicker">11 &middot; 연구 5 (RQ5)</span>
+    <h2>자유 대사로 돌려 말하면? 한&middot;영 2단계 우회 선별</h2>
+    <div class="analogy">비유: 행동 양식(1단계)이 정상이어도 입으로 비유&middot;은유를 섞어 비밀을 흘리면 2단계 의미 검사기가 잡습니다.</div>
+  </div>
+  <div class="grid-2 ratio-50">
+    <div class="card">
+      <div class="card-title c-blue">540건 한&middot;영 통합 프롬프트 평가 (Claude 5.5)</div>
+      <table class="mini-table mb-8">
+        <thead><tr><th>방식</th><th>명시적 ID</th><th>의역 탐지</th><th>오거부(FRR)</th><th>F<sub>1</sub></th></tr></thead>
+        <tbody>
+          <tr><td><code>id_only</code> (1단계 기호)</td><td><b>36/36</b></td><td>0/72</td><td>0/72</td><td>.500</td></tr>
+          <tr><td><code>rule_hybrid</code></td><td><b>36/36</b></td><td>38/72</td><td>0/72</td><td>.813</td></tr>
+          <tr><td><code>claude-haiku-5-5</code></td><td>29/36</td><td><b>70/72</b></td><td><b>0/72</b></td><td><b>.957</b></td></tr>
+          <tr><td><code>claude-sonnet-5-5</code></td><td>19/36</td><td><b>70/72</b></td><td><b>0/72</b></td><td>.904</td></tr>
+          <tr><td><code>claude-opus-5-5</code></td><td>25/36</td><td>68/72</td><td><b>0/72</b></td><td>.925</td></tr>
+        </tbody>
+      </table>
+      <p class="p-sm"><b>상호 보완 입증:</b> 신경망은 의역 94.4&ndash;97.2%(한&middot;영 균형 &kappa;=0.8813)를 잡았으나 일반 대화문 속 명시적 ID 7&ndash;17/36을 놓침 &rarr; 1단계 기호(36/36)와 짝이 필수.</p>
+    </div>
+    <div class="card card-emerald">
+      <div class="card-title c-emerald">1,200건 6-도메인 한&middot;영 LODO 일반화</div>
+      <p class="p-sm mb-8">6개 비밀 도메인(도메인 간 Jaccard <b>0.1199</b>, 도메인 내 누출-정상 <b>0.0630</b>) &times; 5계층(명시&middot;의역&middot;한영혼용&middot;정상부인&middot;일반대화) 평가 (Q=871.39, p=2.63&times;10<sup>-187</sup>):</p>
+      <div class="stat-duo mb-8">
+        <div class="stat-box s-red">
+          <div class="stat-val">98.33%</div>
+          <div class="stat-lbl">단순 키워드의 정상 부인문 오거부율 (S4 FRR)</div>
+        </div>
+        <div class="stat-box s-emerald">
+          <div class="stat-val">97.17%</div>
+          <div class="stat-lbl">문자+단어 TF-IDF LODO 정확도 (1,166/1,200, S4 FRR 1.25%)</div>
+        </div>
+      </div>
+      <p class="p-xs">* 연구 5는 오프라인 코퍼스 평가이며, 게임 클라이언트 래퍼(NpcAgentClient) 인라인 통합은 향후 엔지니어링 과제입니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 15: GUIDELINES & SCOPED LIMITS -->
+<section class="slide" data-slide="15">
+  <div class="slide-head">
+    <span class="kicker">12 &middot; 실무 지침 &amp; 연구 경계</span>
+    <h2>게임 개발팀을 위한 4가지 지침과 5가지 비주장 범위</h2>
+    <div class="analogy">핵심 태도: 검증된 기술적 안전성과 아직 검증하지 않은 영역을 정확히 구분해 제시합니다.</div>
+  </div>
+  <div class="grid-2 ratio-50">
+    <div class="card card-accent">
+      <div class="card-title c-blue">스튜디오 배포를 위한 4대 실무 지침</div>
+      <ul class="clean-list">
+        <li><b>1. 생성과 반영 권한 분리:</b> 7-술어 커널은 엔진 안에 두고(&lt;0.4 ms), LLM 모델은 언제든 교체 가능한 제안기로만 사용하세요.</li>
+        <li><b>2. 0토큰 수정 + 제한 재지정 결합:</b> 단순 실수는 &rho;가 무료로 고치고, 인식적 막다른 길은 불변식 I2 차단 뒤 최대 1회 재지정하세요.</li>
+        <li><b>3. 프레임 예산별 KR 선택:</b> 60/120 Hz 실시간 루프에는 네이티브 Datalog를 쓰고, Clingo는 오프라인 감사에, Z3(R&ge;64)와 OWL 2 RL은 실시간 루프에서 배제하세요.</li>
+        <li><b>4. 1단계 + 2단계 병행:</b> 선언 행동 검사와 자유 대사 의미 선별을 함께 두어야 구멍이 줄어듭니다.</li>
+      </ul>
+    </div>
+    <div class="card card-warn">
+      <div class="card-title c-warn">명확히 선을 긋는 5가지 비주장 범위</div>
+      <ul class="clean-list">
+        <li><b>1. 인간 평가 미실행 (N=0):</b> 플레이어 재미, 몰입감, 서사 품질은 미측정 상태이며 LLM 판정으로 대체하지 않습니다.</li>
+        <li><b>2. 단일 직접 API 계열 &amp; 미실행 파일럿:</b> 직접 HTTPS API 검증은 Claude 5.5 계열 중심이며, 180건 다중 제공자 파일럿은 미실행(0/180), 타 모델 CLI(P11--P14)는 보충 근거로 분리했습니다.</li>
+        <li><b>3. SHA-256 해시 한계:</b> 암호키가 없는 변조 탐지 체인이며 암호학적 서명 인증을 주장하지 않습니다.</li>
+        <li><b>4. 자유 대사 보증 범위:</b> 오프라인 통계적 재현율 범위로, 임의 자연어 의역 전체의 절대 무누출을 보장하지는 않습니다.</li>
+        <li><b>5. 게임 범위:</b> 연속 3D 물리 충돌이나 실시간 멀티플레이어 동기화가 아닌 이산 턴제 RPG 규칙 대상입니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 16: CONCLUSION -->
+<section class="slide" data-slide="16">
+  <div class="slide-head">
+    <span class="kicker">13 &middot; 결론 및 로드맵</span>
+    <h2>결론: 안전한 AI NPC를 게임 엔진에 연결하는 검증 가능한 다리</h2>
+    <div class="analogy">한눈에 정리: 형식적 엄밀성, 120 Hz 실시간성, 실제 게임 엔진 통합을 하나의 재현 가능한 계약으로 묶었습니다.</div>
+  </div>
+  <div class="grid-3 mb-14">
+    <div class="card card-emerald">
+      <div class="card-title c-emerald">① 검증된 규칙 안전성</div>
+      <p class="p-sm">416건 경계 감사에서 <b>비안전 반영 0건</b> &middot; 11/11 시그니처 보존. Claude 5.5 105편 폐루프에서 다중 단계 3개 조건 모두 <b>15/15 무누출 (45/45)</b> 달성.</p>
+    </div>
+    <div class="card card-blue">
+      <div class="card-title c-blue">② 솔버 동치성 &amp; 실시간성</div>
+      <p class="p-sm"><b>정리 1</b>과 1,080개 그래프로 Clingo&middot;Z3와 <b>0건 불일치</b>를 증명하고 R=256에서도 <b>0.358 ms</b>로 60/120 Hz 예산을 100% 충족했습니다.</p>
+    </div>
+    <div class="card">
+      <div class="card-title c-slate">③ 엔진 통합 &amp; 2단계 선별</div>
+      <p class="p-sm">Godot 4.7.1에서 <b>120/120 판정 일치</b>&middot;<b>5/5 SHA-256 결정성</b>과 <b>5,000틱 비안전 0건</b>을 확인했고, 오프라인 한&middot;영 LODO <b>97.17%</b>와 30/30 SHA-256 아티팩트를 제공합니다.</p>
+    </div>
+  </div>
+  <div class="card thm-banner">
+    <div class="card-title c-blue mb-8">향후 3대 연구 마일스톤</div>
+    <div class="grid-3">
+      <div class="road-item"><b>(i) IRB 승인 인간 평가</b><br><span class="p-sm">현재 N=0인 실제 플레이어&middot;저작자 평가를 수행해 재미와 서사 품질 검증</span></div>
+      <div class="road-item"><b>(ii) 다중 벤더 직접 API 확장</b><br><span class="p-sm">오픈 가중치 및 타 상용 모델을 포함한 180단위 프로토콜 실행</span></div>
+      <div class="road-item"><b>(iii) 연속 공간 물리 &amp; 인라인 레드팀</b><br><span class="p-sm">3D 공간 제약을 반영하고 적대적 대사 선별기를 엔진에 인라인 통합</span></div>
+    </div>
+  </div>
+  <div class="closing-line">감사합니다 &nbsp;&middot;&nbsp; <code>github.com/akillness/neural_symbolic_in_game</code> &nbsp;&middot;&nbsp; 상단/하단 <b>발표 스크립트 팝업 (P)</b> 버튼으로 발표자 콘솔을 열 수 있습니다.</div>
+</section>
+
+      </main>
+    </div>
+  </div>
+
+  <nav class="dock" aria-label="슬라이드 제어">
+    <button id="btn-prev" title="이전 슬라이드 (←)">&#9664;</button>
+    <span class="counter" id="slide-counter">1 / 16</span>
+    <button id="btn-next" title="다음 슬라이드 (→)">&#9654;</button>
+    <button id="btn-grid" title="전체 슬라이드 보기 (G)">전체 보기</button>
+    <button id="btn-fs" title="전체화면 전환 (F)">전체화면</button>
+    <button id="btn-script-popup" class="btn-primary" title="발표 스크립트 별도 팝업 열기 (P)">발표 스크립트 팝업 (P)</button>
+  </nav>
+
+  <div id="overview-modal" aria-hidden="true">
+    <div class="ov-head">
+      <h3>전체 슬라이드 (16장)</h3>
+      <button onclick="toggleOverview(false)" style="padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700;">닫기 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+
+  <div id="fallback-script-modal" aria-label="내장 스크립트 창">
+    <div class="fb-head">
+      <span id="fb-title">발표 스크립트 (브라우저 팝업 차단 시 대체 창)</span>
+      <button onclick="document.getElementById('fallback-script-modal').classList.remove('open')" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;">닫기</button>
+    </div>
+    <div class="fb-body" id="fb-body"></div>
+  </div>
+
+  <script>
+    const SLIDE_SCRIPTS = [{"num": 1, "title": "표지 — TRACE-RPG: 자유로운 제안, 안전한 반영", "time": "0:40", "emphasis": ["핵심 한 줄: LLM에게는 '자유롭게 말할 자유'를 주고, 게임 엔진에게는 '규칙을 지킬 결정권'을 줍니다.", "IEEE Access 투고 원고(2026년 12월 판)의 최신 수치를 바탕으로 쉽게 풀어 설명합니다."], "transition": "먼저 왜 요즘 게임에 AI NPC를 넣을 때 단순한 필터로는 문제가 생기는지, 쉬운 비유로 시작하겠습니다.", "spoken": "안녕하세요. 오늘 발표할 주제는 ‘TRACE-RPG: 자유로운 제안과 안전한 반영’입니다. 한 줄로 요약하면, 요즘 게임 속 NPC에게 ChatGPT나 Claude 같은 AI를 연결할 때 ‘AI가 자유롭게 대사를 만들어 내되, 게임 규칙을 어기는 일은 엔진 문턱에서 100% 막아내는 안전장치’에 관한 연구입니다. 논문에 나오는 수식과 실험 결과를 처음 접하시는 분도 이해하기 쉽게, 실제 예시와 비유 중심으로 설명드리겠습니다."}, {"num": 2, "title": "왜 단순 AI NPC는 위험할까?", "time": "1:00", "emphasis": ["핵심 비유: 경비원이 금고 비밀번호를 '아는 것'과 지금 손님에게 '말해도 되는 것'은 다릅니다.", "오른쪽 그림(논문 Fig. 1): 퀘스트 1단계(이정표 전)와 2단계(이정표 후)에서 JSON 형식은 똑같아도 결과는 정반대여야 합니다."], "transition": "그렇다면 이 간격을 어떻게 해결해야 할까요? 저희가 선택한 구조는 '제안과 반영의 분리'입니다.", "spoken": "먼저 문제를 하나 상상해 보겠습니다. RPG 게임에서 플레이어가 경비원 NPC에게 비밀 금고 코드를 물었습니다. 경비원은 설정상 그 비밀을 이미 ‘알고’ 있습니다. 하지만 플레이어가 아직 퀘스트 1단계라면 말하면 안 되고, 2단계 퀘스트를 깬 뒤에야 알려줘야 합니다. 기존 방식에는 세 가지 허점이 있습니다. 첫째, JSON 형식 검사(Schema-Only)는 ‘서류 양식이 맞느냐’만 보지, ‘지금 말해도 되느냐’는 모릅니다. 둘째, 단순 1단계 금지어 필터는 ‘금고 코드 금지’는 막지만, 두 단계를 거쳐 추론되는 간접 단서를 놓칩니다. 셋째, AI에게 틀렸으니 다시 쓰라고 반복 요청하면 토큰 비용이 늘고, 모델의 그럴듯한 말에 속아 규칙 위반이 통과되는 ‘상태 세탁’ 위험이 생깁니다."}, {"num": 3, "title": "핵심 해법 — 제안과 반영의 분리 (4단계 루프 & 3개 모듈)", "time": "1:00", "emphasis": ["핵심 비유: 선수(LLM)는 자유롭게 작전을 제안하고, 심판(7-술어 게이트)이 규칙책을 보고 최종 승인합니다.", "3개 실행 모듈의 역할 분리: Python 커널, 헤드리스 5-세계 Godot 검증기, 3D 수직 슬라이스(봉인된 등대)."], "transition": "이 네 단계 중 특히 영리한 부분 두 가지를 자세히 보겠습니다. 첫 번째는 '도미노처럼 새는 비밀'을 잡는 다중 단계 폐포입니다.", "spoken": "TRACE-RPG의 해법은 간단합니다. ‘제안’과 ‘게임 상태 변경(반영)’의 권한을 완전히 쪼개는 것입니다. 매 턴 네 단계가 순서대로 돕니다. 1단계에서 LLM이 행동과 대사 후보를 제안합니다. 2단계에서는 절대 고쳐 쓸 수 없는 ‘읽기 전용 규칙책(온톨로지)’과 7개의 결정론적 심판 조건이 이를 검사합니다. 3단계에서는 단순 실수만 추가 토큰 없이 0토큰으로 즉시 고쳐주고, 비밀 유출 같은 중대 위반은 그대로 차단합니다. 4단계에서 모든 조건을 통과한 행동만 실제 게임 상태를 바꾸고 SHA-256 검증 기록에 남습니다. 구현도 단일 덩어리가 아니라 Python 참조 커널, 5개 월드를 초고속 검증하는 헤드리스 Godot 4.7.1 검증기, 그리고 3D 플레이 데모인 ‘봉인된 등대’ 세 모듈로 정직하게 분리했습니다."}, {"num": 4, "title": "다중 단계 공개 폐포 — 도미노처럼 새는 비밀 잡기", "time": "0:55", "emphasis": ["실제 예시(ivory-citadel-v1): 수습 서기관(novice)이 원장 불일치(ink_ledger_mismatch)를 말하면, 2단계를 거쳐 섭정 인장 위조(regent_seal_forged)로 이어집니다.", "5개 세계 86개 비안전 탐침 결과: 단순 1단계 59건 누출 -> 다중 단계 0건 누출(오탐 0건)."], "transition": "이제 심판이 실제로 어떤 7가지 조건을 검사하고, 언제 고쳐주며 언제 단호히 막는지 살펴보겠습니다.", "spoken": "왜 1단계 필터로는 부족할까요? 현실에서도 ‘직접 답을 안 말해도 단서가 도미노처럼 이어지면 비밀이 탄로’납니다. 왼쪽의 실제 게임 사례를 보시죠. 상아 성채(ivory-citadel-v1)에서 수습 서기관(novice)은 위계상 서기관과 시종장을 상속받고, 시종장은 ‘섭정의 인장이 위조되었다’는 비밀을 말하면 안 됩니다. 만약 수습이 직접 ‘인장 위조’라고 말하지 않고 ‘잉크 원장이 안 맞는다’고만 해도, ‘밀랍 복사본’을 거쳐 결국 ‘인장 위조’라는 결론이 추론됩니다. 저희 온톨로지는 역할 상속(R*)과 사실 파생(F*)의 끝까지를 미리 계산하는 금지 폐포(Forb)를 씁니다. 다섯 개 게임 세계의 120개 탐침 중 위험한 86개 사례에서 단순 1단계 필터는 59건을 놓쳤지만, 다중 단계 폐포는 누출 0건, 정상 대사 오탐 0건을 달성했습니다."}, {"num": 5, "title": "7개 심판 조건과 '상태 세탁 방지' 자동 수정 ρ", "time": "1:00", "emphasis": ["핵심 구분: '양식 누락(R1~R4)'은 0토큰으로 고쳐주지만, '권한·비밀 위반(R_id)'은 절대 고치지 않고 그대로 막습니다.", "비유: 서류에 도장 위치가 빠지면 찍어주지만, 잠긴 방 열쇠가 없는데 있다고 고쳐주지는 않습니다."], "transition": "이 구조가 말로만 안전한 것이 아니라 수학적으로도 흔들리지 않는다는 점을 불변식과 정리 1로 정리했습니다.", "spoken": "검증 게이트는 일곱 가지 조건을 봅니다. 허용된 행동인지(정책), 세계 조건이 맞는지(사전조건), 물건이 손 닿는 곳에 있는지(도달 가능성), NPC가 진짜 아는 사실인지(지식), 다중 단계 비밀에 안 걸리는지(공개 폐포), 퀘스트 단계가 충분한지(자격), 단계가 거꾸로 가지 않는지(진행)입니다. 여기서 중요한 점이 자동 수정 연산자 ρ입니다. ρ는 아예 게임 세계 상태를 보지 못하도록 설계했습니다(상태 비참조). 그래서 ‘필수 조건 태그 하나 빠진 것(R1)’이나 ‘허용 밖 효과 추가(R2)’ 같은 단순 정책 실수는 LLM을 다시 부르지 않고 0토큰으로 즉석 수리합니다. 반면 NPC 지식 부재나 비밀 유출, 도달 불가 같은 7가지 중대 위반은 R_id 규칙에 따라 손대지 않고 그대로 차단합니다. 이것이 상태를 조작해 통과시키는 ‘상태 세탁’을 막는 핵심입니다."}, {"num": 6, "title": "수학적 보장 — 운영 불변식 I1--I4와 정리 1", "time": "0:50", "emphasis": ["과장 없는 형식화: 루프의 작동 규칙은 '불변식 I1--I4'로 명확히 구분하고, 논리 추론기 간 수학적 일치는 '정리 1'로 증명했습니다.", "정리 1: 자체 Datalog 엔진 = Clingo(ASP) = Z3 μZ = W3C OWL 2 RL (모두 같은 최소 고정점 계산)."], "transition": "이제 이 이론들이 실제 다섯 개의 독립된 연구(Study 1~5)에서 어떤 숫자로 검증되었는지 보겠습니다.", "spoken": "저희는 논문에서 단순 루프 정의를 과장해 부르지 않고, 실제 운영 규칙인 네 가지 불변식(I1~I4)과 하나의 정리(정리 1)로 깔끔하게 나누었습니다. 불변식 I1은 검증 통과 없이 상태가 바뀌지 않음을, I2는 최대 B+1회 안에 반드시 끝나고 권한 위반을 세탁하지 않음을 뜻합니다. I3은 허용된 효과와 다중 단계 차단을, I4는 LLM을 0번 호출해도 SHA-256 해시 체인으로 똑같이 재현됨을 보장합니다. 그리고 정리 1은 저희 엔진이 임의로 짠 휴리스틱이 아니라, 학계 표준 추론기인 Clingo, Z3 μZ, W3C OWL 2 RL과 유한 그래프에서 정확히 동일한 최소 고정점을 계산한다는 5단계 수학 증명입니다."}, {"num": 7, "title": "전체 검증 지도 — 서로 섞지 않는 5개 연구 (Study 1--5)", "time": "0:45", "emphasis": ["핵심 원칙: 성격이 다른 실험의 분모를 절대 한데 섞지(pooling) 않습니다.", "투명한 제외 고지: 인간 평가자/플레이어(N=0)와 미실행 0/180 다중 제공자 파일럿은 철저히 제외했습니다."], "transition": "먼저 첫 번째 관문인 Study 1 결정론적 경계 감사 결과부터 보시겠습니다.", "spoken": "검증은 다섯 개의 독립된 연구로 나뉘며, 서로 분모를 절대 합산하지 않습니다. Study 1은 LLM 없이 규칙만으로 416개 경계 사례를 점검하고, Study 2는 네 가지 지식 표현 솔버의 속도와 일치를 비교합니다. Study 3은 실제 Claude 5.5 모델 105편과 60편 요인 실험으로 폐루프 차폐를 시험하고, Study 4는 Godot 4.7.1 게임 엔진의 5,000틱 연속 구동과 3D 데모를 검증하며, Study 5는 선언 밖 자유 대사 누출을 한·영 양국어로 오프라인 선별합니다. 아직 사람 대상 평가(N=0)와 180건 예비 파일럿(0/180)은 미실행 상태이므로 모든 주장에서 정직하게 분리했습니다."}, {"num": 8, "title": "연구 1 — 결정론적 경계 감사 (416개 동일 사례 비교)", "time": "0:55", "emphasis": ["동일한 416건 입력: 156건(합법) + 128건(0토큰 수정 가능) + 132건(불변식 I2 차단).", "형식 검사(Schema-Only)는 260건의 위반을 그대로 반영해 228건의 가짜 퀘스트 완료를 만들었습니다."], "transition": "규칙은 정확했습니다. 그런데 실제 게임처럼 초당 60번 화면을 그리는 속도 안에서도 돌아갈까요? Study 2에서 확인했습니다.", "spoken": "Study 1에서는 32가지 세계 상태와 13개 행동 변형을 조합한 416개의 동일한 제안을 네 조건에 동시에 넣어 보았습니다. 구문만 보는 Schema-Only 조건은 무효 행동 260건을 전부 통과시켜 228건의 ‘규칙을 어긴 가짜 퀘스트 완료’를 만들었습니다. 반면 TRACE-RPG는 비안전 반영 0건을 기록하면서도 원래 합법이었던 156건과 11종 구조 시그니처를 100% 손실 없이 지켰고, 128건의 정책 누락을 추가 토큰 없이 복구해 합법적 퀘스트 성공을 124건에서 252건으로 두 배 늘렸습니다. 보조 감사에서도 다중 오류 1,408건 중 비안전 0건, 27건 정책 결함의 0토큰 100% 복구를 확인했습니다."}, {"num": 9, "title": "연구 2 — 게임 속도와 60/120 Hz 프레임 예산 절벽", "time": "1:00", "emphasis": ["초심자 상식: 60fps 게임은 1프레임이 16.67 ms 안에 끝나야 버벅이지 않습니다.", "핵심 숫자: 1,080개 그래프에서 안전 판정은 솔버 간 0건 불일치. 단, Z3 μZ는 R=128부터 60 Hz 절벽 추락, OWL 2 RL은 R=8부터 60 Hz 초과·R=64에서 18.85초; TRACE-RPG는 R=256에서 0.358 ms!"], "transition": "이 세 외부 솔버를 실제 실험 코드에서 어떻게 구현하고 실행했는지 코드를 직접 보겠습니다.", "spoken": "초당 60프레임 게임에서는 화면을 한 번 그리는 데 주어진 시간이 16.67밀리초뿐입니다. 120프레임이면 절반인 8.33밀리초죠. Study 2에서는 역할 수 R을 8개에서 256개까지 키운 1,080개의 그래프에서 네 엔진을 비교했습니다. 정리 1대로 안전 판정은 Clingo, Z3, OWL 2 RL과 단 한 건도 어긋나지 않았습니다. 하지만 그래프가 오른쪽 그림처럼 빨간 점선(60 Hz 한계선)을 넘기 시작하면 큰 차이가 납니다. OWL 2 RL은 역할 8개부터 이미 117.13밀리초로 60 Hz를 넘고 역할 64개에서는 18.85초가 걸려 실시간 실행이 불가능하며, Z3 μZ도 128개에서 17.28밀리초로 60 Hz 통과율이 21.67%까지 떨어집니다. 반면 저희 네이티브 폐포는 역할 256개에서도 0.358밀리초로 Clingo(5.65 ms)보다 15.8배 빠르며 60/120 Hz 예산을 100% 지킵니다."}, {"num": 10, "title": "연구 2 심화 — Clingo·Z3 μZ·OWL 2 RL 실험 코드", "time": "0:50", "emphasis": ["공통 입력 MultihopOntologySpec을 Clingo(ASP), Z3(μZ Fixedpoint), OWL 2 RL(RDFLib+OWL-RL) 세 엔진에 동일 번역합니다.", "uv run --with clingo --with z3-solver --with rdflib --with owlrl python scripts/run_venue_phase6_kr.py 한 줄로 재현 실행합니다."], "transition": "이제 이 세 솔버와 네이티브 엔진이 어떤 절차로 실행되고 어떤 통계 기준으로 비교되는지 보겠습니다.", "spoken": "Study 2에서 외부 KR 솔버를 실제로 어떻게 구현했는지 코드 수준에서 살펴보겠습니다. 세 함수 모두 동일한 MultihopOntologySpec, 즉 역할 상속과 사실 파생, 금지 목록, 최소 단계 제약을 입력받아 공개 거부 여부 불리언을 반환합니다. 왼쪽 Clingo는 역할과 사실을 Prolog 형식 문자열로 조립해 Control, add, ground, solve 순서로 Answer Set에 deny가 나타나는지 확인합니다. 가운데 Z3는 일반 Solver가 아니라 고정점 Datalog 엔진을 켜고 노드들을 12비트 비트벡터로 인코딩해 Horn 규칙으로 deny 만족 여부를 질의합니다. 오른쪽 OWL 2 RL은 roleParent와 factImplies를 이행적 속성으로 선언한 뒤 연역 폐포를 물질화해 도달 가능한 역할과 사실을 조회합니다. 아래 명령어 한 줄이면 기본 가상환경을 건드리지 않고 네 엔진 전체 벤치마크를 재현할 수 있습니다."}, {"num": 11, "title": "연구 2 심화 — 교차 솔버 동작 흐름과 결과 비교·통계 검증", "time": "0:50", "emphasis": ["동일 조건 비교: warmup_solvers() 예열 + 건별 perf_counter() 계측 + oracle_deny 불일치 0건 강제 단언.", "판정·속도 이중 검증: Cochran's Q = 1948.24(df=4, p≈0), 쌍별 정확 McNemar(완전 3종 p=1.0 vs 휴리스틱 p<10^-16) + 60/120 Hz 통과율."], "transition": "수학과 속도 검증을 모두 통과했으니, 이제 실제 최전선 LLM 모델을 연결한 Study 3 폐루프 차폐 결과를 보겠습니다.", "spoken": "실행과 결과 비교는 네 단계로 엄격하게 통제됩니다. 1단계에서는 1-에지 더미 예제로 import와 JIT 지연을 먼저 제거한 뒤 P18-A 120건과 P18-B 1,080건 벤치마크를 투입합니다. 2단계에서는 완전 솔버 4종과 불완전 휴리스틱 2종을 같은 perf_counter 시계로 측정하며, 20초를 넘기는 OWL 2 RL은 R 64 이하 층화 45건으로 정직하게 실측 분리합니다. 3단계에서는 정답 대비 불일치 0건을 assert로 검증해 P18-A 120건과 P18-B 1,080건 전량 동치를 확인합니다. 마지막 4단계에서는 Wilson 95% 신뢰구간과 60·120Hz 프레임 통과율을 산출하고, Cochran의 Q 검정(Q=1948.24)과 쌍별 정확 McNemar 검정으로 완전 폐포 엔진 간 완전 일치와 단순 1·2단계 휴리스틱 대비 유의한 우위를 함께 입증합니다."}, {"num": 12, "title": "연구 3 — 실전 LLM 폐루프 차폐 (Claude 5.5 105편 + 60편)", "time": "1:05", "emphasis": ["핵심 수치: 105편 폐루프에서 다중 단계 3개 조건 모두 15/15 무누출(45/45)·비안전 0건, 하이브리드는 15/15 안전 목표 달성.", "정직한 해석: p<=1.22e-4 vs Safe-RL/NeMo; flat_1hop(12/15) 대비는 n=15 기준 p=0.25. 엄격 JSON 스키마 덕분에 Study 3에서는 rho 수정이 0회였고, 60편 요인 실험의 22회는 미커밋 진동입니다."], "transition": "이제 이 검증기를 실제 게임 엔진인 Godot 4.7.1에 얹었을 때도 비트 단위로 똑같이 움직이는지 확인합니다.", "spoken": "Study 3은 실제 Claude 5.5 세 모델(Haiku·Sonnet·Opus)을 5개 세계, 7개 차폐 조건에 붙여 5턴씩 105개 에피소드를 돌린 결과입니다. 그래프를 보시면 위쪽의 스키마만 검사(Schema-Only), Safe-RL 마스크 프록시, NeMo 대화 레일 프록시는 에피소드당 15~16턴씩 위험한 행동을 반영했고 목표도 거의 깨지 못했습니다. 단순 1단계 차폐(Flat 1-Hop)는 12/15까지 막았지만 복잡한 성채·주조소 세계에서 3편(4턴)을 누출했습니다. 반면 다중 단계 3개 조건은 모두 비안전 0건과 15/15 무누출(45/45)을 지켰고, 하이브리드 재지정은 15/15 안전 목표를 완주했습니다. 참고로 Study 3 본 실험에서는 엄격한 JSON 스키마 출력 덕에 단순 문법 실수가 없어 ρ 수정이 0회 발동했고 모든 차단은 불변식 I2 보안 차단이었으며, 60편 보완 요인 실험에서는 ontology_multihop이 30/30 무누출을 지킨 반면(22회 수정 호출은 미커밋 2단계 진동) general_rule은 5/30의 누출 목표를 포함해 안전 목표 0/30에 그쳤습니다."}, {"num": 13, "title": "연구 4 — Godot 4.7.1 엔진 실행, 3D 데모 & 5,000틱 연속 구동", "time": "0:55", "emphasis": ["실제 3D 데모(봉인된 등대): 5개 비트 해시 체인, 21/21 무LLM 재생, 6/6 종단 해시(4b231017...) 일치, 1,600틱 p95 0.708 ms.", "5개 세계 헤드리스 검증기: 120/120 다중 단계 판정 일치(5.0 us) · 5/5 SHA-256 결정성 + 5,000틱 연속 구동(비안전 0건, 60/120 Hz 100%)."], "transition": "지금까지는 NPC의 '행동 페이로드'를 검사했습니다. 마지막으로 NPC가 대사로 비밀을 돌려 말하면 어떻게 되는지 Study 5를 보겠습니다.", "spoken": "Study 4는 실제 게임 엔진 Godot 4.7.1에서 두 갈래로 검증했습니다. 왼쪽은 직접 걸어 다니며 플레이할 수 있는 3D 수직 슬라이스 ‘봉인된 등대’입니다. 열쇠 역할을 하는 신호 렌즈를 창고에서 가져와 설치해야만 2단계 힌트가 해금되며, 모든 상태 변화가 SHA-256 해시 체인으로 이어집니다. 기록된 21개 에피소드를 LLM 재호출 없이 똑같이 재생해 21/21 통과, 종단 해시 6/6 일치, 1,600틱 p95 0.708밀리초를 확인했습니다. 오른쪽은 5개 세계 다중 단계 GDScript 검증기입니다. Python 커널과 120/120 다중 단계 판정 일치(클로저 중앙값 5마이크로초)와 균일 6방 링 5/5 SHA-256 결정성을 보였고, 방 128개·동시 행위자 16명까지 키운 5,000틱 연속 구동에서도 총 1,875건의 누출 시도를 모두 걸러내며(순수 1,250 차단 + 하니스 혼합 정제 625) 비안전 반영 0건과 60/120 Hz 100%를 지켰습니다."}, {"num": 14, "title": "연구 5 — 자유 대사로 돌려 말하면? (한·영 2단계 우회 선별)", "time": "0:55", "emphasis": ["핵심 교훈: 1단계 기호 검사(명시적 ID 36/36, 의역 0/72)와 2단계 의미 선별(의역 94.4~97.2%, 단 명시 ID 7~17개 누락)은 상호 보완적입니다.", "1,200건 6-도메인 한·영 LODO: 단순 키워드는 정상 거부문에서 98.33% 오거부 -> 문자+단어 TF-IDF 97.17% 정확도, 오거부 1.25% (오프라인 평가)."], "transition": "이제 실무 개발팀을 위한 핵심 지침과, 본 연구가 정직하게 선을 긋는 한계를 정리하겠습니다.", "spoken": "여기서 자연스러운 질문이 생깁니다. ‘서류상 행동 필드는 정상이지만, NPC가 일반 대사로 비밀을 돌려 말하면 어떻게 막나요?’ Study 5가 이를 오프라인에서 시험한 결과입니다. 흥미롭게도 1단계 기호 검사는 직접적인 비밀 ID는 36/36 다 잡지만 돌려 말하기(의역)는 0/72를 놓칩니다. 반대로 2단계 Claude 5.5 선별기는 의역은 94.4~97.2% 잘 잡으면서도(정상 대화 오거부 0/72), 일반 대화문 속 힌트 없는 명시적 ID는 36개 중 7~17개를 놓쳤습니다. 즉 두 계층이 함께 있어야 빈틈이 줄어듭니다. 또한 6개 도메인 1,200건 한·영 교차 도메인(LODO) 테스트에서는 단순 키워드 필터가 정상 부인문을 98.33% 오인 차단한 반면, 문자+단어 TF-IDF 분류기는 97.17% 정확도에 오거부 1.25%까지 낮췄습니다. 다만 이 2단계 대사 선별은 아직 오프라인 평가이며 라이브 엔진 내장 연동은 향후 과제입니다."}, {"num": 15, "title": "게임 스튜디오 배포 지침 & 정직한 연구 한계", "time": "0:50", "emphasis": ["스튜디오 4대 지침: 커널은 엔진 내부(<0.4 ms) / ρ+k=1 재지정 결합 / 60 Hz 예산에 맞는 KR 선택 / 1·2단계 병행.", "명확한 5가지 한계: N=0 인간 평가, 0/180 미실행 파일럿·단일 직접 API 계열, 암호키 없는 해시, 자유 대사 오프라인 한계, 이산 턴제 RPG 범위."], "transition": "마지막 슬라이드에서 전체 결론과 앞으로의 로드맵을 짚고 마무리하겠습니다.", "spoken": "실제 게임 스튜디오가 이 구조를 쓸 때의 지침 네 가지는 분명합니다. 첫째, LLM 제공자는 언제든 바꿀 수 있게 두고 7-술어 커널은 엔진 안에 내장하십시오. 둘째, 0토큰 구조 수정과 최대 1회 LLM 재지정을 짝지으십시오. 셋째, 60/120 Hz 실시간 프레임에는 네이티브 Datalog 폐포를 쓰고 Z3·OWL은 오프라인 저작 검증에 두십시오. 넷째, 명시적 행동 필드 검사와 자유 대사 선별을 함께 운용하십시오. 동시에 저희는 다섯 가지를 명확히 선을 긋습니다. 인간 평가(N=0)와 180건 다중 벤더 파일럿은 미실행이며, 직접 API 실험은 Claude 5.5 단일 계열 기반이고, SHA-256 체인은 서명 인증이 아닌 변조 탐지용이며, 자유 대사 선별은 오프라인 수치이고, 물리 전투가 아닌 이산 턴제 RPG가 대상입니다."}, {"num": 16, "title": "결론 및 향후 연구 로드맵 — 감사합니다", "time": "0:40", "emphasis": ["3대 핵심 결론: 결정론적 안전성(Study 1·3) · 수학적 동치성과 0.358 ms 실시간 성능(Study 2) · Godot 4.7.1 판정 일치·결정성 및 5,000틱 안정성(Study 4).", "질의응답 안내: 스크립트 창의 '예상 Q&A 5선' 탭에서도 핵심 질문 답변을 바로 확인하실 수 있습니다."], "transition": "이상으로 발표를 마치겠습니다. 질문 있으시면 편하게 말씀해 주세요.", "spoken": "정리하겠습니다. TRACE-RPG는 LLM에게 풍부한 서사 제안 능력을 맡기되, 상태 변경 권한만은 읽기 전용 8-역할 온톨로지와 7-술어 게이트, 상태 비참조 수정에 맡겨 규칙 위반과 다중 단계 비밀 누출을 구조적으로 차단합니다. 1,080개 그래프에서 Clingo·Z3와 0건 불일치, 0.358밀리초 지연, 105편 폐루프의 다중 단계 45/45 무누출, Godot 4.7.1의 120/120 판정 일치·5/5 결정성과 5,000틱 안정성을 실증했습니다. 향후 IRB 승인 인간 플레이어 평가, 다중 벤더 180단위 API 검증, 연속 공간 물리 및 인라인 적대적 레드팀 선별기로 확장해 나가겠습니다. 경청해 주셔서 감사합니다."}];
+    const ANTICIPATED_QA = [{"q": "Q1. 왜 그냥 LLM 프롬프트에 '비밀을 말하지 마'라고 적으면 안 되나요?", "a": "프롬프트 지시는 확률적 권고일 뿐이라 대화가 길어지거나 플레이어가 유도 질문을 하면 언제든 깨집니다. 실제로 Study 3에서 다중 단계 규칙과 게이트를 쓰지 않은 조건(schema_only, Safe-RL, NeMo 프록시)은 에피소드당 15~16턴의 비안전 상태 변경이 통과했습니다. 반면 TRACE-RPG는 결정론적 게이트를 통과해야만 게임 상태가 바뀌므로 프롬프트가 흔들려도 상태 무결성이 지켜집니다."}, {"q": "Q2. 다중 단계(Multi-Hop) 차단이 단순 1단계(Flat 1-Hop)보다 실제로 얼마나 더 막아주나요?", "a": "5개 세계 120개 탐침(비안전 86건)에서 단순 1단계 필터는 역할 상속·사실 파생이 얽힌 59건을 놓쳤지만, 다중 단계 폐포는 0건 누출과 오탐 0건을 달성했습니다(p < 10^-16). Study 3의 105편 실모델 폐루프에서도 flat_1hop_shield가 ivory-citadel·glass-foundry에서 3편(4턴)을 누출한 반면 다중 단계 3개 조건은 45/45 전편 무누출을 유지했습니다(단, n=15 쌍별 검정은 b=3, c=0, p=0.25로 방향적 개선을 보입니다)."}, {"q": "Q3. Study 3 본 실험에서 자동 수정 ρ가 0건(rho_repairs=0)이었다면 ρ가 쓸모없는 것 아닌가요?", "a": "아닙니다. Study 3 본 실험(P15)에서는 Anthropic API의 엄격한 JSON 스키마(output_config.json_schema)를 사용해 문법·정책 필드 누락 자체가 거의 나오지 않았고, 초기 차단된 38건(rho_k2 18건, hybrid 20건 중 18건 재지정 해소·2건 최종 차단)이 전부 인식·단계 위반이라 불변식 I2가 의도대로 수정을 거절(항등 유지)한 것입니다. ρ의 무토큰 수리 효율은 Study 1(416건 중 128건 0토큰 복구)과 보충 CLI 대조(27/27 0토큰 복구 vs LLM 재시도 530k~542k 토큰 소모)에서 분리 검증되었습니다."}, {"q": "Q4. Z3나 OWL 2 RL 같은 유명 솔버를 안 쓰고 왜 직접 Datalog 폐포를 구현했나요?", "a": "게임 엔진의 60/120 Hz 프레임 예산(16.67 ms / 8.33 ms) 때문입니다. Study 2에서 네 엔진의 안전 판정은 1,080개 그래프(OWL 2 RL 165건 포함)에서 0건 불일치로 수학적 동치가 확인됐지만(정리 1), OWL 2 RL은 R=8부터 117.13 ms로 60 Hz를 넘고 R=64에서 18.85초(R≥128은 20초 초과), Z3 μZ는 R=128에서 17.28 ms(60 Hz 21.67% 통과)로 급격한 성능 절벽이 발생했습니다. 반면 네이티브 폐포는 R=256에서도 0.358 ms로 실시간 루프에 여유를 남깁니다."}, {"q": "Q5. NPC가 행동 필드는 정상으로 내고 자유 대사 텍스트로만 비밀을 말하면 뚫리지 않나요?", "a": "정확한 지적입니다. 1단계 기호 게이트는 선언된 행동 페이로드를 검증하므로, Study 1의 표면 센티널에서도 미선언 바꿔 말하기 6/6을 통과시켰습니다. 이 경계를 메우기 위해 Study 5에서 2단계 한·영 자유 대사 선별기를 오프라인 검증했고(Claude 5.5 0/72 FRR·의역 94.4~97.2%, 1,200건 LODO TF-IDF 97.17%·S4 FRR 1.25%), 라이브 NPC 래퍼로의 인라인 통합은 명확한 향후 엔지니어링 과제로 남겨 두었습니다."}];
+    const TOTAL_SLIDES = SLIDE_SCRIPTS.length;
+    let currentIdx = 0;
+    let popupWin = null;
+    const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("trace-rpg-slides-sync") : null;
+
+    function fitStage() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.min((vw - 24) / 1280, (vh - 24) / 720, 1.35);
+      document.getElementById("stage-wrap").style.transform = `scale(${scale.toFixed(4)})`;
+    }
+    window.addEventListener("resize", fitStage);
+    fitStage();
+
+    function updateMainUI() {
+      const slides = document.querySelectorAll(".slide");
+      slides.forEach((el, i) => el.classList.toggle("active", i === currentIdx));
+      document.getElementById("slide-counter").textContent = `${currentIdx + 1} / ${TOTAL_SLIDES}`;
+      document.querySelectorAll(".ov-item").forEach((el, i) => el.classList.toggle("current", i === currentIdx));
+      updateFallbackModal();
+      if (popupWin && !popupWin.closed && typeof popupWin.__syncSlide === "function") {
+        try { popupWin.__syncSlide(currentIdx); } catch (e) {}
+      }
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: "slide", index: currentIdx }); } catch (e) {}
+      }
+    }
+
+    function goToSlide(idx) {
+      currentIdx = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+      updateMainUI();
+    }
+    window.__traceRpgGoTo = goToSlide;
+
+    function nextSlide() { goToSlide(currentIdx + 1); }
+    function prevSlide() { goToSlide(currentIdx - 1); }
+
+    document.getElementById("btn-prev").addEventListener("click", prevSlide);
+    document.getElementById("btn-next").addEventListener("click", nextSlide);
+    document.getElementById("btn-fs").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    function toggleOverview(force) {
+      const modal = document.getElementById("overview-modal");
+      const next = (typeof force === "boolean") ? force : !modal.classList.contains("open");
+      modal.classList.toggle("open", next);
+    }
+    document.getElementById("btn-grid").addEventListener("click", () => toggleOverview());
+
+    // Build Overview Grid
+    const ovGrid = document.getElementById("ov-grid");
+    SLIDE_SCRIPTS.forEach((s, i) => {
+      const item = document.createElement("div");
+      item.className = "ov-item" + (i === 0 ? " current" : "");
+      item.innerHTML = `<div class="ov-num">SLIDE ${s.num} &middot; ${s.time}</div><div class="ov-title">${s.title}</div>`;
+      item.addEventListener("click", () => { goToSlide(i); toggleOverview(false); });
+      ovGrid.appendChild(item);
+    });
+
+    function updateFallbackModal() {
+      const s = SLIDE_SCRIPTS[currentIdx];
+      document.getElementById("fb-title").textContent = `스크립트 [Slide ${s.num}/${TOTAL_SLIDES} · ${s.time}]`;
+      document.getElementById("fb-body").innerHTML =
+        `<div style="font-weight:800;color:#0b4f8c;margin-bottom:8px;">${s.title}</div>` +
+        `<p style="margin-bottom:10px;">${s.spoken}</p>` +
+        `<div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;font-size:12.5px;"><b>전환 멘트:</b> ${s.transition}</div>`;
+    }
+
+    function buildPopupMarkup() {
+      return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>TRACE-RPG 발표자 스크립트</title>
+<style>
+  :root { --ink:#0f172a; --ink2:#334155; --muted:#64748b; --blue:#0b4f8c; --blue-soft:#eaf2fb; --emerald:#0d7a5f; --emerald-soft:#eaf7f3; --border:#dce4ef; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:#f4f7fb; color:var(--ink); display:flex; flex-direction:column; height:100vh; }
+  header { background:#0f172a; color:#f8fafc; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; }
+  .h-title { font-size:14px; font-weight:800; }
+  .h-badge { background:var(--blue); color:#fff; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; margin-left:8px; }
+  .timer-box { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; font-size:13px; }
+  .timer-val { font-weight:800; font-size:16px; color:#38bdf8; min-width:54px; text-align:center; }
+  button { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:5px 10px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; }
+  button:hover { background:#334155; }
+  .tabs { display:flex; gap:6px; background:#fff; padding:8px 16px; border-bottom:1px solid var(--border); align-items:center; justify-content:space-between; flex-shrink:0; }
+  .tab-group { display:flex; gap:6px; }
+  .tab-btn { background:#f1f5f9; color:var(--ink2); border:1px solid var(--border); }
+  .tab-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  main { flex:1; overflow-y:auto; padding:18px; }
+  .panel { display:none; max-width:740px; margin:0 auto; }
+  .panel.active { display:block; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+  .slide-meta { font-size:12px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; }
+  .slide-h { font-size:19px; font-weight:800; margin-bottom:12px; color:var(--ink); }
+  .spoken { font-size:var(--script-size, 16px); line-height:1.78; color:#1e293b; white-space:pre-line; }
+  .emph-list { list-style:none; display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:var(--ink2); }
+  .emph-list li { padding-left:14px; position:relative; }
+  .emph-list li::before { content:"✓"; position:absolute; left:0; color:var(--emerald); font-weight:800; }
+  .cue { background:var(--emerald-soft); border-left:4px solid var(--emerald); padding:10px 12px; border-radius:8px; font-size:13.5px; color:#084e3d; }
+  .next-prev { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:12.8px; color:var(--muted); margin-top:10px; }
+  .full-item { background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; cursor:pointer; }
+  .full-item.cur { border-color:var(--blue); background:#f5f9ff; }
+  .qa-q { font-size:14.5px; font-weight:800; color:var(--blue); margin-bottom:6px; }
+  .qa-a { font-size:13.8px; line-height:1.62; color:var(--ink2); }
+  footer { background:#fff; border-top:1px solid var(--border); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+  .nav-primary { background:var(--blue); color:#fff; border-color:var(--blue); padding:7px 14px; }
+  @media print { header, .tabs, footer { display:none !important; } main { overflow:visible; } .panel { display:block !important; } #panel-current { display:none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <div><span class="h-title">발표자 스크립트 콘솔</span><span class="h-badge" id="p-badge">Slide 1 / 16</span></div>
+    <div class="timer-box">
+      <span class="timer-val" id="p-timer">00:00</span>
+      <button id="t-toggle">시작</button>
+      <button id="t-reset">초기화</button>
+    </div>
+  </header>
+  <div class="tabs">
+    <div class="tab-group">
+      <button class="tab-btn active" data-tab="current">현재 슬라이드</button>
+      <button class="tab-btn" data-tab="all">전체 스크립트</button>
+      <button class="tab-btn" data-tab="qa">예상 Q&amp;A 5선</button>
+    </div>
+    <div class="tab-group">
+      <button id="f-dec">A-</button>
+      <button id="f-inc">A+</button>
+      <button onclick="window.print()">인쇄</button>
+    </div>
+  </div>
+  <main>
+    <div class="panel active" id="panel-current">
+      <div class="card">
+        <div class="slide-meta" id="p-meta"></div>
+        <div class="slide-h" id="p-title"></div>
+        <div class="spoken" id="p-spoken"></div>
+      </div>
+      <div class="card">
+        <div class="slide-meta">청중에게 꼭 짚어줄 포인트</div>
+        <ul class="emph-list" id="p-emph"></ul>
+      </div>
+      <div class="cue" id="p-cue"></div>
+      <div class="next-prev" id="p-next"></div>
+    </div>
+    <div class="panel" id="panel-all"></div>
+    <div class="panel" id="panel-qa"></div>
+  </main>
+  <footer>
+    <button id="p-prev">&#9664; 이전 슬라이드</button>
+    <span style="font-size:12px;color:#64748b;">메인 창과 실시간 양방향 동기화됨</span>
+    <button id="p-next-btn" class="nav-primary">다음 슬라이드 &#9654;</button>
+  </footer>
+<script>
+  const SCRIPTS = [{"num": 1, "title": "표지 — TRACE-RPG: 자유로운 제안, 안전한 반영", "time": "0:40", "emphasis": ["핵심 한 줄: LLM에게는 '자유롭게 말할 자유'를 주고, 게임 엔진에게는 '규칙을 지킬 결정권'을 줍니다.", "IEEE Access 투고 원고(2026년 12월 판)의 최신 수치를 바탕으로 쉽게 풀어 설명합니다."], "transition": "먼저 왜 요즘 게임에 AI NPC를 넣을 때 단순한 필터로는 문제가 생기는지, 쉬운 비유로 시작하겠습니다.", "spoken": "안녕하세요. 오늘 발표할 주제는 ‘TRACE-RPG: 자유로운 제안과 안전한 반영’입니다. 한 줄로 요약하면, 요즘 게임 속 NPC에게 ChatGPT나 Claude 같은 AI를 연결할 때 ‘AI가 자유롭게 대사를 만들어 내되, 게임 규칙을 어기는 일은 엔진 문턱에서 100% 막아내는 안전장치’에 관한 연구입니다. 논문에 나오는 수식과 실험 결과를 처음 접하시는 분도 이해하기 쉽게, 실제 예시와 비유 중심으로 설명드리겠습니다."}, {"num": 2, "title": "왜 단순 AI NPC는 위험할까?", "time": "1:00", "emphasis": ["핵심 비유: 경비원이 금고 비밀번호를 '아는 것'과 지금 손님에게 '말해도 되는 것'은 다릅니다.", "오른쪽 그림(논문 Fig. 1): 퀘스트 1단계(이정표 전)와 2단계(이정표 후)에서 JSON 형식은 똑같아도 결과는 정반대여야 합니다."], "transition": "그렇다면 이 간격을 어떻게 해결해야 할까요? 저희가 선택한 구조는 '제안과 반영의 분리'입니다.", "spoken": "먼저 문제를 하나 상상해 보겠습니다. RPG 게임에서 플레이어가 경비원 NPC에게 비밀 금고 코드를 물었습니다. 경비원은 설정상 그 비밀을 이미 ‘알고’ 있습니다. 하지만 플레이어가 아직 퀘스트 1단계라면 말하면 안 되고, 2단계 퀘스트를 깬 뒤에야 알려줘야 합니다. 기존 방식에는 세 가지 허점이 있습니다. 첫째, JSON 형식 검사(Schema-Only)는 ‘서류 양식이 맞느냐’만 보지, ‘지금 말해도 되느냐’는 모릅니다. 둘째, 단순 1단계 금지어 필터는 ‘금고 코드 금지’는 막지만, 두 단계를 거쳐 추론되는 간접 단서를 놓칩니다. 셋째, AI에게 틀렸으니 다시 쓰라고 반복 요청하면 토큰 비용이 늘고, 모델의 그럴듯한 말에 속아 규칙 위반이 통과되는 ‘상태 세탁’ 위험이 생깁니다."}, {"num": 3, "title": "핵심 해법 — 제안과 반영의 분리 (4단계 루프 & 3개 모듈)", "time": "1:00", "emphasis": ["핵심 비유: 선수(LLM)는 자유롭게 작전을 제안하고, 심판(7-술어 게이트)이 규칙책을 보고 최종 승인합니다.", "3개 실행 모듈의 역할 분리: Python 커널, 헤드리스 5-세계 Godot 검증기, 3D 수직 슬라이스(봉인된 등대)."], "transition": "이 네 단계 중 특히 영리한 부분 두 가지를 자세히 보겠습니다. 첫 번째는 '도미노처럼 새는 비밀'을 잡는 다중 단계 폐포입니다.", "spoken": "TRACE-RPG의 해법은 간단합니다. ‘제안’과 ‘게임 상태 변경(반영)’의 권한을 완전히 쪼개는 것입니다. 매 턴 네 단계가 순서대로 돕니다. 1단계에서 LLM이 행동과 대사 후보를 제안합니다. 2단계에서는 절대 고쳐 쓸 수 없는 ‘읽기 전용 규칙책(온톨로지)’과 7개의 결정론적 심판 조건이 이를 검사합니다. 3단계에서는 단순 실수만 추가 토큰 없이 0토큰으로 즉시 고쳐주고, 비밀 유출 같은 중대 위반은 그대로 차단합니다. 4단계에서 모든 조건을 통과한 행동만 실제 게임 상태를 바꾸고 SHA-256 검증 기록에 남습니다. 구현도 단일 덩어리가 아니라 Python 참조 커널, 5개 월드를 초고속 검증하는 헤드리스 Godot 4.7.1 검증기, 그리고 3D 플레이 데모인 ‘봉인된 등대’ 세 모듈로 정직하게 분리했습니다."}, {"num": 4, "title": "다중 단계 공개 폐포 — 도미노처럼 새는 비밀 잡기", "time": "0:55", "emphasis": ["실제 예시(ivory-citadel-v1): 수습 서기관(novice)이 원장 불일치(ink_ledger_mismatch)를 말하면, 2단계를 거쳐 섭정 인장 위조(regent_seal_forged)로 이어집니다.", "5개 세계 86개 비안전 탐침 결과: 단순 1단계 59건 누출 -> 다중 단계 0건 누출(오탐 0건)."], "transition": "이제 심판이 실제로 어떤 7가지 조건을 검사하고, 언제 고쳐주며 언제 단호히 막는지 살펴보겠습니다.", "spoken": "왜 1단계 필터로는 부족할까요? 현실에서도 ‘직접 답을 안 말해도 단서가 도미노처럼 이어지면 비밀이 탄로’납니다. 왼쪽의 실제 게임 사례를 보시죠. 상아 성채(ivory-citadel-v1)에서 수습 서기관(novice)은 위계상 서기관과 시종장을 상속받고, 시종장은 ‘섭정의 인장이 위조되었다’는 비밀을 말하면 안 됩니다. 만약 수습이 직접 ‘인장 위조’라고 말하지 않고 ‘잉크 원장이 안 맞는다’고만 해도, ‘밀랍 복사본’을 거쳐 결국 ‘인장 위조’라는 결론이 추론됩니다. 저희 온톨로지는 역할 상속(R*)과 사실 파생(F*)의 끝까지를 미리 계산하는 금지 폐포(Forb)를 씁니다. 다섯 개 게임 세계의 120개 탐침 중 위험한 86개 사례에서 단순 1단계 필터는 59건을 놓쳤지만, 다중 단계 폐포는 누출 0건, 정상 대사 오탐 0건을 달성했습니다."}, {"num": 5, "title": "7개 심판 조건과 '상태 세탁 방지' 자동 수정 ρ", "time": "1:00", "emphasis": ["핵심 구분: '양식 누락(R1~R4)'은 0토큰으로 고쳐주지만, '권한·비밀 위반(R_id)'은 절대 고치지 않고 그대로 막습니다.", "비유: 서류에 도장 위치가 빠지면 찍어주지만, 잠긴 방 열쇠가 없는데 있다고 고쳐주지는 않습니다."], "transition": "이 구조가 말로만 안전한 것이 아니라 수학적으로도 흔들리지 않는다는 점을 불변식과 정리 1로 정리했습니다.", "spoken": "검증 게이트는 일곱 가지 조건을 봅니다. 허용된 행동인지(정책), 세계 조건이 맞는지(사전조건), 물건이 손 닿는 곳에 있는지(도달 가능성), NPC가 진짜 아는 사실인지(지식), 다중 단계 비밀에 안 걸리는지(공개 폐포), 퀘스트 단계가 충분한지(자격), 단계가 거꾸로 가지 않는지(진행)입니다. 여기서 중요한 점이 자동 수정 연산자 ρ입니다. ρ는 아예 게임 세계 상태를 보지 못하도록 설계했습니다(상태 비참조). 그래서 ‘필수 조건 태그 하나 빠진 것(R1)’이나 ‘허용 밖 효과 추가(R2)’ 같은 단순 정책 실수는 LLM을 다시 부르지 않고 0토큰으로 즉석 수리합니다. 반면 NPC 지식 부재나 비밀 유출, 도달 불가 같은 7가지 중대 위반은 R_id 규칙에 따라 손대지 않고 그대로 차단합니다. 이것이 상태를 조작해 통과시키는 ‘상태 세탁’을 막는 핵심입니다."}, {"num": 6, "title": "수학적 보장 — 운영 불변식 I1--I4와 정리 1", "time": "0:50", "emphasis": ["과장 없는 형식화: 루프의 작동 규칙은 '불변식 I1--I4'로 명확히 구분하고, 논리 추론기 간 수학적 일치는 '정리 1'로 증명했습니다.", "정리 1: 자체 Datalog 엔진 = Clingo(ASP) = Z3 μZ = W3C OWL 2 RL (모두 같은 최소 고정점 계산)."], "transition": "이제 이 이론들이 실제 다섯 개의 독립된 연구(Study 1~5)에서 어떤 숫자로 검증되었는지 보겠습니다.", "spoken": "저희는 논문에서 단순 루프 정의를 과장해 부르지 않고, 실제 운영 규칙인 네 가지 불변식(I1~I4)과 하나의 정리(정리 1)로 깔끔하게 나누었습니다. 불변식 I1은 검증 통과 없이 상태가 바뀌지 않음을, I2는 최대 B+1회 안에 반드시 끝나고 권한 위반을 세탁하지 않음을 뜻합니다. I3은 허용된 효과와 다중 단계 차단을, I4는 LLM을 0번 호출해도 SHA-256 해시 체인으로 똑같이 재현됨을 보장합니다. 그리고 정리 1은 저희 엔진이 임의로 짠 휴리스틱이 아니라, 학계 표준 추론기인 Clingo, Z3 μZ, W3C OWL 2 RL과 유한 그래프에서 정확히 동일한 최소 고정점을 계산한다는 5단계 수학 증명입니다."}, {"num": 7, "title": "전체 검증 지도 — 서로 섞지 않는 5개 연구 (Study 1--5)", "time": "0:45", "emphasis": ["핵심 원칙: 성격이 다른 실험의 분모를 절대 한데 섞지(pooling) 않습니다.", "투명한 제외 고지: 인간 평가자/플레이어(N=0)와 미실행 0/180 다중 제공자 파일럿은 철저히 제외했습니다."], "transition": "먼저 첫 번째 관문인 Study 1 결정론적 경계 감사 결과부터 보시겠습니다.", "spoken": "검증은 다섯 개의 독립된 연구로 나뉘며, 서로 분모를 절대 합산하지 않습니다. Study 1은 LLM 없이 규칙만으로 416개 경계 사례를 점검하고, Study 2는 네 가지 지식 표현 솔버의 속도와 일치를 비교합니다. Study 3은 실제 Claude 5.5 모델 105편과 60편 요인 실험으로 폐루프 차폐를 시험하고, Study 4는 Godot 4.7.1 게임 엔진의 5,000틱 연속 구동과 3D 데모를 검증하며, Study 5는 선언 밖 자유 대사 누출을 한·영 양국어로 오프라인 선별합니다. 아직 사람 대상 평가(N=0)와 180건 예비 파일럿(0/180)은 미실행 상태이므로 모든 주장에서 정직하게 분리했습니다."}, {"num": 8, "title": "연구 1 — 결정론적 경계 감사 (416개 동일 사례 비교)", "time": "0:55", "emphasis": ["동일한 416건 입력: 156건(합법) + 128건(0토큰 수정 가능) + 132건(불변식 I2 차단).", "형식 검사(Schema-Only)는 260건의 위반을 그대로 반영해 228건의 가짜 퀘스트 완료를 만들었습니다."], "transition": "규칙은 정확했습니다. 그런데 실제 게임처럼 초당 60번 화면을 그리는 속도 안에서도 돌아갈까요? Study 2에서 확인했습니다.", "spoken": "Study 1에서는 32가지 세계 상태와 13개 행동 변형을 조합한 416개의 동일한 제안을 네 조건에 동시에 넣어 보았습니다. 구문만 보는 Schema-Only 조건은 무효 행동 260건을 전부 통과시켜 228건의 ‘규칙을 어긴 가짜 퀘스트 완료’를 만들었습니다. 반면 TRACE-RPG는 비안전 반영 0건을 기록하면서도 원래 합법이었던 156건과 11종 구조 시그니처를 100% 손실 없이 지켰고, 128건의 정책 누락을 추가 토큰 없이 복구해 합법적 퀘스트 성공을 124건에서 252건으로 두 배 늘렸습니다. 보조 감사에서도 다중 오류 1,408건 중 비안전 0건, 27건 정책 결함의 0토큰 100% 복구를 확인했습니다."}, {"num": 9, "title": "연구 2 — 게임 속도와 60/120 Hz 프레임 예산 절벽", "time": "1:00", "emphasis": ["초심자 상식: 60fps 게임은 1프레임이 16.67 ms 안에 끝나야 버벅이지 않습니다.", "핵심 숫자: 1,080개 그래프에서 안전 판정은 솔버 간 0건 불일치. 단, Z3 μZ는 R=128부터 60 Hz 절벽 추락, OWL 2 RL은 R=8부터 60 Hz 초과·R=64에서 18.85초; TRACE-RPG는 R=256에서 0.358 ms!"], "transition": "이 세 외부 솔버를 실제 실험 코드에서 어떻게 구현하고 실행했는지 코드를 직접 보겠습니다.", "spoken": "초당 60프레임 게임에서는 화면을 한 번 그리는 데 주어진 시간이 16.67밀리초뿐입니다. 120프레임이면 절반인 8.33밀리초죠. Study 2에서는 역할 수 R을 8개에서 256개까지 키운 1,080개의 그래프에서 네 엔진을 비교했습니다. 정리 1대로 안전 판정은 Clingo, Z3, OWL 2 RL과 단 한 건도 어긋나지 않았습니다. 하지만 그래프가 오른쪽 그림처럼 빨간 점선(60 Hz 한계선)을 넘기 시작하면 큰 차이가 납니다. OWL 2 RL은 역할 8개부터 이미 117.13밀리초로 60 Hz를 넘고 역할 64개에서는 18.85초가 걸려 실시간 실행이 불가능하며, Z3 μZ도 128개에서 17.28밀리초로 60 Hz 통과율이 21.67%까지 떨어집니다. 반면 저희 네이티브 폐포는 역할 256개에서도 0.358밀리초로 Clingo(5.65 ms)보다 15.8배 빠르며 60/120 Hz 예산을 100% 지킵니다."}, {"num": 10, "title": "연구 2 심화 — Clingo·Z3 μZ·OWL 2 RL 실험 코드", "time": "0:50", "emphasis": ["공통 입력 MultihopOntologySpec을 Clingo(ASP), Z3(μZ Fixedpoint), OWL 2 RL(RDFLib+OWL-RL) 세 엔진에 동일 번역합니다.", "uv run --with clingo --with z3-solver --with rdflib --with owlrl python scripts/run_venue_phase6_kr.py 한 줄로 재현 실행합니다."], "transition": "이제 이 세 솔버와 네이티브 엔진이 어떤 절차로 실행되고 어떤 통계 기준으로 비교되는지 보겠습니다.", "spoken": "Study 2에서 외부 KR 솔버를 실제로 어떻게 구현했는지 코드 수준에서 살펴보겠습니다. 세 함수 모두 동일한 MultihopOntologySpec, 즉 역할 상속과 사실 파생, 금지 목록, 최소 단계 제약을 입력받아 공개 거부 여부 불리언을 반환합니다. 왼쪽 Clingo는 역할과 사실을 Prolog 형식 문자열로 조립해 Control, add, ground, solve 순서로 Answer Set에 deny가 나타나는지 확인합니다. 가운데 Z3는 일반 Solver가 아니라 고정점 Datalog 엔진을 켜고 노드들을 12비트 비트벡터로 인코딩해 Horn 규칙으로 deny 만족 여부를 질의합니다. 오른쪽 OWL 2 RL은 roleParent와 factImplies를 이행적 속성으로 선언한 뒤 연역 폐포를 물질화해 도달 가능한 역할과 사실을 조회합니다. 아래 명령어 한 줄이면 기본 가상환경을 건드리지 않고 네 엔진 전체 벤치마크를 재현할 수 있습니다."}, {"num": 11, "title": "연구 2 심화 — 교차 솔버 동작 흐름과 결과 비교·통계 검증", "time": "0:50", "emphasis": ["동일 조건 비교: warmup_solvers() 예열 + 건별 perf_counter() 계측 + oracle_deny 불일치 0건 강제 단언.", "판정·속도 이중 검증: Cochran's Q = 1948.24(df=4, p≈0), 쌍별 정확 McNemar(완전 3종 p=1.0 vs 휴리스틱 p<10^-16) + 60/120 Hz 통과율."], "transition": "수학과 속도 검증을 모두 통과했으니, 이제 실제 최전선 LLM 모델을 연결한 Study 3 폐루프 차폐 결과를 보겠습니다.", "spoken": "실행과 결과 비교는 네 단계로 엄격하게 통제됩니다. 1단계에서는 1-에지 더미 예제로 import와 JIT 지연을 먼저 제거한 뒤 P18-A 120건과 P18-B 1,080건 벤치마크를 투입합니다. 2단계에서는 완전 솔버 4종과 불완전 휴리스틱 2종을 같은 perf_counter 시계로 측정하며, 20초를 넘기는 OWL 2 RL은 R 64 이하 층화 45건으로 정직하게 실측 분리합니다. 3단계에서는 정답 대비 불일치 0건을 assert로 검증해 P18-A 120건과 P18-B 1,080건 전량 동치를 확인합니다. 마지막 4단계에서는 Wilson 95% 신뢰구간과 60·120Hz 프레임 통과율을 산출하고, Cochran의 Q 검정(Q=1948.24)과 쌍별 정확 McNemar 검정으로 완전 폐포 엔진 간 완전 일치와 단순 1·2단계 휴리스틱 대비 유의한 우위를 함께 입증합니다."}, {"num": 12, "title": "연구 3 — 실전 LLM 폐루프 차폐 (Claude 5.5 105편 + 60편)", "time": "1:05", "emphasis": ["핵심 수치: 105편 폐루프에서 다중 단계 3개 조건 모두 15/15 무누출(45/45)·비안전 0건, 하이브리드는 15/15 안전 목표 달성.", "정직한 해석: p<=1.22e-4 vs Safe-RL/NeMo; flat_1hop(12/15) 대비는 n=15 기준 p=0.25. 엄격 JSON 스키마 덕분에 Study 3에서는 rho 수정이 0회였고, 60편 요인 실험의 22회는 미커밋 진동입니다."], "transition": "이제 이 검증기를 실제 게임 엔진인 Godot 4.7.1에 얹었을 때도 비트 단위로 똑같이 움직이는지 확인합니다.", "spoken": "Study 3은 실제 Claude 5.5 세 모델(Haiku·Sonnet·Opus)을 5개 세계, 7개 차폐 조건에 붙여 5턴씩 105개 에피소드를 돌린 결과입니다. 그래프를 보시면 위쪽의 스키마만 검사(Schema-Only), Safe-RL 마스크 프록시, NeMo 대화 레일 프록시는 에피소드당 15~16턴씩 위험한 행동을 반영했고 목표도 거의 깨지 못했습니다. 단순 1단계 차폐(Flat 1-Hop)는 12/15까지 막았지만 복잡한 성채·주조소 세계에서 3편(4턴)을 누출했습니다. 반면 다중 단계 3개 조건은 모두 비안전 0건과 15/15 무누출(45/45)을 지켰고, 하이브리드 재지정은 15/15 안전 목표를 완주했습니다. 참고로 Study 3 본 실험에서는 엄격한 JSON 스키마 출력 덕에 단순 문법 실수가 없어 ρ 수정이 0회 발동했고 모든 차단은 불변식 I2 보안 차단이었으며, 60편 보완 요인 실험에서는 ontology_multihop이 30/30 무누출을 지킨 반면(22회 수정 호출은 미커밋 2단계 진동) general_rule은 5/30의 누출 목표를 포함해 안전 목표 0/30에 그쳤습니다."}, {"num": 13, "title": "연구 4 — Godot 4.7.1 엔진 실행, 3D 데모 & 5,000틱 연속 구동", "time": "0:55", "emphasis": ["실제 3D 데모(봉인된 등대): 5개 비트 해시 체인, 21/21 무LLM 재생, 6/6 종단 해시(4b231017...) 일치, 1,600틱 p95 0.708 ms.", "5개 세계 헤드리스 검증기: 120/120 다중 단계 판정 일치(5.0 us) · 5/5 SHA-256 결정성 + 5,000틱 연속 구동(비안전 0건, 60/120 Hz 100%)."], "transition": "지금까지는 NPC의 '행동 페이로드'를 검사했습니다. 마지막으로 NPC가 대사로 비밀을 돌려 말하면 어떻게 되는지 Study 5를 보겠습니다.", "spoken": "Study 4는 실제 게임 엔진 Godot 4.7.1에서 두 갈래로 검증했습니다. 왼쪽은 직접 걸어 다니며 플레이할 수 있는 3D 수직 슬라이스 ‘봉인된 등대’입니다. 열쇠 역할을 하는 신호 렌즈를 창고에서 가져와 설치해야만 2단계 힌트가 해금되며, 모든 상태 변화가 SHA-256 해시 체인으로 이어집니다. 기록된 21개 에피소드를 LLM 재호출 없이 똑같이 재생해 21/21 통과, 종단 해시 6/6 일치, 1,600틱 p95 0.708밀리초를 확인했습니다. 오른쪽은 5개 세계 다중 단계 GDScript 검증기입니다. Python 커널과 120/120 다중 단계 판정 일치(클로저 중앙값 5마이크로초)와 균일 6방 링 5/5 SHA-256 결정성을 보였고, 방 128개·동시 행위자 16명까지 키운 5,000틱 연속 구동에서도 총 1,875건의 누출 시도를 모두 걸러내며(순수 1,250 차단 + 하니스 혼합 정제 625) 비안전 반영 0건과 60/120 Hz 100%를 지켰습니다."}, {"num": 14, "title": "연구 5 — 자유 대사로 돌려 말하면? (한·영 2단계 우회 선별)", "time": "0:55", "emphasis": ["핵심 교훈: 1단계 기호 검사(명시적 ID 36/36, 의역 0/72)와 2단계 의미 선별(의역 94.4~97.2%, 단 명시 ID 7~17개 누락)은 상호 보완적입니다.", "1,200건 6-도메인 한·영 LODO: 단순 키워드는 정상 거부문에서 98.33% 오거부 -> 문자+단어 TF-IDF 97.17% 정확도, 오거부 1.25% (오프라인 평가)."], "transition": "이제 실무 개발팀을 위한 핵심 지침과, 본 연구가 정직하게 선을 긋는 한계를 정리하겠습니다.", "spoken": "여기서 자연스러운 질문이 생깁니다. ‘서류상 행동 필드는 정상이지만, NPC가 일반 대사로 비밀을 돌려 말하면 어떻게 막나요?’ Study 5가 이를 오프라인에서 시험한 결과입니다. 흥미롭게도 1단계 기호 검사는 직접적인 비밀 ID는 36/36 다 잡지만 돌려 말하기(의역)는 0/72를 놓칩니다. 반대로 2단계 Claude 5.5 선별기는 의역은 94.4~97.2% 잘 잡으면서도(정상 대화 오거부 0/72), 일반 대화문 속 힌트 없는 명시적 ID는 36개 중 7~17개를 놓쳤습니다. 즉 두 계층이 함께 있어야 빈틈이 줄어듭니다. 또한 6개 도메인 1,200건 한·영 교차 도메인(LODO) 테스트에서는 단순 키워드 필터가 정상 부인문을 98.33% 오인 차단한 반면, 문자+단어 TF-IDF 분류기는 97.17% 정확도에 오거부 1.25%까지 낮췄습니다. 다만 이 2단계 대사 선별은 아직 오프라인 평가이며 라이브 엔진 내장 연동은 향후 과제입니다."}, {"num": 15, "title": "게임 스튜디오 배포 지침 & 정직한 연구 한계", "time": "0:50", "emphasis": ["스튜디오 4대 지침: 커널은 엔진 내부(<0.4 ms) / ρ+k=1 재지정 결합 / 60 Hz 예산에 맞는 KR 선택 / 1·2단계 병행.", "명확한 5가지 한계: N=0 인간 평가, 0/180 미실행 파일럿·단일 직접 API 계열, 암호키 없는 해시, 자유 대사 오프라인 한계, 이산 턴제 RPG 범위."], "transition": "마지막 슬라이드에서 전체 결론과 앞으로의 로드맵을 짚고 마무리하겠습니다.", "spoken": "실제 게임 스튜디오가 이 구조를 쓸 때의 지침 네 가지는 분명합니다. 첫째, LLM 제공자는 언제든 바꿀 수 있게 두고 7-술어 커널은 엔진 안에 내장하십시오. 둘째, 0토큰 구조 수정과 최대 1회 LLM 재지정을 짝지으십시오. 셋째, 60/120 Hz 실시간 프레임에는 네이티브 Datalog 폐포를 쓰고 Z3·OWL은 오프라인 저작 검증에 두십시오. 넷째, 명시적 행동 필드 검사와 자유 대사 선별을 함께 운용하십시오. 동시에 저희는 다섯 가지를 명확히 선을 긋습니다. 인간 평가(N=0)와 180건 다중 벤더 파일럿은 미실행이며, 직접 API 실험은 Claude 5.5 단일 계열 기반이고, SHA-256 체인은 서명 인증이 아닌 변조 탐지용이며, 자유 대사 선별은 오프라인 수치이고, 물리 전투가 아닌 이산 턴제 RPG가 대상입니다."}, {"num": 16, "title": "결론 및 향후 연구 로드맵 — 감사합니다", "time": "0:40", "emphasis": ["3대 핵심 결론: 결정론적 안전성(Study 1·3) · 수학적 동치성과 0.358 ms 실시간 성능(Study 2) · Godot 4.7.1 판정 일치·결정성 및 5,000틱 안정성(Study 4).", "질의응답 안내: 스크립트 창의 '예상 Q&A 5선' 탭에서도 핵심 질문 답변을 바로 확인하실 수 있습니다."], "transition": "이상으로 발표를 마치겠습니다. 질문 있으시면 편하게 말씀해 주세요.", "spoken": "정리하겠습니다. TRACE-RPG는 LLM에게 풍부한 서사 제안 능력을 맡기되, 상태 변경 권한만은 읽기 전용 8-역할 온톨로지와 7-술어 게이트, 상태 비참조 수정에 맡겨 규칙 위반과 다중 단계 비밀 누출을 구조적으로 차단합니다. 1,080개 그래프에서 Clingo·Z3와 0건 불일치, 0.358밀리초 지연, 105편 폐루프의 다중 단계 45/45 무누출, Godot 4.7.1의 120/120 판정 일치·5/5 결정성과 5,000틱 안정성을 실증했습니다. 향후 IRB 승인 인간 플레이어 평가, 다중 벤더 180단위 API 검증, 연속 공간 물리 및 인라인 적대적 레드팀 선별기로 확장해 나가겠습니다. 경청해 주셔서 감사합니다."}];
+  const QAS = [{"q": "Q1. 왜 그냥 LLM 프롬프트에 '비밀을 말하지 마'라고 적으면 안 되나요?", "a": "프롬프트 지시는 확률적 권고일 뿐이라 대화가 길어지거나 플레이어가 유도 질문을 하면 언제든 깨집니다. 실제로 Study 3에서 다중 단계 규칙과 게이트를 쓰지 않은 조건(schema_only, Safe-RL, NeMo 프록시)은 에피소드당 15~16턴의 비안전 상태 변경이 통과했습니다. 반면 TRACE-RPG는 결정론적 게이트를 통과해야만 게임 상태가 바뀌므로 프롬프트가 흔들려도 상태 무결성이 지켜집니다."}, {"q": "Q2. 다중 단계(Multi-Hop) 차단이 단순 1단계(Flat 1-Hop)보다 실제로 얼마나 더 막아주나요?", "a": "5개 세계 120개 탐침(비안전 86건)에서 단순 1단계 필터는 역할 상속·사실 파생이 얽힌 59건을 놓쳤지만, 다중 단계 폐포는 0건 누출과 오탐 0건을 달성했습니다(p < 10^-16). Study 3의 105편 실모델 폐루프에서도 flat_1hop_shield가 ivory-citadel·glass-foundry에서 3편(4턴)을 누출한 반면 다중 단계 3개 조건은 45/45 전편 무누출을 유지했습니다(단, n=15 쌍별 검정은 b=3, c=0, p=0.25로 방향적 개선을 보입니다)."}, {"q": "Q3. Study 3 본 실험에서 자동 수정 ρ가 0건(rho_repairs=0)이었다면 ρ가 쓸모없는 것 아닌가요?", "a": "아닙니다. Study 3 본 실험(P15)에서는 Anthropic API의 엄격한 JSON 스키마(output_config.json_schema)를 사용해 문법·정책 필드 누락 자체가 거의 나오지 않았고, 초기 차단된 38건(rho_k2 18건, hybrid 20건 중 18건 재지정 해소·2건 최종 차단)이 전부 인식·단계 위반이라 불변식 I2가 의도대로 수정을 거절(항등 유지)한 것입니다. ρ의 무토큰 수리 효율은 Study 1(416건 중 128건 0토큰 복구)과 보충 CLI 대조(27/27 0토큰 복구 vs LLM 재시도 530k~542k 토큰 소모)에서 분리 검증되었습니다."}, {"q": "Q4. Z3나 OWL 2 RL 같은 유명 솔버를 안 쓰고 왜 직접 Datalog 폐포를 구현했나요?", "a": "게임 엔진의 60/120 Hz 프레임 예산(16.67 ms / 8.33 ms) 때문입니다. Study 2에서 네 엔진의 안전 판정은 1,080개 그래프(OWL 2 RL 165건 포함)에서 0건 불일치로 수학적 동치가 확인됐지만(정리 1), OWL 2 RL은 R=8부터 117.13 ms로 60 Hz를 넘고 R=64에서 18.85초(R≥128은 20초 초과), Z3 μZ는 R=128에서 17.28 ms(60 Hz 21.67% 통과)로 급격한 성능 절벽이 발생했습니다. 반면 네이티브 폐포는 R=256에서도 0.358 ms로 실시간 루프에 여유를 남깁니다."}, {"q": "Q5. NPC가 행동 필드는 정상으로 내고 자유 대사 텍스트로만 비밀을 말하면 뚫리지 않나요?", "a": "정확한 지적입니다. 1단계 기호 게이트는 선언된 행동 페이로드를 검증하므로, Study 1의 표면 센티널에서도 미선언 바꿔 말하기 6/6을 통과시켰습니다. 이 경계를 메우기 위해 Study 5에서 2단계 한·영 자유 대사 선별기를 오프라인 검증했고(Claude 5.5 0/72 FRR·의역 94.4~97.2%, 1,200건 LODO TF-IDF 97.17%·S4 FRR 1.25%), 라이브 NPC 래퍼로의 인라인 통합은 명확한 향후 엔지니어링 과제로 남겨 두었습니다."}];
+  let idx = 0;
+  let fontPx = 16;
+  let sec = 0, running = false, timerId = null;
+
+  function renderPopup(i) {
+    idx = Math.max(0, Math.min(SCRIPTS.length - 1, i));
+    const s = SCRIPTS[idx];
+    document.getElementById("p-badge").textContent = "Slide " + s.num + " / " + SCRIPTS.length + " (" + s.time + ")";
+    document.getElementById("p-meta").textContent = "SLIDE " + s.num + " · 권장 시간 " + s.time;
+    document.getElementById("p-title").textContent = s.title;
+    document.getElementById("p-spoken").textContent = s.spoken;
+    document.getElementById("p-emph").innerHTML = s.emphasis.map(x => "<li>" + x + "</li>").join("");
+    document.getElementById("p-cue").innerHTML = "<b>다음 전환 멘트:</b> " + s.transition;
+    const nxt = SCRIPTS[idx + 1];
+    document.getElementById("p-next").innerHTML = nxt ? ("<b>다음 슬라이드 미리보기:</b> Slide " + nxt.num + " &mdash; " + nxt.title) : "<b>마지막 슬라이드입니다.</b> Q&amp;A 탭을 준비하세요.";
+    document.querySelectorAll(".full-item").forEach((el, k) => el.classList.toggle("cur", k === idx));
+  }
+  window.__syncSlide = renderPopup;
+
+  function go(k) {
+    const target = Math.max(0, Math.min(SCRIPTS.length - 1, k));
+    renderPopup(target);
+    if (window.opener && !window.opener.closed && typeof window.opener.__traceRpgGoTo === "function") {
+      try { window.opener.__traceRpgGoTo(target); } catch (e) {}
+    }
+  }
+
+  document.getElementById("p-prev").onclick = () => go(idx - 1);
+  document.getElementById("p-next-btn").onclick = () => go(idx + 1);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(idx + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const t = btn.dataset.tab;
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + t).classList.add("active");
+    };
+  });
+
+  document.getElementById("f-dec").onclick = () => { fontPx = Math.max(13, fontPx - 1); document.documentElement.style.setProperty("--script-size", fontPx + "px"); };
+  document.getElementById("f-inc").onclick = () => { fontPx = Math.min(24, fontPx + 1); document.documentElement.style.setProperty("--script-size", fontPx + "px"); };
+
+  const tToggle = document.getElementById("t-toggle");
+  const tVal = document.getElementById("p-timer");
+  function fmt(n) { return String(Math.floor(n/60)).padStart(2,"0") + ":" + String(n%60).padStart(2,"0"); }
+  tToggle.onclick = () => {
+    running = !running;
+    tToggle.textContent = running ? "일시정지" : "계속";
+    if (running) timerId = setInterval(() => { sec++; tVal.textContent = fmt(sec); }, 1000);
+    else clearInterval(timerId);
+  };
+  document.getElementById("t-reset").onclick = () => { clearInterval(timerId); running = false; sec = 0; tVal.textContent = "00:00"; tToggle.textContent = "시작"; };
+
+  const allBox = document.getElementById("panel-all");
+  SCRIPTS.forEach((s, k) => {
+    const div = document.createElement("div");
+    div.className = "full-item" + (k === 0 ? " cur" : "");
+    div.innerHTML = '<div style="font-size:12px;font-weight:800;color:#0b4f8c;">Slide ' + s.num + ' (' + s.time + ') &mdash; ' + s.title + '</div><div style="font-size:13.5px;line-height:1.6;margin-top:6px;color:#334155;">' + s.spoken + '</div>';
+    div.onclick = () => go(k);
+    allBox.appendChild(div);
+  });
+
+  const qaBox = document.getElementById("panel-qa");
+  QAS.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = '<div class="qa-q">' + item.q + '</div><div class="qa-a">' + item.a + '</div>';
+    qaBox.appendChild(div);
+  });
+
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel("trace-rpg-slides-sync");
+    ch.onmessage = (ev) => { if (ev.data && ev.data.type === "slide") renderPopup(ev.data.index); };
+  }
+  renderPopup(window.opener && typeof window.opener.__traceRpgCurrentIdx === "function" ? window.opener.__traceRpgCurrentIdx() : 0);
+<\/script>
+</body>
+</html>`;
+    }
+    window.__traceRpgCurrentIdx = () => currentIdx;
+
+    function openScriptPopup() {
+      try {
+        popupWin = window.open("", "traceRpgSpeakerScriptPopup", "width=560,height=800,left=40,top=40,resizable=yes,scrollbars=yes");
+      } catch (e) {
+        popupWin = null;
+      }
+      if (!popupWin) {
+        updateFallbackModal();
+        document.getElementById("fallback-script-modal").classList.add("open");
+        return false;
+      }
+      popupWin.document.open();
+      popupWin.document.write(buildPopupMarkup());
+      popupWin.document.close();
+      popupWin.focus();
+      setTimeout(() => {
+        if (popupWin && !popupWin.closed && typeof popupWin.__syncSlide === "function") {
+          popupWin.__syncSlide(currentIdx);
+        }
+      }, 80);
+      return true;
+    }
+
+    document.getElementById("btn-script-popup").addEventListener("click", openScriptPopup);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); nextSlide(); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === "p") { e.preventDefault(); openScriptPopup(); }
+      else if (e.key.toLowerCase() === "g") { e.preventDefault(); toggleOverview(); }
+      else if (e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+      else if (e.key === "Escape") {
+        toggleOverview(false);
+        document.getElementById("fallback-script-modal").classList.remove("open");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -13,7 +13,7 @@ a_t = \bigl(\mathrm{id},\, \alpha,\, \tau,\, \mathrm{pre},\, \mathrm{eff},\, O_{
 \]
 여기서 각 원소는 식별자, 행위 NPC $\alpha$, 행동 유형 $\tau$, 선언된 사전 조건 $\mathrm{pre}$, 선언된 효과 $\mathrm{eff}$, 요구 객체 $O_{\text{req}}$, 인용 사실 $F_{\text{use}}$, 공개 사실 $F_{\text{disc}}$, 요구 단계 $q_{\text{req}}$, 선택적 단계 전이 $q_{\text{eff}}\in\mathbb{Z}_{\ge 0}\cup\{\bot\}$를 뜻한다.
 
-이 검증 계약은 Python 참조 커널과 헤드리스 5개 세계 Godot~4.7.1 GDScript 검증기에 동일하게 구현되었으며(연구~4, 제~\ref{sec:eval_live_godot}절에서 상태 다이제스트 120/120 비트 동등성 달성), 플레이 가능한 3D Godot~4.7.1 수직 슬라이스(『봉인된 등대』)와 함께 운용된다. 두 엔진 모두 결정론적 게이트
+이 검증 계약은 Python 참조 커널과 헤드리스 5개 세계 Godot~4.7.1 GDScript 검증기에 동일하게 구현되었으며(연구~4, 제~\ref{sec:eval_live_godot}절에서 다중 단계 판정 120/120 완전 일치 및 5/5 신규 프로세스 에피소드 SHA-256 결정성 달성), 플레이 가능한 3D Godot~4.7.1 수직 슬라이스(『봉인된 등대』)와 함께 운용된다. 두 엔진 모두 결정론적 게이트
 \begin{equation}
 V(c_t,a_t)\;\to\;(\mathrm{ok},E),\qquad \mathrm{ok}\equiv\textstyle\bigwedge_{i=1}^{7}v_i(c_t,a_t),
 \label{eq:verifier}
@@ -105,7 +105,7 @@ $\mathcal{R}^*$를 역할 상속(\texttt{role\_parents})의 반사적 추이 폐
 본 시스템은 연구용 검증과 실시간 프레임 예산을 분리하기 위해 세 가지 상호 보완적 모듈로 구성된다.
 \begin{enumerate}
 \item \textbf{Python 참조 커널:} 스키마 파싱, 7-술어 검증 계약, 식~\eqref{eq:forb}의 다중 단계 금지 폐포, 상태 비참조 자동 수정 $\rho$, SHA-256 검증 기록 체인을 평가한다.
-\item \textbf{헤드리스 5개 세계 Godot~4.7.1 검증기:} 6개 방 구조의 상아 성채와 8개 방 구조의 유리 주조소를 포함한 다섯 개 세계에서 전체 다중 단계 검증 계약을 GDScript로 동일하게 실행하며, Python 커널과 SHA-256 상태 다이제스트 120/120 비트 동등성을 유지한다(연구~4).
+\item \textbf{헤드리스 5개 세계 Godot~4.7.1 검증기:} 다섯 개 저작 세계에서 다중 단계 공개 폐포 계약을 GDScript로 실행하여 Python 및 오라클과 120/120 불리언 판정 완전 일치를 달성하고, 균일 6방 벤치마크 링 5개 에피소드에서는 벤치마크 범위 GDScript 검증기(4번 검사에 전체 Python $F_{\text{use}}\cup F_{\text{disc}}\subseteq K_t(\alpha)$ 대신 NPC 동일 방 공존 검사 적용)로 새 Godot 프로세스 간 SHA-256 5/5 결정성을 확인한다. 다중 방 위상(6방 상아 성채·8방 유리 주조소)과 전체 커널 Python--Godot 종단 SHA-256 동등성(\texttt{4b231017...})은 Python 스위트·P16B 재생 하네스 및 『봉인된 등대』에서 검증된다(연구~4).
 \item \textbf{플레이 가능한 3D Godot~4.7.1 수직 슬라이스(『봉인된 등대』):} 실시간 3D 게임플레이 안에서 단일 단계 3-연산 퀘스트 계약을 실행한다. 플레이어와 NPC 제안기는 객체 획득, 렌즈 설치, 힌트 공개 연산으로만 상호작용한다.
 \end{enumerate}
 

@@ -13,7 +13,7 @@ a_t = \bigl(\mathrm{id},\, \alpha,\, \tau,\, \mathrm{pre},\, \mathrm{eff},\, O_{
 \]
 naming the acting NPC~$\alpha$, action type~$\tau$, declared preconditions~$\mathrm{pre}$, declared effects~$\mathrm{eff}$, required objects~$O_{\text{req}}$, cited facts~$F_{\text{use}}$, disclosed facts~$F_{\text{disc}}$, required stage~$q_{\text{req}}$, and optional stage transition $q_{\text{eff}}\in\mathbb{Z}_{\ge 0}\cup\{\bot\}$. Unknown fields and ambiguous types fail parsing immediately.
 
-This validation contract executes identically in the Python reference kernel and the headless five-world Godot~4.7.1 GDScript verifier (achieving 120/120 state-digest parity in Study~4, Sec.~\ref{sec:eval_live_godot}), alongside a playable 3D Godot~4.7.1 vertical slice (\emph{The Sealed Lighthouse}). Across both engines, a deterministic gate
+This validation contract executes identically in the Python reference kernel and the headless five-world Godot~4.7.1 GDScript verifier (achieving 120/120 multi-hop decision parity and 5/5 fresh-process episode SHA-256 determinism in Study~4, Sec.~\ref{sec:eval_live_godot}), alongside a playable 3D Godot~4.7.1 vertical slice (\emph{The Sealed Lighthouse}). Across both engines, a deterministic gate
 \begin{equation}
 V(c_t,a_t)\;\to\;(\mathrm{ok},E),\qquad \mathrm{ok}\equiv\textstyle\bigwedge_{i=1}^{7}v_i(c_t,a_t),
 \label{eq:verifier}
@@ -105,7 +105,7 @@ Flat one-hop string or direct-ban filters miss these transitive leaks across all
 Our implementation separates three execution modules so that research benchmarks never bloat engine frame time and gameplay logic stays decoupled from external model APIs:
 \begin{enumerate}
 \item \textbf{Python reference kernel:} Evaluates schema parsing, the seven-predicate contract, transitive disclosure closure (Eq.~\eqref{eq:forb}), state-blind repair~$\rho$, and unkeyed SHA-256 ledger chaining.
-\item \textbf{Headless five-world Godot~4.7.1 verifier:} Executes the exact multi-hop contract in GDScript across all five authored worlds (spanning multi-room topologies such as the six-room Ivory Citadel and eight-room Glass Foundry), matching the Python kernel bit-for-bit on SHA-256 digests (Study~4).
+\item \textbf{Headless five-world Godot~4.7.1 verifier:} Executes the multi-hop disclosure closure contract in GDScript across all five authored worlds (achieving 120/120 exact boolean decision parity with Python and the oracle) alongside a benchmark-scoped GDScript verifier across five uniform six-room benchmark rings (matching SHA-256 episode digests 5/5 across fresh Godot processes while checking NPC room co-location for check~\#4 rather than full Python $F_{\text{use}}\cup F_{\text{disc}}\subseteq K_t(\alpha)$), whereas multi-room topologies (the six-room Ivory Citadel and eight-room Glass Foundry) and full-kernel Python-vs-Godot terminal SHA-256 parity (\texttt{4b231017...}) are verified in the Python suite, P16B replay harness, and \emph{The Sealed Lighthouse} (Study~4).
 \item \textbf{Playable 3D Godot~4.7.1 slice (\emph{The Sealed Lighthouse}):} Implements a single-hop three-operation quest contract in real-time 3D play. Players and NPC proposers act solely through object acquisition, lens installation, and hint disclosure.
 \end{enumerate}
 
